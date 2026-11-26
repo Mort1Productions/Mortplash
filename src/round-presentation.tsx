@@ -1,0 +1,57 @@
+import { useEffect, useRef, useState } from 'react';
+import type { State } from './game-types';
+import { useLocale } from './locale';
+
+export const ROUND_REVEAL_MS=10_000;
+const COUNT_UP_MS=3_200;
+const resultKey=(state:State|null)=>state&&['results','mini_results'].includes(state.room.phase) ? `${state.room.code}:${state.room.round}:${state.room.phase}:${state.room.flowMode?`${state.room.resultKind}:${state.room.questionNumber}`:'classic'}` : '';
+type Presentation={state:State|null;key:string;startedAt:number;receivedAt:number};
+
+// Keep a full ten-second reveal on each device, including a TV whose poll is
+// later than the host's. Polls update the snapshot without restarting its clock.
+export function useRoundPresentation(game:State|null) {
+  const latest=useRef(game);latest.current=game;
+  const [view,setView]=useState<Presentation>({state:null,key:'',startedAt:0,receivedAt:0});
+  const [now,setNow]=useState(Date.now());
+  function adopt(previous:Presentation,next:State|null):Presentation {
+    const time=Date.now(),key=resultKey(next);
+    if(previous.key && previous.state?.room.code===next?.room.code && key!==previous.key && time<previous.startedAt+ROUND_REVEAL_MS)return previous;
+    return {state:next,key,startedAt:key===previous.key ? previous.startedAt : time,receivedAt:time};
+  }
+  // Adopt normal input immediately, so controlled lobby fields do not briefly
+  // revert to an old snapshot. Only an unfinished result reveal is buffered.
+  const canAdopt=!view.key || view.state?.room.code!==game?.room.code || resultKey(game)===view.key || Date.now()>=view.startedAt+ROUND_REVEAL_MS;
+  if(view.state!==game && canAdopt)setView(adopt(view,game));
+  useEffect(()=>{
+    if(!view.key)return;
+    setNow(Date.now());
+    const end=Math.max(view.startedAt+ROUND_REVEAL_MS,(view.state?.room.resultsRevealUntil??0)-(view.state?.serverTime??0)+view.receivedAt);
+    const ticker=setInterval(()=>{const time=Date.now();setNow(time);if(time>=end)clearInterval(ticker);},100);
+    const release=setTimeout(()=>setView(previous=>adopt(previous,latest.current)),Math.max(0,end-Date.now())+10);
+    return ()=>{clearInterval(ticker);clearTimeout(release);};
+  },[view.key,view.startedAt]);
+  const currentTime=Math.max(now,view.startedAt);
+  const serverNow=currentTime+(view.state?.serverTime??0)-view.receivedAt;
+  const remaining=view.key ? Math.max(0,view.startedAt+ROUND_REVEAL_MS-currentTime,(view.state?.room.resultsRevealUntil??0)-serverNow) : 0;
+  return {state:view.state,startedAt:view.startedAt,remaining,locked:remaining>0,seconds:Math.ceil(remaining/1000)};
+}
+
+export function CountUp({from=0,to,startedAt}:{from?:number;to:number;startedAt?:number}) {
+  const [value,setValue]=useState(startedAt ? from : to);
+  useEffect(()=>{
+    if(!startedAt || matchMedia('(prefers-reduced-motion: reduce)').matches){setValue(to);return;}
+    let frame=0;
+    const tick=()=>{
+      const progress=Math.min(1,Math.max(0,(Date.now()-startedAt)/COUNT_UP_MS));
+      setValue(Math.round(from+(to-from)*(1-Math.pow(1-progress,3))));
+      if(progress<1)frame=requestAnimationFrame(tick);
+    };
+    tick();return ()=>cancelAnimationFrame(frame);
+  },[from,to,startedAt]);
+  return <b className="counting-number" data-from={from} data-final={to} aria-label={String(to)}>{value}</b>;
+}
+
+export function RevealCountdown({seconds,label}:{seconds:number;label?:string;automatic?:boolean}) {
+  const {t}=useLocale();
+  return <p className="reveal-countdown" role="status">{label ? `${label} · ${Math.max(0,seconds)} s` : seconds>0 ? t(`Runderesultat · neste runde om ${seconds} s`,`Round results · next round in ${seconds}s`) : t('Runderesultatet er klart','Round results complete')}</p>;
+}

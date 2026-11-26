@@ -1,0 +1,13 @@
+export type Player = { id: string; slot: number; avatarId?: number; nickname: string; isBot?: boolean; isAutoBot?:boolean; isVip?:boolean; catPoints?:number; miniPoints?:number; resultGain?:number; score: number };
+export type Task = { id:string; index:number; prompt:string; answerCount:number; submitted:boolean; lines:string[]|null;secret?:string|null };
+export type Answer = { lines?:string[]; id: string; text: string; isOwn: boolean; matchupId?: string; playerId?: string; slot?: number; avatarId?: number; nickname?: string; isBot?: boolean; partnerName?:string;partnerId?:string; secret?:string; votes?: number };
+export type Matchup = { id: string; index: number; count: number; size: number; isContestant: boolean; canVote: boolean };
+export type MatchupSummary = { id: string; index: number; size: number; prompt: string; skipped: boolean };
+export type State = {
+  mini?:{kind:'panser'|'cat'|'hand'|'milk'|'shorts';start:number;seed:number;cap:number;winner:string|null;scores:{id:string;points:number;step:number;streak:number}[]};
+  room: { theme?:string; remixMode?:boolean;roundKind?:string; code: string; phase: string; round: number; maxRounds: number; deadline: number | null; prompt: string | null; matchupMode?: boolean; questionLanguage?: 'en' | 'nb'; resultsStartedAt?: number | null; resultsRevealUntil?: number | null; partyMode?:boolean; finalRound?:boolean; writeSeconds?:number; votePoints?:number; flowMode?:boolean; resultKind?:'question'|'round'|null; questionNumber?:number; questionCount?:number; questionOrdinal?:number };
+  me: { canSetup?:boolean;canShortlist?:boolean;votesCast?:number;votesRequired?:number;chosenAnswers?:string[];id: string; slot: number; avatarId?: number; nickname: string; answer: string | null; vote: string | null; matchupId?: string; canAnswer?:boolean; canPet?:boolean; catPoints?:number; tasks?:Task[]; minigame?:'panser'|'cat'|'hand'|'milk'|'shorts' } | null;
+  players: Player[]; answers: Answer[]; isHost: boolean; serverTime: number;
+  matchup?: Matchup | null; matchups?: MatchupSummary[]; roundWinners?: Player[]; canStart?:boolean;
+  stats: { players: number; bots?: number; manualBots?:number; autoBots?:number; writers?:number; humans?: number; answers: number; votes: number; eligibleVoters?: number; matchups?: number; pairs?: number; trios?: number };
+};

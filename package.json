@@ -1,0 +1,42 @@
+{
+  "name": "mortplash-direct-upload",
+  "version": "4.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "tsc --noEmit",
+    "test:db": "node scripts/test-matchups.mjs && node scripts/test-bots.mjs && node scripts/test-round-reveal.mjs && node scripts/test-question-flow.mjs",
+    "test:browser": "node scripts/test-browser.mjs && node scripts/test-question-browser.mjs",
+    "test:tv": "node scripts/test-tv-layout.mjs",
+    "test:music": "node scripts/test-music.mjs",
+    "test:party": "node scripts/test-party.mjs",
+    "test:party:browser": "node scripts/test-party-browser.mjs",
+    "test:names": "node scripts/test-mort-names.mjs",
+    "test:remix": "node scripts/test-remix.mjs",
+    "test:remix:browser": "node scripts/test-remix-browser.mjs",
+    "test:studio": "node scripts/test-studio.mjs",
+    "test:studio:browser": "node scripts/test-studio-browser.mjs",
+    "test:studio:art": "node scripts/test-studio-art.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.119.0",
+    "lucide-react": "1.31.0",
+    "react": "19.2.6",
+    "react-dom": "19.2.6"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.19",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.0.2",
+    "esbuild": "0.28.0",
+    "typescript": "5.9.3",
+    "vite": "8.0.13",
+    "@electric-sql/pglite": "0.3.14",
+    "playwright": "1.62.1"
+  }
+}

@@ -1,0 +1,9 @@
+Mortplash display fonts are renamed, Latin-subset WOFF derivatives of Latin Modern by Boguslaw Jackowski and Janusz M. Nowacki, based on Computer Modern by Donald E. Knuth. Copyright 2003–2021 B. Jackowski and J.M. Nowacki. Distributed under the GUST Font License. Original fonts: https://www.gust.org.pl/projects/e-foundry/latin-modern
+MortCondensed: lmsansdemicond10-regular.otf
+MortMono: lmmonolt10-bold.otf
+MortBookman: lmromandemi10-regular.otf
+MortGothic: lmsansquot8-bold.otf
+MortSlab: lmroman10-bold.otf
+MortScript: lmroman10-bolditalic.otf
+MortRoman: lmromancaps10-regular.otf
+MortFashion: lmromandunh10-oblique.otf

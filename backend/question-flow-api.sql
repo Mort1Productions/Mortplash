@@ -1,0 +1,111 @@
+create or replace function mortplash_private.question_flow_api(_request jsonb,_gateway_key text)
+returns jsonb language plpgsql security invoker set search_path='' as $api$
+#variable_conflict use_variable
+declare
+ action text:=_request->>'action';code text:=upper(coalesce(_request->>'code',''));
+ host_name text:=nullif(_request->>'host','');token text:=coalesce(_request->>'playerToken','');
+ r mortplash_private.rooms%rowtype;me mortplash_private.players%rowtype;
+ is_host boolean;screen_ok boolean;vip uuid;mid uuid;own_mid uuid;answer_id uuid;
+ response jsonb;body text;n integer;requested integer;now_ms bigint:=floor(extract(epoch from clock_timestamp())*1000)::bigint;
+begin
+ if _gateway_key is null or length(_gateway_key)<>64 or not exists(select 1 from mortplash_private.settings where key='gateway_sha256' and value=encode(extensions.digest(_gateway_key,'sha256'),'hex')) then return mortplash_private.error_response(401,'Unauthorized request.');end if;
+ if action in ('session','create') then
+  response:=mortplash_private.classic_matchup_api(_request,_gateway_key);
+  if action='create' and response->>'status'='200' then
+   code:=response->'data'->>'code';update mortplash_private.rooms set question_flow=true where rooms.code=code;
+   perform mortplash_private.flow_sync_bot(code);
+  end if;
+  return response;
+ end if;
+ if code!~'^[A-Z]{4}$' then return mortplash_private.error_response(400,'Enter the four-letter room code.');end if;
+ select * into r from mortplash_private.rooms room where room.code=code for update;
+ if not found then return mortplash_private.error_response(404,'Room not found. Check the code and try again.');end if;
+ if r.created_at<now_ms-86400000 then return mortplash_private.error_response(410,'This room has expired. Ask the host to create a new one.');end if;
+ is_host:=coalesce(host_name=r.host_user,false);
+ screen_ok:=r.screen_token_hash is not null and r.screen_token_hash=encode(extensions.digest(coalesce(_request->>'screenToken',''),'sha256'),'hex');
+ select * into me from mortplash_private.players p where p.room_code=code and p.token_hash=encode(extensions.digest(token,'sha256'),'hex') and not p.is_bot;
+ if action='join' then
+  if me.id is null and r.phase='lobby' and (select count(*) from mortplash_private.players p where p.room_code=code)>=12 then
+   delete from mortplash_private.players p where p.room_code=code and p.is_auto_bot;
+  end if;
+  response:=mortplash_private.classic_matchup_api(_request,_gateway_key);
+  perform mortplash_private.flow_sync_bot(code);return response;
+ end if;
+ if action in ('screen_state','screen_start') then
+  if not screen_ok then return mortplash_private.error_response(401,'This TV link is invalid. Ask the host to share a new TV link.');end if;
+ elsif not is_host and me.id is null then return mortplash_private.error_response(401,'Please join the room first.');end if;
+ if r.phase='lobby' then update mortplash_private.rooms room set question_flow=true where room.code=code;end if;
+ if action='bots' then
+  if not is_host then return mortplash_private.error_response(401,'Please log in as host first.');end if;
+  if r.phase<>'lobby' then return mortplash_private.error_response(409,'Bots can only be changed in the lobby.');end if;
+  if jsonb_typeof(_request->'count') is distinct from 'number' or (_request->>'count')::numeric not between 0 and 12 or (_request->>'count')::numeric<>trunc((_request->>'count')::numeric) then return mortplash_private.error_response(400,'Choose between 0 and 12 bots.');end if;
+  requested:=(_request->>'count')::numeric::integer;
+  select count(*) into n from mortplash_private.players p where p.room_code=code and not p.is_bot;
+  if n+requested>12 then return mortplash_private.error_response(409,'There is not enough room for that many bots.');end if;
+  delete from mortplash_private.players p where p.room_code=code and p.is_auto_bot;
+  perform mortplash_private.configure_bots(code,requested);perform mortplash_private.flow_sync_bot(code);
+  return jsonb_build_object('status',200,'data',jsonb_build_object('ok',true));
+ end if;
+ if action in ('language','avatar','screen_link') then return mortplash_private.classic_matchup_api(_request,_gateway_key);end if;
+ perform mortplash_private.flow_advance(code);select * into r from mortplash_private.rooms room where room.code=code;
+ vip:=r.vip_player_id;
+ select m.id into mid from mortplash_private.matchups m where m.room_code=code and m.round=r.round and m.position=r.active_matchup;
+ select mp.matchup_id into own_mid from mortplash_private.matchup_players mp where mp.room_code=code and mp.round=r.round and mp.player_id=me.id;
+ if action='state' then return jsonb_build_object('status',200,'data',mortplash_private.flow_state(code,host_name,token,false));end if;
+ if action='screen_state' then return jsonb_build_object('status',200,'data',mortplash_private.flow_state(code,null,'',true));end if;
+ if action in ('start','screen_start') then
+  if not (is_host or me.id=vip or (action='screen_start' and screen_ok)) then return mortplash_private.error_response(403,'Only the first human player or host can start.');end if;
+  if r.phase<>'lobby' then return mortplash_private.error_response(409,'The game has already started.');end if;
+  select count(*) into n from mortplash_private.players p where p.room_code=code;
+  if n<4 then return mortplash_private.error_response(400,'You need at least four players so every matchup has voters.');end if;
+  perform mortplash_private.flow_begin_round(code,1);
+ elsif action='answer' then
+  if me.id is null then return mortplash_private.error_response(401,'Please join the room first.');end if;
+  if mid is null or r.phase<>'write' or mid is distinct from own_mid or coalesce(_request->>'expectedRound','')<>r.round::text or coalesce(_request->>'matchupId','')<>mid::text then return mortplash_private.error_response(409,'That question has ended. Refresh the game and try again.');end if;
+  body:=btrim(coalesce(_request->>'answer',''));
+  if char_length(body) not between 1 and 180 then return mortplash_private.error_response(400,'Write an answer between 1 and 180 characters.');end if;
+  insert into mortplash_private.answers(room_code,round,player_id,body,matchup_id) values(code,r.round,me.id,body,mid) on conflict(room_code,round,player_id) do nothing;
+  get diagnostics n=row_count;
+  if n=0 then return mortplash_private.error_response(409,'Your answer was already submitted.');end if;
+  perform mortplash_private.flow_advance(code);
+ elsif action='vote' then
+  if me.id is null then return mortplash_private.error_response(401,'Please join the room first.');end if;
+  if mid is null or r.phase<>'vote' or coalesce(_request->>'expectedRound','')<>r.round::text or coalesce(_request->>'matchupId','')<>mid::text then return mortplash_private.error_response(409,'That matchup has ended. Refresh the game and try again.');end if;
+  if own_mid=mid then return mortplash_private.error_response(403,'Only players outside this matchup can vote.');end if;
+  begin answer_id:=(_request->>'answerId')::uuid;exception when invalid_text_representation then return mortplash_private.error_response(400,'That answer does not belong to this round.');end;
+  if not exists(select 1 from mortplash_private.answers a where a.id=answer_id and a.matchup_id=mid) then return mortplash_private.error_response(400,'That answer does not belong to this round.');end if;
+  insert into mortplash_private.votes(room_code,round,voter_id,answer_id,matchup_id) values(code,r.round,me.id,answer_id,mid) on conflict(matchup_id,voter_id) do nothing;
+  get diagnostics n=row_count;if n=0 then return mortplash_private.error_response(409,'Your vote was already submitted.');end if;
+  perform mortplash_private.flow_advance(code);
+ elsif action='pet' then
+  if me.id is null or r.phase<>'write' or coalesce(_request->>'expectedRound','')<>r.round::text or coalesce(_request->>'matchupId','')<>mid::text or not exists(select 1 from mortplash_private.answers a where a.player_id=me.id and a.room_code=code and a.round=r.round) then return mortplash_private.error_response(409,'The cat is resting. Answer first and wait for writing time.');end if;
+  insert into mortplash_private.cat_points as cp(room_code,round,player_id,points,last_pet_at) values(code,r.round,me.id,1,now_ms)
+  on conflict(room_code,round,player_id) do update set points=cp.points+1,last_pet_at=now_ms where cp.points<20 and cp.last_pet_at<=now_ms-350 returning points into n;
+  if n is null then select points into n from mortplash_private.cat_points cp where cp.room_code=code and cp.round=r.round and cp.player_id=me.id;end if;
+  return jsonb_build_object('status',200,'data',jsonb_build_object('points',n));
+ elsif action in ('open_vote','reveal','finish','next') then
+  if not is_host then return mortplash_private.error_response(401,'Please log in as host first.');end if;
+  if r.phase='results' then return mortplash_private.error_response(409,'Round results are shown for at least 10 seconds.');end if;
+  if action='finish' then update mortplash_private.rooms room set phase='finished',deadline=null where room.code=code;
+  elsif coalesce(_request->>'expectedRound','')<>r.round::text or (action in ('open_vote','reveal') and coalesce(_request->>'matchupId','')<>mid::text) then return mortplash_private.error_response(409,'That matchup has ended. Refresh the game and try again.');
+  elsif action='open_vote' and r.phase='write' then perform mortplash_private.flow_open_vote(code);
+  elsif action='reveal' and r.phase='vote' then perform mortplash_private.flow_reveal(code,'question');
+  else return mortplash_private.error_response(409,'The game advances automatically.');end if;
+ else return mortplash_private.error_response(400,'Unknown action.');end if;
+ perform realtime.send('{}'::jsonb,'updated','mortplash:'||code,false);
+ return jsonb_build_object('status',200,'data',jsonb_build_object('ok',true));
+end;
+$api$;
+
+create or replace function public.mortplash_api(_request jsonb,_gateway_key text)
+returns jsonb language plpgsql security invoker set search_path='' as $route$
+declare r mortplash_private.rooms%rowtype;
+begin
+ if _request->>'action' in ('create','session') then
+  if _request->>'flowVersion'='2' then return mortplash_private.question_flow_api(_request,_gateway_key);else return mortplash_private.classic_matchup_api(_request,_gateway_key);end if;
+ end if;
+ select * into r from mortplash_private.rooms where code=upper(coalesce(_request->>'code',''));
+ if r.question_flow or (r.phase='lobby' and _request->>'flowVersion'='2') then return mortplash_private.question_flow_api(_request,_gateway_key);end if;
+ return mortplash_private.classic_matchup_api(_request,_gateway_key);
+end;
+$route$;

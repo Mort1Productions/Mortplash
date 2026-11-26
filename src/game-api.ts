@@ -1,0 +1,33 @@
+import { supabaseUrl, publishableKey, apiEndpoint } from "./config";
+
+const HOST_SESSION = "mortplash-host-session";
+function hostToken() { try { return sessionStorage.getItem(HOST_SESSION) || ""; } catch { return ""; } }
+function playerToken(room: string) { try { return localStorage.getItem("mortplash-" + room) || ""; } catch { return ""; } }
+export async function gameApi<T = { token?: string; code: string; nickname?: string }>(action?: string, data: Record<string, unknown> = {}, room = ""): Promise<T> {
+  const player = room && !["screen_state","screen_start"].includes(action??"") ? playerToken(room) : "", host = ["screen_state","screen_start"].includes(action??"") ? "" : hostToken();
+  const response = await fetch(apiEndpoint, {
+    method: "POST", cache: "no-store", credentials: "omit",
+    headers: { "Content-Type": "application/json", apikey: publishableKey, ...(player ? { Authorization: "Bearer " + player } : {}), ...(host ? { "x-mortplash-host": host } : {}) },
+    body: JSON.stringify({ action: action || (room ? "state" : "session"), code: room, ...data, flowVersion: 4 }),
+  });
+  const json = await response.json() as T & { error?: string; hostToken?: string; realtime?: { url: string; key: string }; room?: { prompt?: string | null; questionText?: string | null } };
+  if (!response.ok) throw Object.assign(new Error(json.error || "Please try again shortly."), { status: response.status });
+  // The gateway still resolves legacy English IDs; localized text comes from
+  // the database so that the existing gateway can be retained unchanged.
+  if (json.room && Object.hasOwn(json.room, 'questionText')) json.room.prompt=json.room.questionText ?? null;
+  // PostgreSQL aggregates can return null before the first player/answer exists.
+  // Keep the same array contract for both controller and read-only TV states.
+  if (json.room) {
+    const state = json as Record<string, unknown>;
+    for (const key of ['players', 'answers', 'matchups', 'roundWinners']) {
+      if (!Array.isArray(state[key])) state[key] = [];
+    }
+  }
+  if (action === "login" && json.hostToken) {
+    try { sessionStorage.setItem(HOST_SESSION, json.hostToken); } catch { throw new Error("Your browser needs to allow session storage for host login."); }
+    delete json.hostToken;
+  }
+  if (action === "logout") { try { sessionStorage.removeItem(HOST_SESSION); } catch {} }
+  if (!action && !room && !import.meta.env.VITE_MORTPLASH_LOCAL_API) json.realtime = { url: supabaseUrl, key: publishableKey };
+  return json;
+}

@@ -1,0 +1,420 @@
+{
+  "panser:nb": {
+    "atlas": "minis",
+    "width": 1086,
+    "height": 1448,
+    "box": [
+      19,
+      10,
+      522,
+      280
+    ]
+  },
+  "panser:en": {
+    "atlas": "minis",
+    "width": 1086,
+    "height": 1448,
+    "box": [
+      550,
+      10,
+      522,
+      280
+    ]
+  },
+  "cat:nb": {
+    "atlas": "minis",
+    "width": 1086,
+    "height": 1448,
+    "box": [
+      7,
+      302,
+      531,
+      270
+    ]
+  },
+  "cat:en": {
+    "atlas": "minis",
+    "width": 1086,
+    "height": 1448,
+    "box": [
+      546,
+      302,
+      522,
+      270
+    ]
+  },
+  "hand:nb": {
+    "atlas": "minis",
+    "width": 1086,
+    "height": 1448,
+    "box": [
+      6,
+      572,
+      526,
+      313
+    ]
+  },
+  "hand:en": {
+    "atlas": "minis",
+    "width": 1086,
+    "height": 1448,
+    "box": [
+      544,
+      572,
+      529,
+      314
+    ]
+  },
+  "milk:nb": {
+    "atlas": "minis",
+    "width": 1086,
+    "height": 1448,
+    "box": [
+      15,
+      885,
+      517,
+      271
+    ]
+  },
+  "milk:en": {
+    "atlas": "minis",
+    "width": 1086,
+    "height": 1448,
+    "box": [
+      557,
+      886,
+      519,
+      270
+    ]
+  },
+  "shorts:nb": {
+    "atlas": "minis",
+    "width": 1086,
+    "height": 1448,
+    "box": [
+      11,
+      1156,
+      522,
+      284
+    ]
+  },
+  "shorts:en": {
+    "atlas": "minis",
+    "width": 1086,
+    "height": 1448,
+    "box": [
+      11,
+      1156,
+      522,
+      284
+    ]
+  },
+  "duel:nb": {
+    "atlas": "rounds",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      16,
+      0,
+      484,
+      198
+    ]
+  },
+  "duel:en": {
+    "atlas": "rounds",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      526,
+      0,
+      483,
+      199
+    ]
+  },
+  "all:nb": {
+    "atlas": "rounds",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      31,
+      198,
+      447,
+      188
+    ]
+  },
+  "all:en": {
+    "atlas": "rounds",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      543,
+      199,
+      448,
+      187
+    ]
+  },
+  "rewrite:nb": {
+    "atlas": "rounds",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      25,
+      386,
+      459,
+      196
+    ]
+  },
+  "rewrite:en": {
+    "atlas": "rounds",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      539,
+      386,
+      457,
+      195
+    ]
+  },
+  "partners:nb": {
+    "atlas": "rounds",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      16,
+      582,
+      469,
+      196
+    ]
+  },
+  "partners:en": {
+    "atlas": "rounds",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      527,
+      581,
+      470,
+      198
+    ]
+  },
+  "smuggle:nb": {
+    "atlas": "rounds",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      18,
+      778,
+      467,
+      188
+    ]
+  },
+  "smuggle:en": {
+    "atlas": "rounds",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      529,
+      779,
+      468,
+      187
+    ]
+  },
+  "comeback:nb": {
+    "atlas": "rounds",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      24,
+      966,
+      464,
+      203
+    ]
+  },
+  "comeback:en": {
+    "atlas": "rounds",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      24,
+      966,
+      464,
+      203
+    ]
+  },
+  "reverse:nb": {
+    "atlas": "rounds",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      21,
+      1169,
+      452,
+      170
+    ]
+  },
+  "reverse:en": {
+    "atlas": "rounds",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      531,
+      1169,
+      456,
+      170
+    ]
+  },
+  "finale:nb": {
+    "atlas": "rounds",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      16,
+      1339,
+      479,
+      186
+    ]
+  },
+  "finale:en": {
+    "atlas": "rounds",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      530,
+      1339,
+      479,
+      186
+    ]
+  },
+  "bonus:nb": {
+    "atlas": "results",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      26,
+      8,
+      461,
+      248
+    ]
+  },
+  "bonus:en": {
+    "atlas": "results",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      530,
+      8,
+      460,
+      248
+    ]
+  },
+  "max:nb": {
+    "atlas": "results",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      26,
+      256,
+      466,
+      203
+    ]
+  },
+  "max:en": {
+    "atlas": "results",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      534,
+      256,
+      464,
+      205
+    ]
+  },
+  "time:nb": {
+    "atlas": "results",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      47,
+      459,
+      432,
+      261
+    ]
+  },
+  "time:en": {
+    "atlas": "results",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      550,
+      461,
+      425,
+      257
+    ]
+  },
+  "winner:nb": {
+    "atlas": "results",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      9,
+      720,
+      503,
+      249
+    ]
+  },
+  "winner:en": {
+    "atlas": "results",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      525,
+      718,
+      474,
+      252
+    ]
+  },
+  "tie:nb": {
+    "atlas": "results",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      14,
+      978,
+      498,
+      189
+    ]
+  },
+  "tie:en": {
+    "atlas": "results",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      546,
+      970,
+      434,
+      199
+    ]
+  },
+  "champion:nb": {
+    "atlas": "results",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      12,
+      1169,
+      493,
+      355
+    ]
+  },
+  "champion:en": {
+    "atlas": "results",
+    "width": 1024,
+    "height": 1536,
+    "box": [
+      515,
+      1169,
+      486,
+      355
+    ]
+  }
+}
