@@ -30,6 +30,6 @@ html[data-motion-paused] .ambient-gradient:before{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.ambient-gradient:before{animation:none;opacity:.45}.avatar-choice{transition:none}}
 
 .player-avatar{position:relative;display:block;aspect-ratio:1;overflow:hidden}
-.player-avatar>.avatar-face{position:absolute;inset:0;background-image:url('/avatars/mort1-faces.png?v=4.2.1');background-size:500% 200%;background-repeat:no-repeat}
+.player-avatar>.avatar-face{position:absolute;inset:0;background-image:url('/avatars/mort1-faces.png?v=4.2.2');background-size:500% 200%;background-repeat:no-repeat}
 .player-avatar>.avatar-sparkles{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
 .avatar-choice .player-avatar{width:100%!important;height:auto!important;aspect-ratio:1}

@@ -1,3 +1,9 @@
+# Mortplash 4.2.2 — restore complete production assets
+
+The first GitHub import truncated five binary assets: the face sheet and four supplied music tracks. Their PNG/audio headers survived, so local tests passed while production displayed partial faces. Restored the exact original bytes, verified Git blob SHA-1 and byte sizes, and changed the face asset cache URL. All other binary assets matched their original hashes.
+
+Future publishing must validate every uploaded blob SHA against local Git blob SHA before moving main. Read large transfer files in checked chunks; never assume a single command response contains the complete asset.
+
 # Mortplash 4.2.1 — avatar display and lobby version
 
 - Replaced SVG sprite image cropping with a fixed 5×2 CSS background grid for all ten face avatars; preserved colored sparkles.
