@@ -1,3 +1,9 @@
+# Mortplash 4.2.1 — avatar display and lobby version
+
+- Replaced SVG sprite image cropping with a fixed 5×2 CSS background grid for all ten face avatars; preserved colored sparkles.
+- Responsive square avatar picker cells retain full faces on phones and desktop.
+- Lobby and entry show the package release version. The build also writes site/version.json from package.json. Every future release must increment the package version; fix releases increment the patch number.
+
 # Mortplash 4.2.0 — 25 November 2026
 
 - Comeback voting includes every submitted answer instead of selecting only two finalists. Other duel assignments remain unchanged.

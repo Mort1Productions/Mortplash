@@ -36,7 +36,7 @@ with zipfile.ZipFile(BytesIO(website)) as archive:
   if name.endswith('.js'):
    for ref in re.findall(r'''(?:from\s*|import\s*\(?\s*)["'`](\./[^"'`]+)["'`]''',text):assert (Path(name).parent/ref).as_posix().replace('/./','/') in names
  for ref in references:assert ref.lstrip('/') in names,'Missing asset '+ref
- website_stats={'version':'4.2.0','zipBytes':len(website),'uncompressedBytes':sum(i.file_size for i in archive.infolist()),'files':len(names),'assetReferencesChecked':len(references),'sha256':hashlib.sha256(website).hexdigest(),'under25MB':True,'containsTypeScript':False,'requiresCloudflareBuild':False,'deployment':'backend studio, cleanup and word catalog installed; Cloudflare website awaits manual upload'}
+ website_stats={'version':json.loads((root/'package.json').read_text())['version'],'zipBytes':len(website),'uncompressedBytes':sum(i.file_size for i in archive.infolist()),'files':len(names),'assetReferencesChecked':len(references),'sha256':hashlib.sha256(website).hexdigest(),'under25MB':True,'containsTypeScript':False,'requiresCloudflareBuild':False,'deployment':'backend studio, cleanup and word catalog installed; Cloudflare website awaits manual upload'}
 website_output.write_bytes(website)
 source_files=set()
 for directory in ['src','public','scripts','backend']:

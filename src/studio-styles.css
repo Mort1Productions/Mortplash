@@ -57,3 +57,5 @@ html[data-round-viewport] .host-controls{position:relative;margin-top:6px}
 
 .game-tools .screen-share{margin:0}.game-tools .screen-share-toggle{width:auto;padding:8px 12px;min-height:36px}
 body>.screen-share-panel{position:fixed;z-index:250;top:50%;left:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;box-shadow:0 0 0 100vmax #000b;color:#fff0c7}
+
+.release-version{display:block;text-align:right;font-size:11px;letter-spacing:.04em;color:#fff0c7a8;margin:-4px 0 6px}

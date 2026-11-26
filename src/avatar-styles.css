@@ -28,3 +28,8 @@ html[data-motion-paused] .ambient-gradient:before{animation-play-state:paused}
 .host-player-join .avatar-fieldset{text-align:left}
 @media(max-width:360px){.avatar-grid{gap:5px}.avatar-choice-name{font-size:8px}.avatar-choice{border-radius:9px}}
 @media(prefers-reduced-motion:reduce){.ambient-gradient:before{animation:none;opacity:.45}.avatar-choice{transition:none}}
+
+.player-avatar{position:relative;display:block;aspect-ratio:1;overflow:hidden}
+.player-avatar>.avatar-face{position:absolute;inset:0;background-image:url('/avatars/mort1-faces.png?v=4.2.1');background-size:500% 200%;background-repeat:no-repeat}
+.player-avatar>.avatar-sparkles{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+.avatar-choice .player-avatar{width:100%!important;height:auto!important;aspect-ratio:1}

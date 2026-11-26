@@ -1,3 +1,4 @@
+import {Version} from './version';
 import {ThemePicker,ThemeBadge} from './theme-picker';
 import {AnimatedLogo} from './animated-logo';
 "use client";
@@ -107,7 +108,7 @@ export default function Game({ initialHost = false }: { initialHost?: boolean })
   const voteTotal = g?.stats.eligibleVoters ?? g?.stats.players ?? 0;
   return <main className="mort-app" data-round={view === 'room' ? g?.room.round || 0 : 0} data-phase={view==='room' ? g?.room.phase : undefined} data-question={g?.room.questionOrdinal??0} style={questionTheme(view==='room'?g:null)}><StudioBackdrop state={view==='room'?g:null}/><div className="ambient-gradient" aria-hidden="true"/><div className="mobile-shell">
     <header className="topbar"><Logo small/>{view==='entry' ? <a className="host-link" href="/host"><LockKeyhole size={14}/>{t('Vert','Host')}</a> : <a className="icon-link" href="/" aria-label={t('Til forsiden','Back to home')}><ArrowLeft size={21}/></a>}</header>
-    <div className="game-tools"><LanguageSwitch/><SoundControl sound={sound}/><WordHub state={g} host={session.loggedIn} username={session.username}/>{g?.isHost&&<ScreenShare key={code} code={code}/>}</div>
+    <Version/><div className="game-tools"><LanguageSwitch/><SoundControl sound={sound}/><WordHub state={g} host={session.loggedIn} username={session.username}/>{g?.isHost&&<ScreenShare key={code} code={code}/>}</div>
     {error && <div className="notice error" role="alert">{error}<button aria-label={t('Lukk melding','Dismiss message')} onClick={()=>setError('')}>×</button></div>}
     {offline && <div className="notice" role="status">{t('Kobler til på nytt …','Reconnecting …')}</div>}
     {view==='entry' && <section className="entry-screen"><h1>{t('Bli med','Join game')}</h1><form className="panel join-card" onSubmit={join}>
