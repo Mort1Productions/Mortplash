@@ -15,7 +15,7 @@ assert len(website)<limit, 'The entire Cloudflare ZIP must be below 25 MB.'
 with zipfile.ZipFile(BytesIO(website)) as archive:
  assert archive.testzip() is None
  names=set(archive.namelist())
- required={'intro/sfx/curtain.mp3','intro/sfx/logo.mp3','intro/royal-stage.webp','intro/productions.webp','themes/atlas0.webp','themes/atlas1.webp','themes/atlas2.webp','favicon.ico','favicon-32.png','apple-touch-icon.png','index.html','host/index.html','screen/index.html','avatars/mort1-faces.png','brand/mortplash-logo-v2.webp','brand/mortplash-blink.webp','backgrounds/lounge.webp','backgrounds/quiz.webp','backgrounds/stage.webp','round-logos/minis.webp','round-logos/rounds.webp','round-logos/results.webp','music/question-mark-writing.mp3','music/question-mark-results.mp3','music/brass-lobby.mp3','music/brass-winner.mp3','fonts/MortCondensed.woff'}
+ required={'intro/sfx/curtain.mp3','intro/sfx/logo.mp3','intro/royal-stage.webp','intro/productions.webp','themes/atlas0.webp','themes/atlas1.webp','themes/atlas2.webp','favicon.ico','favicon-32.png','apple-touch-icon.png','index.html','host/index.html','screen/index.html','avatars/mort1-faces.png','brand/mortplash-logo-v2.webp','brand/mortplash-blink.webp','backgrounds/lounge.webp','backgrounds/quiz.webp','backgrounds/stage.webp','round-logos/minis.webp','round-logos/rounds.webp','round-logos/results.webp','music/question-mark-writing.mp3','music/question-mark-results.mp3','music/mortplash-lobby.mp3','music/mortplash-intro.mp3','music/brass-winner.mp3','fonts/MortCondensed.woff'}
  assert required<=names,required-names
  assert not any(n.startswith(('/', '../')) or '/../' in n for n in names)
  assert not any(re.search(r'(^|/)(package(-lock)?\.json|wrangler[^/]*|node_modules|src)(/|$)',n) for n in names)

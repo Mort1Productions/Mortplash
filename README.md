@@ -1,3 +1,7 @@
+# Mortplash 4.3.2 — supplied intro and lobby songs
+
+Intro: Mortplash intro.mp3, played once during the 25-second intro, then stopped on completion or skip. Lobby/front page/login: Mortplash Lobby.mp3, looped using the shared audio object without restarting during login navigation. Supplied final-game fanfare and writing/results tracks remain in their existing phases. Both new files are stereo MP3 at 128 kbps; original uploads are unchanged.
+
 # Mortplash 4.3.1 — lobby cleanup and lasting theme rotation
 
 Removed join headings/button copy, visible avatar names and room-code labels, capacity/bot hints, random-theme notices and minimum-player helper text. Inputs and avatar controls retain accessible names. Host/login navigation stays in the same document so lobby music retains its audio element and playback position.
