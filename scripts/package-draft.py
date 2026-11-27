@@ -47,7 +47,7 @@ with zipfile.ZipFile(source_output,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as 
  archive.write(root/'README.md','README.md');archive.write(root/'VERIFICATION.md','VERIFICATION.md')
  archive.writestr('Cloudflare-upload.zip',website)
  archive.writestr('ARCHIVE-CHECK.json',json.dumps(website_stats,indent=2)+'\n')
- for name in ['flow-repair-update.sql','lobby-theme-update.sql','themes-update.sql','editor-update.sql','word-catalog-update.sql','controller-update.sql','controller-cron.sql','studio-update.sql','test-studio-live.sql','remix-update.sql','test-remix-live.sql','party-update.sql','question-flow-update.sql','mort-names-update.sql','matchup-update.sql']:
+ for name in ['theme-spin-update.sql','flow-repair-update.sql','lobby-theme-update.sql','themes-update.sql','editor-update.sql','word-catalog-update.sql','controller-update.sql','controller-cron.sql','studio-update.sql','test-studio-live.sql','remix-update.sql','test-remix-live.sql','party-update.sql','question-flow-update.sql','mort-names-update.sql','matchup-update.sql']:
   archive.write(root/'backend'/name,'supabase/'+('test-remix.sql' if name=='test-remix-live.sql' else 'test-studio.sql' if name=='test-studio-live.sql' else name))
  # Fresh-install baseline and all additive releases remain in source/backend.
  for p in sorted(source_files):archive.write(p,'source/'+p.relative_to(root).as_posix())

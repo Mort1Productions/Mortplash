@@ -1,3 +1,9 @@
+# Mortplash 4.3.0 — random theme slot machine
+
+Every new game draws a random theme on the server. All players and TV share a nine-second draw: six seconds of spinning, then a three-second reveal countdown. Writing starts with a fresh timer afterwards. Includes approved transparent cabinet and bilingual title graphics, sparks/confetti and sound-toggle-aware synthesized effects. Theme selection controls are replaced with a random-at-start notice. Existing active games are unaffected.
+
+Fresh backend installs must apply theme-spin-update.sql after flow-repair-update.sql. The new phase is theme_roll. Tests: test-theme-spin.mjs and test-theme-spin-browser.mjs.
+
 # Mortplash 4.2.2 — restore complete production assets
 
 The first GitHub import truncated five binary assets: the face sheet and four supplied music tracks. Their PNG/audio headers survived, so local tests passed while production displayed partial faces. Restored the exact original bytes, verified Git blob SHA-1 and byte sizes, and changed the face asset cache URL. All other binary assets matched their original hashes.

@@ -82,8 +82,8 @@ export function useGameSound(state: State | null,{tv=false,preGame=false}:{tv?:b
       const audio=context.current;if(!enabled||!armed||!audio||audio.state!=='running'||document.hidden)return;
       const kind=(event as CustomEvent<{kind:string}>).detail.kind;
       const low=kind==='panser',oscillator=audio.createOscillator(),gain=audio.createGain(),start=audio.currentTime;
-      oscillator.type=low?'triangle':'sine';oscillator.frequency.setValueAtTime(low?145:kind==='cat'?420:660,start);oscillator.frequency.exponentialRampToValueAtTime(low?45:kind==='cat'?250:900,start+.16);
-      gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(.035,start+.012);gain.gain.exponentialRampToValueAtTime(.001,start+.2);
+      oscillator.type=low?'triangle':'sine';oscillator.frequency.setValueAtTime(low?145:kind==='spinTick'?180:kind==='spinReveal'?1046:kind==='cat'?420:660,start);oscillator.frequency.exponentialRampToValueAtTime(low?45:kind==='cat'?250:900,start+.16);
+      gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(kind==='spinTick'?.012:.035,start+.012);gain.gain.exponentialRampToValueAtTime(.001,start+.2);
       oscillator.connect(gain);gain.connect(audio.destination);oscillator.start(start);oscillator.stop(start+.22);oscillator.onended=()=>{oscillator.disconnect();gain.disconnect();};
     };
     window.addEventListener('mortplash-mini',play);return()=>window.removeEventListener('mortplash-mini',play);

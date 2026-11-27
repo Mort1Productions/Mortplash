@@ -1,0 +1,20 @@
+import {useEffect,useMemo,useState} from 'react';
+import {createPortal} from 'react-dom';
+import themes from './themes.json';
+import {ThemeBadge} from './theme-picker';
+import {useLocale} from './locale';
+import type {State} from './game-types';
+import './theme-spin.css';
+export function ThemeSpin({state}:{state:State}){
+ const {language,t}=useLocale(),[now,setNow]=useState(Date.now());
+ const offset=useMemo(()=>state.serverTime-Date.now(),[state.serverTime]);
+ const left=Math.max(0,(state.room.deadline??0)-now-offset),elapsed=9000-left,landed=left<=3000;
+ const selected=Math.max(0,themes.findIndex(x=>x.id===state.room.theme));
+ const index=landed?selected:Math.floor(Math.max(0,elapsed)/(elapsed<3000?90:elapsed<4800?180:350))%themes.length;
+ useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),60);return()=>clearInterval(timer);},[]);
+ useEffect(()=>{if(!document.hidden)window.dispatchEvent(new CustomEvent('mortplash-mini',{detail:{kind:landed?'spinReveal':'spinTick'}}));},[index,landed]);
+ return createPortal(<section className={'theme-spin '+(landed?'spin-landed':'spin-rolling')} role="status" aria-label={t('Tema-trekning','Theme spin')}>
+ <div className="spin-stage"><div className="spin-title" style={{backgroundPosition:language==='nb'?'center top':'center bottom'}} role="img" aria-label={t('TEMA-TREKNING','THEME SPIN')}/>
+ <div className="spin-machine"><div className="spin-window"><div className="spin-neighbour"><ThemeBadge id={themes[(index+themes.length-1)%themes.length].id}/></div><div className="spin-selection" key={index}><ThemeBadge id={themes[index].id}/></div><div className="spin-neighbour"><ThemeBadge id={themes[(index+1)%themes.length].id}/></div></div><img className="spin-cabinet" src="/theme-spin/cabinet.webp" alt=""/><div className="spin-plaque">{landed?themes[selected].name:t('Hvilket tema blir det?','Which theme will it be?')}</div>{landed&&<div className="spin-confetti" aria-hidden="true">{Array.from({length:28},(_,i)=><i key={i} style={{left:(i*37%100)+'%',animationDelay:(i%6)*.1+'s',background:['#ffd364','#ec468b','#81e8df'][i%3]}}/>)}</div>}</div>
+ <p aria-live="polite">{landed?t(`Spillet starter om ${Math.ceil(left/1000)}…`,`Starting in ${Math.ceil(left/1000)}…`):t('Trekker tema…','Drawing a theme…')}</p></div></section>,document.body);
+}

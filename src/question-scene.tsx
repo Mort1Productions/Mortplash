@@ -5,8 +5,8 @@ import type { State } from './game-types';
 
 const colors=[['#213960','#111e38','#3c6b9a'],['#0e5651','#0b292d','#2b8271'],['#562b59','#2a1c35','#86568a'],['#6f352c','#321f25','#a56847'],['#343a78','#1d2246','#5b64a5'],['#4f5122','#262c19','#8b8845'],['#60432c','#291f27','#a87745']];
 export function questionTheme(state:State|null):CSSProperties|undefined {
-  if(!state?.room.flowMode || !state.room.questionOrdinal)return;
-  const [start,end,glow]=colors[(state.room.questionOrdinal-1)%colors.length];
+  if(!state?.room.flowMode || !Number.isFinite(state.room.questionOrdinal) || (state.room.questionOrdinal??0)<1)return;
+  const [start,end,glow]=colors[((state.room.questionOrdinal??1)-1)%colors.length];
   return {'--round-start':start,'--round-end':end,'--round-glow':glow} as CSSProperties;
 }
 export function nextStage(state:State,nb=true){

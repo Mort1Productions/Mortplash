@@ -1,0 +1,11 @@
+.theme-spin{position:fixed;inset:0;z-index:180;display:grid;place-items:center;background:radial-gradient(ellipse,#65245bcc,#130d24ed),url('/backgrounds/stage.webp') center/cover;color:#fff0c7;overflow:hidden;font-family:Arial,sans-serif}
+.spin-stage{width:min(96vw,1000px);text-align:center}.spin-title{width:70%;aspect-ratio:3;margin:0 auto -3%;position:relative;z-index:3;background:url('/theme-spin/titles.webp') center top/100% 200% no-repeat}
+.spin-machine{position:relative;aspect-ratio:1672/941;width:100%;filter:drop-shadow(0 0 25px #f7b34833)}.spin-cabinet{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.spin-window{position:absolute;left:23%;top:25%;width:53%;height:48%;display:flex;flex-direction:column;justify-content:center;overflow:hidden;background:radial-gradient(ellipse,#6c3255,#1e132b);border-radius:12%}
+.spin-selection{height:60%;flex-shrink:0;display:grid;place-items:center}.spin-window .theme-logo{width:100%;height:100%;margin:0}.spin-neighbour{height:36%;flex-shrink:0;opacity:.35;filter:blur(2px)}
+.spin-plaque{position:absolute;z-index:3;bottom:12%;left:27%;width:45%;color:#4c1726;font-size:clamp(12px,2.5vw,30px);font-weight:1000;text-transform:uppercase;line-height:1.1}.spin-stage p{font-weight:bold;font-size:clamp(15px,2vw,24px)}
+.spin-rolling .spin-selection{animation:reel-jolt .12s ease-out}.spin-landed .spin-selection{animation:reel-reveal .6s cubic-bezier(.2,1.8,.5,1) both}.spin-landed .spin-machine{filter:drop-shadow(0 0 24px #ffd86b99)}
+.spin-confetti{position:absolute;inset:0;z-index:4;pointer-events:none}.spin-confetti i{position:absolute;top:20%;width:8px;height:16px;animation:spin-confetti 2s ease-out both}
+@keyframes reel-jolt{from{transform:translateY(-30%);opacity:.5}to{transform:translateY(0);opacity:1}}@keyframes reel-reveal{from{transform:scale(.7)}to{transform:scale(1)}}@keyframes spin-confetti{from{transform:translateY(-80px) rotate(0);opacity:1}to{transform:translateY(420px) rotate(540deg);opacity:0}}
+@media(max-width:600px){.spin-stage{width:100vw}.spin-title{width:90%;margin-bottom:6%}.spin-machine{width:100%;margin-left:0}.spin-stage p{margin-top:8%}.spin-plaque{font-size:clamp(12px,3.1vw,19px)}}
+@media(prefers-reduced-motion:reduce){.spin-selection,.spin-confetti i{animation:none!important}.spin-neighbour{filter:none}}
