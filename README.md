@@ -1,3 +1,9 @@
+# Mortplash 4.3.1 — lobby cleanup and lasting theme rotation
+
+Removed join headings/button copy, visible avatar names and room-code labels, capacity/bot hints, random-theme notices and minimum-player helper text. Inputs and avatar controls retain accessible names. Host/login navigation stays in the same document so lobby music retains its audio element and playback position.
+
+Theme history persists per host across rooms: draw every theme once per cycle, exclude the ten most recent draws even at cycle boundaries. Fresh installations apply theme-rotation-update.sql after theme-spin-update.sql.
+
 # Mortplash 4.3.0 — random theme slot machine
 
 Every new game draws a random theme on the server. All players and TV share a nine-second draw: six seconds of spinning, then a three-second reveal countdown. Writing starts with a fresh timer afterwards. Includes approved transparent cabinet and bilingual title graphics, sparks/confetti and sound-toggle-aware synthesized effects. Theme selection controls are replaced with a random-at-start notice. Existing active games are unaffected.
