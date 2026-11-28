@@ -1,0 +1,29 @@
+/* All face layers are transparent SVG, shared across controller, TV and results. */
+.player-avatar.custom-figure{display:inline-block;position:relative;overflow:visible;background:none;border:0;box-shadow:none;border-radius:0;filter:none}
+.custom-figure>.figure-art{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.custom-figure>.avatar-sparkles{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.figure-builder{border:1px solid #eabe6740!important;border-radius:22px;padding:16px!important;background:linear-gradient(150deg,#351b43e8,#131b30ed);box-shadow:inset 0 1px 0 #fff2;container-type:inline-size}
+.figure-builder legend{padding:0 10px!important;font-size:17px!important;color:#ffe5a4!important;letter-spacing:.02em}
+.figure-preview{display:flex;align-items:center;justify-content:center;gap:16px;padding:0 0 8px;background:radial-gradient(ellipse at center,#bd6b9c25,transparent 68%)}
+.figure-preview>.custom-figure{width:150px!important;height:165px!important;max-width:60%}
+.figure-random{display:flex;align-items:center;justify-content:center;gap:7px;background:#66dad5;color:#182336;border:0;border-bottom:3px solid #267c84;border-radius:12px;padding:12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;min-height:44px}
+.figure-skins{display:flex;justify-content:center;gap:10px;padding:4px 0 16px}
+.figure-skins button{width:32px;height:32px;border-radius:50%;border:2px solid #ffffff50;cursor:pointer;padding:0;box-shadow:0 2px 3px #0005;position:relative}
+.figure-skins button:before{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid transparent}
+.figure-skins button[aria-pressed=true]:before{border-color:#ffd16f}
+.figure-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:10px}
+.figure-tabs button{min-height:44px;min-width:0;padding:8px 2px;border:1px solid #ffffff35;border-radius:11px;background:#ffffff09;color:#fff0d0;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.figure-tabs button[aria-selected=true]{background:#ffb658;color:#30182e;border-color:#ffdb83;box-shadow:0 2px 0 #af6539}
+.figure-parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.figure-part{position:relative;width:100%;aspect-ratio:1;min-height:48px;min-width:0;padding:0;border:2px solid transparent;background:#ffe8b9;border-radius:13px;cursor:pointer;overflow:hidden}
+.figure-part>.figure-art{width:100%;height:100%;display:block}
+.figure-part[aria-pressed=true]{border-color:#ffb13c;box-shadow:0 0 0 2px #ffb13c}
+.figure-part:hover{background:#fff3d5}
+.figure-builder button:focus-visible{outline:3px solid #70e3e0;outline-offset:3px}
+.figure-builder:disabled button{opacity:.5;cursor:wait}
+.figure-eyes{transform-box:fill-box;transform-origin:center;animation:figure-blink 6.4s infinite}
+@keyframes figure-blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.05)}}
+@media(prefers-reduced-motion:reduce){.figure-eyes{animation:none}}
+html[data-motion-paused] .figure-eyes{animation-play-state:paused}
+@media(max-width:360px){.figure-builder{padding:12px!important}.figure-preview{gap:8px}.figure-preview>.custom-figure{width:120px!important;height:140px!important}.figure-random{padding:9px;font-size:11px}.figure-parts{gap:6px}}
+.custom-figure.mascot{left:auto;top:auto;transform:none;animation:none}

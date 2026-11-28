@@ -151,3 +151,11 @@ contains the exact byte count and SHA-256.
 3.5: intro browser test counts exactly one royal-arrive animation at mobile width, including a viewport-height change, verifies one logo SVG and stable final opacity, and retains music-handoff/skip/session checks.
 
 4.0: test-themes.mjs verifies 21 catalogs ×20 unique prompts per language, 42 themed games, persisted selection and rejected invalid IDs. Studio browser test verifies Denmark picker/logo, one-tap voting makes one request, and no confirmation button remains.
+
+## 4.4.0 — Character builder
+
+Replaced the ten face sprites with transparent layered SVG characters. Eight choices each for eyes, noses, mouths and hair, plus six skin tones (24,576 combinations). Includes black frames with opaque white lenses, brown moustache, and black moustache with connected goatee. Parts combine freely for feminine and masculine characters. Shared renderer covers controllers, lobby, TV, scores and results. Reduced-motion preference disables blinking.
+
+Validation: TypeScript and production build pass. Exhaustive numeric encoding round-trip; database tests cover invalid IDs, new joins, own-avatar edits, legacy IDs, TV sync, host rejection and in-game edit lock. Browser test covers 320/390/1280 widths without horizontal overflow, selection, join, persistence across reload, editing and TV rendering. Live database verification uses rollback-only fixtures. No new database privileges or tables. Existing 0–9 values remain supported.
+
+Rollback: GitHub branch backup/4.3.2-before-character-builder retains the previous deployed source and built site. The additive avatar range can remain in place when rolling back the frontend; no player data is deleted. Feature branch feature/4.4.0-character-builder records this implementation. The earlier layout, host-default TV and result-music requests are still pending and are outside this release.

@@ -32,6 +32,7 @@ export async function createLocalDb({flow=false,party=false,remix=false,studio=f
   if(studio)await db.exec(await readFile(new URL('backend/flow-repair-update.sql',root),'utf8'));
   if(studio)await db.exec(await readFile(new URL('backend/theme-spin-update.sql',root),'utf8'));
   if(studio)await db.exec(await readFile(new URL('backend/theme-rotation-update.sql',root),'utf8'));
+  if(studio)await db.exec(await readFile(new URL('backend/character-builder-update.sql',root),'utf8'));
   const gateway = randomBytes(32).toString('hex');
   await db.query("insert into mortplash_private.settings(key,value) values('web_gateway_key',$1),('gateway_sha256',$2)", [gateway,hash(gateway)]);
   async function call(body, { hostToken='', token='',clientIp='local-test' }={}) {
