@@ -1,6 +1,6 @@
 {
   "name": "mortplash-direct-upload",
-  "version": "4.6.0",
+  "version": "4.7.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -23,7 +23,8 @@
     "test:studio:art": "node scripts/test-studio-art.mjs",
     "test:classic-avatars": "node scripts/test-classic-avatars-browser.mjs",
     "test:intro": "node scripts/test-intro-crossfade.mjs && node scripts/test-short-intro-browser.mjs",
-    "test:admin-tv": "node scripts/test-admin-tv-browser.mjs"
+    "test:admin-tv": "node scripts/test-admin-tv-browser.mjs",
+    "test:start": "node scripts/test-theme-spin.mjs && node scripts/test-intro-crossfade.mjs && node scripts/test-start-browser.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.0",

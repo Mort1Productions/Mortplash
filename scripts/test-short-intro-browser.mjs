@@ -31,7 +31,7 @@ async function entry({blocked=false,musicOff=false,muted=false}={}){
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(origin);
  return {context,page};
 }
-async function settled(page){await page.waitForFunction(()=>window.__media.some(r=>r.url.endsWith('/music/mortplash-lobby.mp3')&&r.playing&&Math.abs(r.el.volume-.12)<.001));}
+async function settled(page){await page.waitForFunction(()=>window.__media.some(r=>r.url.endsWith('/music/mortplash-lobby-v2.mp3')&&r.playing&&Math.abs(r.el.volume-.12)<.001));}
 
 try{
  await mkdir('qa',{recursive:true});
@@ -41,17 +41,17 @@ try{
  assert.equal(await page.evaluate(()=>localStorage.getItem('mortplash-sound')),'on');
  for(const width of [320,1280,1920]){await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));const skip=await page.locator('.royal-skip').boundingBox();assert.ok(skip.y+skip.height<=900);}
  await page.waitForFunction(()=>document.querySelector('.royal-intro')?.dataset.stage==='reveal',{},{timeout:10000});await page.screenshot({path:'qa/short-intro-reveal.png'});
- await page.waitForFunction(()=>window.__media.some(r=>r.url.endsWith('/music/mortplash-lobby.mp3')&&r.playing),{},{timeout:10000});
+ await page.waitForFunction(()=>window.__media.some(r=>r.url.endsWith('/music/mortplash-lobby-v2.mp3')&&r.playing),{},{timeout:10000});
  const before=await page.evaluate(()=>window.__media.findLast(r=>r.url.endsWith('/music/mortplash-intro.mp3')).el.volume);
  await page.waitForTimeout(650);
- assert.ok(await page.evaluate(before=>{const intro=window.__media.findLast(r=>r.url.endsWith('/music/mortplash-intro.mp3'));const lobby=window.__media.find(r=>r.url.endsWith('/music/mortplash-lobby.mp3'));return intro.playing&&intro.el.volume>0&&intro.el.volume<before&&lobby.playing&&lobby.el.volume>0&&lobby.el.volume<.12;},before));
+ assert.ok(await page.evaluate(before=>{const intro=window.__media.findLast(r=>r.url.endsWith('/music/mortplash-intro.mp3'));const lobby=window.__media.find(r=>r.url.endsWith('/music/mortplash-lobby-v2.mp3'));return intro.playing&&intro.el.volume>0&&intro.el.volume<before&&lobby.playing&&lobby.el.volume>0&&lobby.el.volume<.12;},before));
  await page.locator('.royal-intro').waitFor({state:'detached',timeout:5000});const elapsed=await page.evaluate(start=>performance.now()-start,started);assert.ok(elapsed>=16000&&elapsed<20500,'Intro ends after roughly 18 seconds, not 25');await settled(page);
- assert.ok(await page.evaluate(()=>{const lobby=window.__media.filter(r=>r.url.endsWith('/music/mortplash-lobby.mp3'));return lobby.length===1&&lobby[0].el.currentTime===7&&window.__media.filter(r=>r.url.endsWith('/music/mortplash-intro.mp3')).every(r=>!r.playing);}));
+ assert.ok(await page.evaluate(()=>{const lobby=window.__media.filter(r=>r.url.endsWith('/music/mortplash-lobby-v2.mp3'));return lobby.length===1&&lobby[0].el.currentTime===7&&window.__media.filter(r=>r.url.endsWith('/music/mortplash-intro.mp3')).every(r=>!r.playing);}));
  assert.ok(await page.evaluate(()=>window.__media.some(r=>r.url.endsWith('/intro/sfx/curtain.mp3'))&&window.__media.some(r=>r.url.endsWith('/intro/sfx/logo.mp3'))));
  await page.reload();assert.equal(await page.locator('.royal-intro').count(),0);await context.close();
  const skipped=await entry();await skipped.page.getByRole('button',{name:/Hopp over/}).click();await skipped.page.waitForTimeout(200);assert.ok(await skipped.page.evaluate(()=>window.__media.some(r=>r.url.endsWith('/music/mortplash-intro.mp3')&&r.playing&&r.el.volume>0&&r.el.volume<.35)));await settled(skipped.page);await skipped.context.close();
  const silent=await entry();await silent.page.locator('.royal-sound').click();await silent.page.getByRole('button',{name:/Hopp over/}).click();assert.ok(await silent.page.evaluate(()=>window.__media.every(r=>!r.playing||r.el.muted)));assert.equal(await silent.page.evaluate(()=>localStorage.getItem('mortplash-sound')),'off');await silent.context.close();
- const opted=await entry({musicOff:true});await opted.page.getByRole('button',{name:/Hopp over/}).click();await opted.page.waitForTimeout(2100);assert.ok(await opted.page.evaluate(()=>window.__media.filter(r=>r.url.endsWith('/music/mortplash-lobby.mp3')).every(r=>!r.playing)));assert.equal(await opted.page.evaluate(()=>localStorage.getItem('mortplash-music-phone')),'off');await opted.context.close();
+ const opted=await entry({musicOff:true});await opted.page.getByRole('button',{name:/Hopp over/}).click();await opted.page.waitForTimeout(2100);assert.ok(await opted.page.evaluate(()=>window.__media.filter(r=>r.url.endsWith('/music/mortplash-lobby-v2.mp3')).every(r=>!r.playing)));assert.equal(await opted.page.evaluate(()=>localStorage.getItem('mortplash-music-phone')),'off');await opted.context.close();
  const blocked=await entry({blocked:true});await blocked.page.locator('.royal-audio-hint').waitFor();await blocked.page.evaluate(()=>window.__allowAudio=true);await blocked.page.locator('.royal-sound').click();await blocked.page.locator('.royal-audio-hint').waitFor({state:'detached'});await blocked.page.getByRole('button',{name:/Hopp over/}).click();await settled(blocked.page);await blocked.context.close();
  assert.deepEqual(errors,[]);console.log('PASS: automatic unmuted intro, 18-second timeline, responsive mobile/PC/TV, smooth natural/skip fades, one continuous lobby playhead, manual mute, music preference, session guard and blocked-autoplay recovery.');
 }finally{await browser.close();await new Promise(r=>server.close(r));}

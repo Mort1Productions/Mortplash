@@ -1,8 +1,9 @@
+import {LOBBY_TRACK} from './start-timing';
 export type MusicMode='writing'|'results'|'lobby'|'fanfare';
 export const MUSIC_TRACKS={
-  lobby:{url:'/music/mortplash-lobby.mp3',volume:.12},
+  lobby:{url:LOBBY_TRACK,volume:.12},
   fanfare:{url:'/music/brass-winner.mp3',volume:.24},
-  writing:{url:'/music/question-mark-writing.mp3',volume:.075},
+  writing:{url:LOBBY_TRACK,volume:.075},
   results:{url:'/music/question-mark-results.mp3',volume:.14},
 } as const;
 type Voice={source:AudioBufferSourceNode;gain:GainNode;mode:MusicMode};

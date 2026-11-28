@@ -1,7 +1,7 @@
-import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {transform} from 'esbuild';
+import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {build} from 'esbuild';
 class AudioStub{constructor(src){this.src=src;this.paused=true;this.volume=1;this.currentTime=11;this.muted=false;}play(){this.paused=false;return Promise.resolve();}pause(){this.paused=true;}}
 globalThis.Audio=AudioStub;globalThis.document={hidden:false};const prefs=new Map();globalThis.localStorage={getItem:k=>prefs.get(k)??null};
-const js=(await transform(await readFile('src/lobby-music.ts','utf8'),{loader:'ts',format:'esm'})).code;
+const js=(await build({entryPoints:['src/lobby-music.ts'],bundle:true,write:false,format:'esm',platform:'browser'})).outputFiles[0].text;
 const m=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
 const intro=new AudioStub('intro');intro.volume=.35;intro.play();m.handoffIntroMusic(intro,.4);const lobby=m.lobbyTrack();assert.equal(lobby.volume,0);
 await new Promise(r=>setTimeout(r,180));assert.ok(intro.volume>0&&intro.volume<.35);assert.ok(lobby.volume>0&&lobby.volume<.12);assert.equal(intro.paused,false);

@@ -1,0 +1,11 @@
+.game-start-screen{position:fixed;inset:0;z-index:185;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#30445766,transparent 65%),linear-gradient(#07151bd9,#152439ed),url('/backgrounds/stage.webp') center/cover;color:#fff0c7;opacity:1;transition:opacity 1.2s ease;isolation:isolate}
+.game-start-fading{opacity:0;pointer-events:none}
+.game-start-content{width:min(88vw,1000px);text-align:center;position:relative;z-index:1}
+.game-start-content>.animated-mort-logo{display:block;width:min(100%,820px);margin:auto;filter:drop-shadow(0 12px 32px #0008)}
+.game-start-content h1{font-size:clamp(28px,4vw,64px);text-align:center;margin:20px 0 25px;letter-spacing:-.03em}
+.game-start-cast{display:flex;justify-content:center;flex-wrap:wrap;gap:clamp(4px,1vw,16px);margin:0 auto 25px}.game-start-cast .player-avatar{width:clamp(36px,5vw,72px)!important;height:auto!important}
+.game-start-content p{font-size:clamp(14px,1.7vw,24px);color:#e3d8bc}
+.game-start-lights{position:absolute;inset:-30%;background:conic-gradient(from 0deg at 50% 100%,transparent 25%,#ffcf7b10 30%,transparent 35%,#7fe4cf12 42%,transparent 47%,#ffcf7b10 60%,transparent 66%);animation:start-lights 9s ease-in-out both;pointer-events:none}
+.game-start-progress{position:absolute;bottom:0;left:0;width:100%;height:4px;background:#fff0c70b}.game-start-progress i{display:block;height:100%;background:#a9e0ab;transform-origin:left;transition:transform .1s linear}
+@keyframes start-lights{from{transform:rotate(-12deg);opacity:0}30%{opacity:1}to{transform:rotate(12deg);opacity:.5}}
+@media(prefers-reduced-motion:reduce){.game-start-lights{animation:none;opacity:.4}.game-start-screen{transition:opacity .3s}.game-start-progress i{transition:none}}

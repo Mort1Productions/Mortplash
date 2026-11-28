@@ -1,5 +1,5 @@
 import {navigate} from "./navigation";
-import {ThemeSpin} from './theme-spin';
+import {GameStart} from './game-start';
 import {Version} from './version';
 import {ThemeBadge} from './theme-picker';
 import {AnimatedLogo} from './animated-logo';
@@ -112,7 +112,7 @@ export default function Game({ initialHost = false }: { initialHost?: boolean })
   const seconds = g?.room.deadline ? Math.max(0, Math.ceil((g.room.deadline - now - offset) / 1000)) : 0;
   const canVote = g?.room.matchupMode ? !!g.matchup?.canVote : !!g?.me;
   const voteTotal = g?.stats.eligibleVoters ?? g?.stats.players ?? 0;
-  return <main className="mort-app" data-round={view === 'room' ? g?.room.round || 0 : 0} data-phase={view==='room' ? g?.room.phase : undefined} data-question={g?.room.questionOrdinal??0} style={questionTheme(view==='room'?g:null)}>{g?.room.phase==='theme_roll'&&<ThemeSpin state={g}/>}<StudioBackdrop state={view==='room'?g:null}/><div className="ambient-gradient" aria-hidden="true"/><div className="mobile-shell">
+  return <main className="mort-app" data-round={view === 'room' ? g?.room.round || 0 : 0} data-phase={view==='room' ? g?.room.phase : undefined} data-question={g?.room.questionOrdinal??0} style={questionTheme(view==='room'?g:null)}>{g?.room.phase==='theme_roll'&&<GameStart state={g}/>}<StudioBackdrop state={view==='room'?g:null}/><div className="ambient-gradient" aria-hidden="true"/><div className="mobile-shell">
     <header className="topbar"><Logo small/>{view==='entry' ? <a className="host-link" href="/host" onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();setView('host');history.pushState(null,'','/host');}}><LockKeyhole size={14}/>{t('Vert','Host')}</a> : <a className="icon-link" href="/" onClick={e=>{e.preventDefault();setView('entry');setCode('');setGame(null);history.pushState(null,'','/');}} aria-label={t('Til forsiden','Back to home')}><ArrowLeft size={21}/></a>}</header>
     <Version/><div className="game-tools"><LanguageSwitch/><SoundControl sound={sound}/><WordHub state={g} host={session.loggedIn} username={session.username}/>{g?.isHost&&<ScreenShare key={code} code={code}/>}</div>
     {error && <div className="notice error" role="alert">{error}<button aria-label={t('Lukk melding','Dismiss message')} onClick={()=>setError('')}>×</button></div>}
