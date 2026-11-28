@@ -1,34 +1,45 @@
 import {useId} from 'react';
-import {SKINS,type Figure} from './avatar-model';
-const OUT='#32152c';
-export function Eyes({variant:v}:{variant:number}){
- if(v===6)return <g stroke={OUT} strokeWidth="4.5" strokeLinejoin="round"><path d="M42 82H118"/><path d="M46 82Q44 105 61 104Q76 105 77 85Q80 81 83 85Q84 105 99 104Q116 105 114 82Z" fill="#fffdf3"/><path d="M48 87L60 84M90 87L102 84" stroke="#b9e7ee" strokeWidth="2"/></g>;
- if(v===7)return <g fill="none" stroke={OUT} strokeWidth="4" strokeLinecap="round"><path d="M47 93Q59 80 71 93M89 93Q101 80 113 93"/></g>;
- const ys=v===1?96:91,rx=v===4?13:11;
- return <g><path d={v===2?'M46 76L71 81M89 81L114 76':'M47 78Q58 71 70 77M90 77Q103 71 114 78'} fill="none" stroke={OUT} strokeWidth="4" strokeLinecap="round"/>{[59,101].map((x,i)=><g key={x}><ellipse cx={x} cy={ys} rx={rx} ry={v===1?6:v===4?15:11} fill="#fff8e8" stroke={OUT} strokeWidth="2.5"/><ellipse cx={x+(v===5?(i?-5:5):v===2?3:0)} cy={ys+1} rx="4.5" ry={v===1?5:7} fill={v===3?'#247877':'#75452b'}/><ellipse cx={x+(v===5?(i?-5:5):v===2?3:0)} cy={ys+1} rx="2.5" ry="5" fill={OUT}/><circle cx={x+1} cy={ys-2} r="1.8" fill="white"/>{v===3&&<path d={`M${x-10} 84l-5-6m10 3l-1-6m14 8l4-6`} stroke={OUT} strokeWidth="2.5" strokeLinecap="round"/>}</g>)}</g>;
+import type {Figure} from './avatar-model';
+
+// Display the approved artwork directly. Every crop references the same cached
+// transparent atlas; no generated SVG approximation or separate image downloads.
+const ATLAS='/avatars/figure-atlas-v1.png';
+type Rect=readonly [number,number,number,number];
+type Part='eyes'|'nose'|'mouth'|'hair';
+const HEAD:Rect=[38,4,204,242];
+const CROPS:Record<Part,readonly Rect[]>={
+ eyes:[[35,266,211,119],[262,270,200,117],[472,278,218,104],[692,267,213,121],[911,266,202,119],[1125,267,199,121],[1328,269,222,119],[1549,270,219,100]],
+ nose:[[94,446,91,68],[285,422,150,109],[516,404,126,140],[717,432,162,94],[954,439,114,77],[1177,417,101,115],[1379,422,118,113],[1577,441,158,78]],
+ mouth:[[29,551,207,111],[274,565,176,77],[486,564,188,87],[716,562,166,68],[961,546,103,120],[1110,548,226,111],[1348,546,196,140],[1572,563,177,91]],
+ hair:[[6,692,232,167],[239,678,237,209],[477,697,219,184],[700,689,212,166],[922,676,195,209],[1141,677,185,186],[1332,715,211,140],[1547,682,223,180]],
+};
+const MOUTHS:readonly Rect[]=[[42,108,76,38],[47,116,66,29],[47,113,66,31],[49,117,62,26],[63,108,34,39],[39,103,82,43],[42,105,76,55],[45,111,70,36]];
+const HAIR:readonly Rect[]=[[8,0,144,109],[5,0,150,139],[8,7,144,116],[11,3,138,111],[13,-6,134,143],[15,-5,130,123],[16,24,128,106],[5,-1,150,132]];
+const TONES=[[1.04,1.09,1.1,.025],[1,1,1,0],[.94,.83,.74,0],[.84,.66,.49,0],[.62,.48,.39,0],[.42,.33,.3,0]] as const;
+
+function Sprite({crop,box,filter,part}:{crop:Rect;box:Rect;filter?:string;part:string}){
+ const clip='crop-'+useId().replace(/[^a-zA-Z0-9_-]/g,'');
+ return <svg x={box[0]} y={box[1]} width={box[2]} height={box[3]} viewBox={crop.join(' ')} preserveAspectRatio="xMidYMid meet" overflow="hidden" data-figure-part={part}>
+  <defs><clipPath id={clip}><rect x={crop[0]} y={crop[1]} width={crop[2]} height={crop[3]}/></clipPath></defs>
+  <g clipPath={'url(#'+clip+')'}><image href={ATLAS} width="1774" height="887" filter={filter}/></g>
+ </svg>;
 }
-export function Nose({variant:v,skin}:{variant:number;skin:string}){
- if(v===6)return <circle cx="80" cy="108" r="9" fill="#ef5553" stroke={OUT} strokeWidth="2"/>;
- const paths=['M77 101Q71 111 80 112Q86 112 84 108','M74 101Q67 114 79 115Q92 115 86 105','M79 96L72 114Q80 120 88 113','M70 104Q62 115 73 116Q80 112 87 116Q99 114 89 104','M74 105Q80 99 87 108Q91 115 79 115','M78 99L69 113L88 112','', 'M77 102Q72 112 82 113'];
- return <g><path d={paths[v]} fill={skin} stroke="#8b4b37" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/>{v===7&&[[-14,0],[-19,3],[-12,5],[14,0],[19,3],[12,5]].map(([x,y],i)=><circle key={i} cx={80+x} cy={109+y} r="1.3" fill="#a75e3f"/>)}</g>;
-}
-export function Mouth({variant:v}:{variant:number}){
- const grin=<g><path d="M60 123Q80 132 100 123Q95 145 80 145Q65 145 60 123Z" fill={OUT} stroke={OUT} strokeWidth="2"/><path d="M64 126Q80 132 96 126L93 133Q80 137 67 132Z" fill="#fffbe7"/><path d="M71 141Q80 135 89 141Q80 147 71 141" fill="#f17d82"/></g>;
- if(v===0)return grin;
- if(v===1)return <path d="M64 129Q80 141 96 129" stroke={OUT} strokeWidth="3" fill="none" strokeLinecap="round"/>;
- if(v===2)return <g><path d="M61 131Q72 120 80 126Q88 120 99 131Q80 151 61 131" fill="#d9436f" stroke={OUT} strokeWidth="2"/><path d="M65 132Q80 137 95 132" fill="none" stroke={OUT} strokeWidth="2"/><path d="M71 128L76 127" stroke="#ff9dad" strokeWidth="2" strokeLinecap="round"/></g>;
- if(v===3)return <path d="M66 137Q80 126 94 137" stroke={OUT} strokeWidth="3" fill="none" strokeLinecap="round"/>;
- if(v===4)return <ellipse cx="80" cy="133" rx="9" ry="12" fill={OUT} stroke="#a64b52" strokeWidth="2"/>;
- if(v===5||v===6)return <g>{v===6&&<path d="M57 122Q54 150 80 154Q106 150 103 122L96 124Q99 143 80 145Q61 142 64 124Z" fill="#201b27" stroke={OUT} strokeWidth="2"/>}{grin}<path d="M80 121C71 110 66 129 53 119C53 135 71 134 80 126C89 134 107 135 107 119C94 129 89 110 80 121Z" fill={v===5?'#8a4627':'#201b27'} stroke={OUT} strokeWidth="2"/><path d="M61 125Q69 128 75 121" fill="none" stroke={v===5?'#c68143':'#575064'} strokeWidth="2" strokeLinecap="round"/></g>;
- return <g>{grin}<path d="M65 127L69 140L75 130M85 130L91 140L95 127" fill="#fffbe7"/></g>;
-}
-export function Hair({variant:v,back=false}:{variant:number;back?:boolean}){
- const c=v===5?'#df4b92':v===3?'#512735':v===7?'#24213b':'#844829';
- if(back){if(![1,2,3,4].includes(v))return null;return <g fill={c} stroke={OUT} strokeWidth="3">{v===4?<circle cx="80" cy="30" r="22"/>:<path d={v===2?'M38 62Q34 19 80 22Q128 23 126 72L132 133Q112 147 91 137H62Q42 146 29 133Z':v===3?'M39 48Q24 34 33 70Q16 78 29 97Q15 113 31 132Q22 150 46 153H113Q137 153 128 136Q145 122 132 106Q146 88 130 74Q140 50 119 43Q80 9 39 48Z':'M36 65Q26 18 78 20Q132 19 125 73L135 158Q119 172 105 154L55 157Q34 172 24 155Z'}/>}</g>}
- if(v===6)return <path d="M49 58Q80 30 111 59" fill="none" stroke="#fff1ce" strokeWidth="3" opacity=".5"/>;
- return <g fill={c} stroke={OUT} strokeWidth="3" strokeLinejoin="round">{v===0?<path d="M37 86Q20 59 40 43Q39 27 60 28Q86 4 98 27Q125 23 126 54L121 85L109 64Q104 51 91 48Q72 65 47 58Z"/>:v===1?<path d="M35 92Q26 27 77 23Q132 21 126 92L113 73Q111 50 83 43Q62 66 46 62Z"/>:v===2?<path d="M34 89Q23 31 74 24Q128 18 128 91L115 78L110 58Q79 66 48 56L46 80Z"/>:v===3?<g>{[[38,60],[43,41],[60,31],[79,26],[98,31],[116,43],[123,63]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r="14"/>)}</g>:v===4?<path d="M35 83Q29 35 79 31Q130 34 125 83L110 60Q81 64 55 50L47 74Z"/>:v===5?<path d="M67 57L64 35L72 39L70 16L81 24L90 8L96 32L108 28L101 51L88 61Z"/>:<path d="M34 84L24 55L40 57L31 35L54 43L56 21L75 31L86 12L96 34L117 25L115 47L135 50L123 85L107 59L84 52L55 65L46 60Z"/>}{v!==3&&<path d="M48 50Q69 48 84 34" fill="none" stroke={v===5?'#ffa0cc':'#c78648'} strokeWidth="4" strokeLinecap="round"/>}</g>;
-}
-export function FigureArt({figure:f,part,animated=true}:{figure:Figure;part?:'eyes'|'nose'|'mouth'|'hair';animated?:boolean}){
- const uid=useId().replace(/:/g,'');const skin=SKINS[f.skin];
- return <svg className={'figure-art'+(animated?' figure-animated':'')} viewBox="0 0 160 180" aria-hidden="true"><defs><linearGradient id={uid+'skin'} x2=".8" y2="1"><stop stopColor={skin}/><stop offset="1" stopColor={skin} stopOpacity=".82"/></linearGradient><linearGradient id={uid+'coat'} x2="1" y2="1"><stop stopColor="#b658bc"/><stop offset="1" stopColor="#542456"/></linearGradient></defs>{part?<g transform={part==='eyes'?'translate(-32 -57) scale(1.4)':part==='nose'?'translate(-80 -100) scale(2)':part==='mouth'?'translate(-40 -111) scale(1.5)':'translate(0 25)'}>{part==='eyes'?<Eyes variant={f.eyes}/>:part==='nose'?<Nose variant={f.nose} skin={skin}/>:part==='mouth'?<Mouth variant={f.mouth}/>:<><Hair variant={f.hair} back/><Hair variant={f.hair}/></>}</g>:<><g className="figure-hair-back"><Hair variant={f.hair} back/></g><path d="M30 179Q29 152 61 149L99 149Q131 151 131 179" fill={'url(#'+uid+'coat)'} stroke={OUT} strokeWidth="3"/><path d="M66 139V155Q80 169 94 155V139" fill={skin} stroke={OUT} strokeWidth="3"/><path d="M59 151L68 170L80 163L92 170L102 151" fill="none" stroke="#f7bd62" strokeWidth="3"/><ellipse cx="37" cy="102" rx="10" ry="15" fill={skin} stroke={OUT} strokeWidth="3"/><ellipse cx="123" cy="102" rx="10" ry="15" fill={skin} stroke={OUT} strokeWidth="3"/><path d="M37 78Q35 40 80 40Q125 40 123 78L119 120Q114 148 80 157Q46 148 41 120Z" fill={'url(#'+uid+'skin)'} stroke={OUT} strokeWidth="3"/><path d="M48 80Q46 58 63 53" stroke="#fff4dc" strokeWidth="4" strokeLinecap="round" opacity=".4" fill="none"/><ellipse cx="50" cy="118" rx="8" ry="4" fill="#e78276" opacity=".28"/><ellipse cx="110" cy="118" rx="8" ry="4" fill="#e78276" opacity=".28"/><g className="figure-eyes"><Eyes variant={f.eyes}/></g><Nose variant={f.nose} skin={skin}/><Mouth variant={f.mouth}/><g className="figure-hair"><Hair variant={f.hair}/></g></>}</svg>;
+export function FigureArt({figure:f,part,animated=true}:{figure:Figure;part?:Part;animated?:boolean}){
+ const uid='figure-'+useId().replace(/[^a-zA-Z0-9_-]/g,'');
+ const [r,g,b,offset]=TONES[f.skin],skin='url(#'+uid+'-head)',noseSkin='url(#'+uid+'-nose)';
+ // Restrict filters to the selected crop, keeping mobile filter surfaces small.
+ const toneFilter=(key:string,crop:Rect)=><filter id={uid+'-'+key} filterUnits="userSpaceOnUse" x={crop[0]} y={crop[1]} width={crop[2]} height={crop[3]} colorInterpolationFilters="sRGB"><feComponentTransfer>
+  <feFuncR type="linear" slope={r} intercept={offset}/><feFuncG type="linear" slope={g} intercept={offset}/><feFuncB type="linear" slope={b} intercept={offset}/>
+ </feComponentTransfer></filter>;
+ const piece=(key:Part,box:Rect)=> <Sprite crop={CROPS[key][f[key]]} box={box} part={key} filter={key==='nose'&&f.nose!==6?noseSkin:undefined}/>;
+ return <svg className={'figure-art'+(!part&&animated?' figure-animated':'')} viewBox="0 0 160 180" aria-hidden="true">
+  <defs>{toneFilter('head',HEAD)}{toneFilter('nose',CROPS.nose[f.nose])}</defs>
+  {part?piece(part,part==='eyes'?[10,40,140,90]:part==='nose'?[35,25,90,125]:part==='mouth'?[10,30,140,120]:[8,12,144,157]):<>
+   <Sprite crop={HEAD} box={[12,18,136,161]} filter={skin} part="head"/>
+   {piece('eyes',[30,47,100,56])}
+   {piece('nose',[58,93,44,37])}
+   {piece('mouth',MOUTHS[f.mouth])}
+   {piece('hair',HAIR[f.hair])}
+  </>}
+ </svg>;
 }

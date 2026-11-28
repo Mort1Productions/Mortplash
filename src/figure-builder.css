@@ -1,4 +1,4 @@
-/* All face layers are transparent SVG, shared across controller, TV and results. */
+/* Approved transparent artwork, shared across controller, TV and results. */
 .player-avatar.custom-figure{display:inline-block;position:relative;overflow:visible;background:none;border:0;box-shadow:none;border-radius:0;filter:none}
 .custom-figure>.figure-art{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .custom-figure>.avatar-sparkles{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -21,9 +21,9 @@
 .figure-part:hover{background:#fff3d5}
 .figure-builder button:focus-visible{outline:3px solid #70e3e0;outline-offset:3px}
 .figure-builder:disabled button{opacity:.5;cursor:wait}
-.figure-eyes{transform-box:fill-box;transform-origin:center;animation:figure-blink 6.4s infinite}
-@keyframes figure-blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.05)}}
-@media(prefers-reduced-motion:reduce){.figure-eyes{animation:none}}
-html[data-motion-paused] .figure-eyes{animation-play-state:paused}
+.figure-animated{transform-origin:50% 92%;animation:figure-sway 5.8s ease-in-out infinite;will-change:transform}
+@keyframes figure-sway{0%,100%{transform:translateY(0) rotate(-1.1deg)}50%{transform:translateY(-1.5px) rotate(1.1deg)}}
+@media(prefers-reduced-motion:reduce){.figure-animated{animation:none;will-change:auto}}
+html[data-motion-paused] .figure-animated{animation-play-state:paused}
 @media(max-width:360px){.figure-builder{padding:12px!important}.figure-preview{gap:8px}.figure-preview>.custom-figure{width:120px!important;height:140px!important}.figure-random{padding:9px;font-size:11px}.figure-parts{gap:6px}}
 .custom-figure.mascot{left:auto;top:auto;transform:none;animation:none}

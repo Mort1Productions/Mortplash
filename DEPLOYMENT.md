@@ -1,6 +1,6 @@
 # Cloudflare deployment
 
-Mortplash 4.2.0 includes its prebuilt website in `site/`. No frontend build is required on Cloudflare.
+Mortplash 4.4.1 includes its prebuilt website in `site/`. No frontend build is required on Cloudflare.
 
 Existing Worker: `mortplash`.
 

@@ -13,5 +13,5 @@ export const PART_NAMES={
  eyes:[['Åpne','Bright'],['Søvnige','Sleepy'],['Mistenksomme','Suspicious'],['Øyevipper','Lashes'],['Store','Wide'],['Skjelende','Cross-eyed'],['Svarte briller, hvite glass','Black frames, white lenses'],['Glade','Happy']],
  nose:[['Liten','Small'],['Rund','Round'],['Lang','Long'],['Bred','Wide'],['Oppstopper','Upturned'],['Spiss','Pointed'],['Klovn','Clown'],['Fregner','Freckles']],
  mouth:[['Glis','Grin'],['Smil','Smile'],['Leppestift','Lipstick'],['Sur','Grumpy'],['Overrasket','Surprised'],['Brun bart','Brown moustache'],['Svart bart og hakeskjegg','Black moustache and goatee'],['Vampyr','Vampire']],
- hair:[['Sideskill','Side part'],['Langt','Long'],['Bob','Bob'],['Krøller','Curls'],['Knute','Bun'],['Hanekam','Mohawk'],['Skallet','Bald'],['Bustete','Spiky']]
+ hair:[['Sideskill','Side part'],['Langt','Long'],['Bob','Bob'],['Krøller','Curls'],['Knute','Bun'],['Hanekam','Mohawk'],['Viker','Balding'],['Bustete','Spiky']]
 } as const;

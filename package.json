@@ -1,6 +1,6 @@
 {
   "name": "mortplash-direct-upload",
-  "version": "4.4.0",
+  "version": "4.4.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -20,7 +20,9 @@
     "test:remix:browser": "node scripts/test-remix-browser.mjs",
     "test:studio": "node scripts/test-studio.mjs",
     "test:studio:browser": "node scripts/test-studio-browser.mjs",
-    "test:studio:art": "node scripts/test-studio-art.mjs"
+    "test:studio:art": "node scripts/test-studio-art.mjs",
+    "test:figures": "node scripts/test-character-builder.mjs && node scripts/test-character-builder-browser.mjs",
+    "test:intro-handoff": "node scripts/test-intro-handoff.mjs && node scripts/test-intro-handoff-browser.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.0",

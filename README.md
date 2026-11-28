@@ -1,3 +1,11 @@
+# Mortplash 4.4.1 — illustrated figures and smooth intro handoff
+
+The character builder now uses the approved transparent face-parts atlas from the chat. Eyes, noses, mouths and hairstyles combine over a shaded head with six skin tones. All five layers move together in a subtle sway; selection thumbnails stay still and reduced-motion preferences disable the sway. Existing character IDs and 24,576 combinations are preserved.
+
+The short intro recording crossfades into the supplied looping lobby track over 2.4 seconds, starting before the intro file ends. Skipping the intro starts the same transition without pausing its audio during scene cleanup. Lobby playback position survives navigation, and sound/music preferences continue to apply.
+
+Checks: `npm run check`, `npm run build`, `npm run test:figures`, `npm run test:intro-handoff`. For serverless Chromium, set `MORTPLASH_SERVERLESS_CHROMIUM_MODULE` to its installed module; otherwise install Playwright Chromium. No backend migration is needed. Rollback source and prebuilt site: `backup/4.4.0-before-illustrated-figures`.
+
 # Mortplash 4.3.2 — supplied intro and lobby songs
 
 Intro: Mortplash intro.mp3, played once during the 25-second intro, then stopped on completion or skip. Lobby/front page/login: Mortplash Lobby.mp3, looped using the shared audio object without restarting during login navigation. Supplied final-game fanfare and writing/results tracks remain in their existing phases. Both new files are stereo MP3 at 128 kbps; original uploads are unchanged.

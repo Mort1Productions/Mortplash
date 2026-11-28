@@ -159,3 +159,13 @@ Replaced the ten face sprites with transparent layered SVG characters. Eight cho
 Validation: TypeScript and production build pass. Exhaustive numeric encoding round-trip; database tests cover invalid IDs, new joins, own-avatar edits, legacy IDs, TV sync, host rejection and in-game edit lock. Browser test covers 320/390/1280 widths without horizontal overflow, selection, join, persistence across reload, editing and TV rendering. Live database verification uses rollback-only fixtures. No new database privileges or tables. Existing 0–9 values remain supported.
 
 Rollback: GitHub branch backup/4.3.2-before-character-builder retains the previous deployed source and built site. The additive avatar range can remain in place when rolling back the frontend; no player data is deleted. Feature branch feature/4.4.0-character-builder records this implementation. The earlier layout, host-default TV and result-music requests are still pending and are outside this release.
+
+## 4.4.1 — Illustrated face parts and intro/lobby crossfade
+
+Uses the approved 1774×887 transparent PNG directly through cropped SVG viewports. A single cached atlas provides all eight choices for every part. Tight crop boundaries exclude neighboring parts; head/nose color filters are restricted to their selected rectangles. One parent animation moves the head, eyes, nose, mouth and hair together. Thumbnails are static and reduced motion disables the animation.
+
+The shared lobby audio controller owns the outgoing intro during its 2.4-second crossfade, including early skips and scene unmount. Natural completion begins the overlap at 22 seconds, before the 24.936-second recording ends. React development cleanup cannot cancel the transfer. User gestures retry blocked lobby playback without restarting its playhead.
+
+Validation: TypeScript and production build; exhaustive character encoding and local database validation; browser selection/join/persistence/edit/TV sync at 320/390/1280 widths. Visual review covers all eight assembled part sets and the TV lobby. Audio unit/browser checks cover gradual volume overlap, natural completion, skip, unchanged playheads, one lobby instance, master mute, music opt-out, hidden documents and autoplay recovery. Browser checks verify atlas decoding, five shared layers, static thumbnails and reduced motion. Live database unchanged.
+
+Rollback: `backup/4.4.0-before-illustrated-figures` retains commit `497d1d5561bd5c0f935cc93c8057a05720cbc154` and its prebuilt website.
