@@ -4,25 +4,22 @@ import {AvatarPortrait} from "./avatar-portrait";
 import { Check } from "lucide-react";
 
 export const avatarOptions = [
-  { id: 0, key: "original", name: "The Original" },
-  { id: 1, key: "cool", name: "Too Cool" },
-  { id: 2, key: "royal", name: "The King" },
-  { id: 3, key: "pirate", name: "The Pirate" },
-  { id: 4, key: "wizard", name: "The Wizard" },
-  { id: 5, key: "disco", name: "The DJ" },
-  { id: 6, key: "punk", name: "The Punk" },
-  { id: 7, key: "cowboy", name: "The Cowboy" },
-  { id: 8, key: "cosmic", name: "The Alien" },
-  { id: 9, key: "hero", name: "The Hero" },
+  { id: 0, key: "hide-the-pain", name: "Hide the Pain" },
+  { id: 1, key: "shocked", name: "Shocked" },
+  { id: 2, key: "skeptical", name: "Not Sure If" },
+  { id: 3, key: "gigachad", name: "Gigachad" },
+  { id: 4, key: "laughing", name: "Laughing" },
+  { id: 5, key: "crying", name: "Crying" },
+  { id: 6, key: "smug", name: "Smug" },
+  { id: 7, key: "rage", name: "Rage" },
 ] as const;
 export const isAvatarId = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 0 && value < avatarOptions.length;
-// Existing rooms may still contain builder IDs. Show the same classic portrait
-// on every device without rewriting the room or its players.
+// Map existing classic and builder IDs consistently without rewriting room data.
 export function getAvatar(id?: number | null, slot = 0) {
   const n=typeof id==='number'&&Number.isSafeInteger(id)&&id>=0?id:slot;
   return avatarOptions[((n%avatarOptions.length)+avatarOptions.length)%avatarOptions.length];
 }
-const avatarNamesNb=["Originalen","Solbriller","Kongen","Piraten","Trollmannen","DJ-en","Pønkeren","Cowboyen","Romvesenet","Helten"];
+const avatarNamesNb=["Det går fint","Sjokkert","Mistenksom","Gigachad","Latterkrampe","Gråtefjes","Luringen","Rasende"];
 export function avatarName(id: number | undefined,slot: number,language: UiLanguage){const a=getAvatar(id,slot);return language==="nb"?avatarNamesNb[a.id]:a.name;}
 export function Avatar({ id, slot = 0, size = 64 }: { id?: number | null; slot?: number; size?: number }) {
   const avatar = getAvatar(id, slot);
@@ -32,5 +29,5 @@ export function Avatar({ id, slot = 0, size = 64 }: { id?: number | null; slot?:
 }
 export function AvatarPicker({ value, onChange, disabled = false }: { value: number | null; onChange: (id: number) => void; disabled?: boolean }) {
   const group = useId(); const {language,t}=useLocale();
-  return <fieldset className="avatar-fieldset" disabled={disabled}><legend>{t("Velg figur","Choose avatar")}</legend>{value!==null&&<div className="avatar-selected-preview"><Avatar id={value} size={88}/><span>{avatarName(value,0,language)}</span></div>}<div className="avatar-grid">{avatarOptions.map(avatar => <label key={avatar.id} className={"avatar-choice" + (value === avatar.id ? " avatar-choice-selected" : "")}><input type="radio" name={group} value={avatar.id} aria-label={avatarName(avatar.id,0,language)} checked={value === avatar.id} onChange={() => onChange(avatar.id)} /><Avatar id={avatar.id} size={68} />{value === avatar.id && <span className="avatar-choice-check" aria-hidden="true"><Check size={12} strokeWidth={3} /></span>}</label>)}</div></fieldset>;
+  return <fieldset className="avatar-fieldset" disabled={disabled}><legend>{t("Velg figur","Choose avatar")}</legend><div className="avatar-grid">{avatarOptions.map(avatar => <label key={avatar.id} className={"avatar-choice" + (value === avatar.id ? " avatar-choice-selected" : "")}><input type="radio" name={group} value={avatar.id} aria-label={avatarName(avatar.id,0,language)} checked={value === avatar.id} onChange={() => onChange(avatar.id)} /><Avatar id={avatar.id} size={68} />{value === avatar.id && <span className="avatar-choice-check" aria-hidden="true"><Check size={12} strokeWidth={3} /></span>}</label>)}</div></fieldset>;
 }

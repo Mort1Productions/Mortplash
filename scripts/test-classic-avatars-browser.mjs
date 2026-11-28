@@ -57,26 +57,29 @@ async function context({hostToken='',token='',code='',tv=false,width=390,uiLangu
 }
 
 try{
- const h=await host('ClassicQA'),code=ok(await call({action:'create',botCount:4},h)).code;
+ const h=await host('MemeQA'),code=ok(await call({action:'create',botCount:4},h)).code;
  const c=await context({uiLanguage:'nb'});await c.addInitScript(()=>{try{if(localStorage.getItem('mortplash-avatar')===null)localStorage.setItem('mortplash-avatar','32777');}catch{}});
  const page=await c.newPage();await page.goto(origin);await page.locator('.avatar-grid').waitFor();
  assert.equal(await page.locator('.figure-builder,.figure-art').count(),0);
- assert.equal(await page.getByRole('radio').count(),10);
- assert.equal(await page.getByRole('radio',{name:'Cowboyen',exact:true}).isChecked(),true);
- assert.equal(await page.evaluate(()=>localStorage.getItem('mortplash-avatar')),'7');
- const image=await page.evaluate(async()=>{const im=new Image();im.src='/avatars/mort1-faces.png?v=4.2.2';await im.decode();return {width:im.naturalWidth,height:im.naturalHeight};});assert.ok(image.width>1000&&image.height>500);
- const faces=await page.locator('.avatar-choice .avatar-portrait').evaluateAll(es=>es.map(e=>({url:e.querySelector('image').getAttribute('href'),position:e.querySelector('g[clip-path]').getAttribute('transform')})));
- assert.ok(faces.every(x=>x.url.includes('/avatars/mort1-faces.png')));assert.equal(new Set(faces.map(x=>x.position)).size,10);
- await page.getByLabel('Romkode',{exact:true}).fill(code);await page.locator('.nickname-input').first().fill('ClassicTester');await page.getByRole('radio',{name:'Trollmannen',exact:true}).check();
- for(const width of [320,390,1280]){await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.ok((await page.locator('.avatar-fieldset').boundingBox()).height<330);await page.locator('.avatar-fieldset').screenshot({path:path.join(output,`classic-picker-${width}.png`)});}
+ assert.equal(await page.getByRole('radio').count(),8);
+ assert.equal(await page.getByRole('radio',{name:'Sjokkert',exact:true}).isChecked(),true);
+ assert.equal(await page.evaluate(()=>localStorage.getItem('mortplash-avatar')),'1');
+ const faces=await page.locator('.avatar-choice img.avatar-portrait').evaluateAll(async es=>Promise.all(es.map(async im=>{await im.decode();const canvas=document.createElement('canvas');canvas.width=im.naturalWidth;canvas.height=im.naturalHeight;const ctx=canvas.getContext('2d');ctx.drawImage(im,0,0);const pixel=(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data);return {url:im.getAttribute('src'),width:im.naturalWidth,height:im.naturalHeight,corner:pixel(0,0),middle:pixel(192,192),fit:getComputedStyle(im).objectFit};})));
+ assert.equal(new Set(faces.map(x=>x.url)).size,8);
+ assert.ok(faces.every(x=>x.url.startsWith('/avatars/memes/')&&x.width===384&&x.height===384&&x.corner[3]===0&&x.middle[3]>=250&&x.fit==='contain'),'Eight distinct portraits with real alpha and no stretching: '+JSON.stringify(faces));
+ assert.equal(await page.locator('.avatar-selected-preview').count(),0,'No duplicate avatar preview or expression label');
+ assert.equal(await page.locator('.nickname-input').getAttribute('placeholder'),null,'Nickname label is not duplicated in placeholder');
+ await page.getByLabel('Romkode',{exact:true}).fill(code);await page.locator('.nickname-input').first().fill('ClassicTester');await page.getByRole('radio',{name:'Latterkrampe',exact:true}).check();
+ for(const width of [320,390,1280]){await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.ok((await page.locator('.avatar-fieldset').boundingBox()).height<330);await page.locator('.avatar-fieldset').screenshot({path:path.join(output,`meme-picker-${width}.png`)});}
+ for(const radio of await page.getByRole('radio').all())await radio.check();await page.getByRole('radio',{name:'Latterkrampe',exact:true}).check();
  await page.getByRole('button',{name:'Bli med',exact:true}).click();await page.locator('.my-avatar-card [data-avatar-id="4"]').waitFor();
  let state=ok(await call({action:'state',code},h));const player=state.players.find(p=>p.nickname==='ClassicTester');assert.equal(player.avatarId,4);
- await page.getByRole('button',{name:'Bytt',exact:true}).click();await page.getByRole('radio',{name:'Solbriller',exact:true}).check();await page.getByRole('button',{name:'Lagre figur',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('.avatar-editor'));
+ await page.getByRole('button',{name:'Bytt',exact:true}).click();await page.getByRole('radio',{name:'Sjokkert',exact:true}).check();await page.getByRole('button',{name:'Lagre figur',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('.avatar-editor'));
  await page.reload();await page.locator('.my-avatar-card [data-avatar-id="1"]').waitFor();assert.equal(await page.evaluate(()=>localStorage.getItem('mortplash-avatar')),'1');
  const legacy=ok(await call({action:'join',code,nickname:'LegacyFigure',avatarId:32777}));
- const lc=await context({token:legacy.token,code,uiLanguage:'nb'}),lp=await lc.newPage();await lp.goto(origin+'/?room='+code);await lp.locator('.my-avatar-card [data-avatar-id="7"]').waitFor();
+ const lc=await context({token:legacy.token,code,uiLanguage:'nb'}),lp=await lc.newPage();await lp.goto(origin+'/?room='+code);await lp.locator('.my-avatar-card [data-avatar-id="1"]').waitFor();
  assert.equal(ok(await call({action:'state',code},{token:legacy.token})).me.avatarId,32777,'Display rollback preserves existing player data');
- await lp.getByRole('button',{name:'Bytt',exact:true}).click();assert.equal(await lp.getByRole('radio',{name:'Cowboyen',exact:true}).isChecked(),true);
- const screen=ok(await call({action:'screen_link',code},h)),tc=await context({tv:true}),tv=await tc.newPage();await tv.goto(origin+'/screen?room='+code+'#'+screen.screenToken);await tv.locator('[data-avatar-id="7"]').first().waitFor();await tv.locator('[data-avatar-id="1"]').first().waitFor();assert.equal(await tv.locator('.figure-art').count(),0);await tv.screenshot({path:path.join(output,'classic-tv.png')});
- assert.deepEqual(errors,[]);console.log('PASS: ten classic portraits and sprite positions; compact 320/390/1280 picker; selection, join, save/reload, old builder preference migration, existing-room preservation and shared TV portraits.');await c.close();await lc.close();await tc.close();
+ await lp.getByRole('button',{name:'Bytt',exact:true}).click();assert.equal(await lp.getByRole('radio',{name:'Sjokkert',exact:true}).isChecked(),true);
+ const screen=ok(await call({action:'screen_link',code},h)),tc=await context({tv:true}),tv=await tc.newPage();await tv.goto(origin+'/screen?room='+code+'#'+screen.screenToken);await tv.locator('[data-avatar-id="1"]').first().waitFor();assert.equal(await tv.locator('.figure-art').count(),0);await tv.screenshot({path:path.join(output,'meme-tv.png')});
+ assert.deepEqual(errors,[]);console.log('PASS: eight meme portraits with transparent corners and opaque faces; compact 320/390/1280 picker without duplicate text; join, save/reload, legacy ID migration, preserved room data and shared TV portraits.');await c.close();await lc.close();await tc.close();
 }catch(e){console.error(e.stack,errors);process.exitCode=1;}finally{await browser.close();await db.close();await new Promise(r=>server.close(r));}
