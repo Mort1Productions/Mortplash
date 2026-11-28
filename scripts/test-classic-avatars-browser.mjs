@@ -65,10 +65,10 @@ try{
  assert.equal(await page.getByRole('radio',{name:'Cowboyen',exact:true}).isChecked(),true);
  assert.equal(await page.evaluate(()=>localStorage.getItem('mortplash-avatar')),'7');
  const image=await page.evaluate(async()=>{const im=new Image();im.src='/avatars/mort1-faces.png?v=4.2.2';await im.decode();return {width:im.naturalWidth,height:im.naturalHeight};});assert.ok(image.width>1000&&image.height>500);
- const faces=await page.locator('.avatar-choice .avatar-face').evaluateAll(es=>es.map(e=>({url:getComputedStyle(e).backgroundImage,position:getComputedStyle(e).backgroundPosition})));
+ const faces=await page.locator('.avatar-choice .avatar-portrait').evaluateAll(es=>es.map(e=>({url:e.querySelector('image').getAttribute('href'),position:e.querySelector('g[clip-path]').getAttribute('transform')})));
  assert.ok(faces.every(x=>x.url.includes('/avatars/mort1-faces.png')));assert.equal(new Set(faces.map(x=>x.position)).size,10);
  await page.getByLabel('Romkode',{exact:true}).fill(code);await page.locator('.nickname-input').first().fill('ClassicTester');await page.getByRole('radio',{name:'Trollmannen',exact:true}).check();
- for(const width of [320,390,1280]){await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.ok((await page.locator('.avatar-fieldset').boundingBox()).height<240);await page.locator('.avatar-fieldset').screenshot({path:path.join(output,`classic-picker-${width}.png`)});}
+ for(const width of [320,390,1280]){await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.ok((await page.locator('.avatar-fieldset').boundingBox()).height<330);await page.locator('.avatar-fieldset').screenshot({path:path.join(output,`classic-picker-${width}.png`)});}
  await page.getByRole('button',{name:'Bli med',exact:true}).click();await page.locator('.my-avatar-card [data-avatar-id="4"]').waitFor();
  let state=ok(await call({action:'state',code},h));const player=state.players.find(p=>p.nickname==='ClassicTester');assert.equal(player.avatarId,4);
  await page.getByRole('button',{name:'Bytt',exact:true}).click();await page.getByRole('radio',{name:'Solbriller',exact:true}).check();await page.getByRole('button',{name:'Lagre figur',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('.avatar-editor'));

@@ -1,3 +1,4 @@
+import {navigate} from './navigation';
 import {ThemeSpin} from './theme-spin';
 import {ThemeBadge} from './theme-picker';
 import {AnimatedLogo} from './animated-logo';
@@ -49,6 +50,8 @@ export default function TvScreen() {
   });
   const [latestGame,setGame]=useState<State|null>(null),[error,setError]=useState(''),[offline,setOffline]=useState(false),[now,setNow]=useState(Date.now());
   const presentation=useRoundPresentation(latestGame),game=presentation.state;
+  const [admin,setAdmin]=useState(false);
+  useEffect(()=>{let disposed=false;void gameApi<{loggedIn:boolean}>(undefined,{},'').then(s=>{if(!disposed)setAdmin(s.loggedIn);}).catch(()=>{});return()=>{disposed=true;};},[]);
   const [starting,setStarting]=useState(false);
   const inflight=useRef(false),mounted=useRef(true);
   const sound=useGameSound(game,{tv:true});
@@ -77,7 +80,7 @@ export default function TvScreen() {
   const offset=useRef(0);
   useEffect(()=>{if(latestGame)offset.current=latestGame.serverTime-Date.now();},[latestGame]);
   const seconds=game?.room.deadline ? Math.max(0,Math.ceil((game.room.deadline-now-offset.current)/1000)):0;
-  return <main className="mort-app tv-display" data-round={game?.room.round || 0} data-phase={game?.room.phase || 'loading'} data-question={game?.room.questionOrdinal??0} style={questionTheme(game)}>{game?.room.phase==='theme_roll'&&<ThemeSpin state={game}/>}<StudioBackdrop state={game}/><div className="ambient-gradient" aria-hidden="true"/><header className="tv-topbar"><a className="image-logo" href="/" aria-label={t("Mortplash forside","Mortplash home")}><AnimatedLogo/></a><ThemeBadge id={game?.room.theme}/><span className="tv-read-only"><Monitor size={17}/>TV</span><div className="tv-tools"><LanguageSwitch/><SoundControl sound={sound}/><WordHub state={game}/>{document.fullscreenEnabled && <button className="sound-control" onClick={()=>{if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});else void document.documentElement.requestFullscreen().catch(()=>{});}}><Maximize size={17}/>{t("Fullskjerm","Fullscreen")}</button>}</div></header>
+  return <main className="mort-app tv-display" data-round={game?.room.round || 0} data-phase={game?.room.phase || 'loading'} data-question={game?.room.questionOrdinal??0} style={questionTheme(game)}>{game?.room.phase==='theme_roll'&&<ThemeSpin state={game}/>}<StudioBackdrop state={game}/><div className="ambient-gradient" aria-hidden="true"/><header className="tv-topbar"><a className="image-logo" href="/" aria-label={t("Mortplash forside","Mortplash home")}><AnimatedLogo/></a><ThemeBadge id={game?.room.theme}/><span className="tv-read-only"><Monitor size={17}/>TV</span><div className="tv-tools">{admin&&<><a className="sound-control" href={'/?room='+code+'&view=admin'} onClick={e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();navigate('/?room='+code+'&view=admin');}}>{t('Administrer spill','Admin controls')}</a><a className="sound-control" href={'/host?view=admin'} onClick={e=>{e.preventDefault();navigate('/host?view=admin');}}>{t('Dine rom','Your rooms')}</a></>}<LanguageSwitch/><SoundControl sound={sound}/><WordHub state={game}/>{document.fullscreenEnabled && <button className="sound-control" onClick={()=>{if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});else void document.documentElement.requestFullscreen().catch(()=>{});}}><Maximize size={17}/>{t("Fullskjerm","Fullscreen")}</button>}</div></header>
     {(!token || !/^[A-Z]{4}$/.test(code)) ? <section className="tv-message"><Monitor size={62}/><h1>{t("TV-visning","TV view")}</h1><p>{t("Be verten dele TV-lenken og åpne den her.","Open the TV link shared by your host.")}</p><a className="button secondary" href="/">{t("Spill på denne enheten","Play on this device")}</a></section> : error ? <section className="tv-message"><h1>{t("TV-visningen er satt på pause","TV view paused")}</h1><p role="alert">{error}</p></section> : !game ? <section className="tv-message"><span className="spinner"/><p>{t("Kobler til …","Connecting …")}</p>{offline && <p>{t("Kobler til på nytt …","Reconnecting …")}</p>}</section> : <>
       {!game.room.remixMode&&game.room.phase==='write' && (!game.room.flowMode||game.room.questionNumber===1) && <RoundIntro key={`${code}-${game.room.round}`} round={game.room.round}/>}
       {offline && <p className="notice tv-reconnecting" role="status">{t("Kobler til spillet på nytt …","Reconnecting to the game …")}</p>}

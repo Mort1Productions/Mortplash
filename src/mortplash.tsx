@@ -1,3 +1,4 @@
+import {navigate} from "./navigation";
 import {ThemeSpin} from './theme-spin';
 import {Version} from './version';
 import {ThemeBadge} from './theme-picker';
@@ -88,6 +89,9 @@ export default function Game({ initialHost = false }: { initialHost?: boolean })
   }, [code, view, game?.room.deadline, offset]);
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(id); }, []);
   useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(""), 3500); return () => clearTimeout(id); }, [toast]);
+  const tvOpening=useRef(false);
+  useEffect(()=>{if(!session.loggedIn||view==='room'||new URLSearchParams(location.search).get('view')==='admin')return;const rooms=session.rooms.filter(r=>r.phase!=='finished'&&!r.expired);if(rooms.length===1)open(rooms[0].code);},[session.loggedIn,session.rooms,view]);
+  useEffect(()=>{if(!g?.isHost||new URLSearchParams(location.search).get('view')==='admin'||tvOpening.current)return;tvOpening.current=true;let disposed=false;void api<{screenToken:string}>('screen_link',{},code).then(data=>{if(disposed)return;if(!/^[a-f0-9]{64}$/.test(data.screenToken))throw new Error('Could not create TV view.');sessionStorage.setItem('mortplash-tv-'+code,data.screenToken);navigate('/screen?room='+code,true);}).catch(e=>{if(!disposed)setError(translateError(e.message,language));}).finally(()=>{tvOpening.current=false;});return()=>{disposed=true;};},[g?.isHost,code]);
   async function perform(fn: () => Promise<void>) { if (busy) return; setBusy(true); setError(""); try { await fn(); } catch (e) { setError(translateError(e instanceof Error ? e.message : "Could not connect.",language)); } finally { setBusy(false); } }
   async function join(e?: FormEvent) { e?.preventDefault(); if (!isAvatarId(avatarId)) { setError(translateError("Pick an avatar before joining.",language)); return; } const c = (code || input).toUpperCase(); await perform(async () => { const r = await api("join", { nickname, avatarId }, c); if (r.token) { try { localStorage.setItem("mortplash-" + c, r.token); localStorage.setItem("mortplash-nickname", r.nickname || nickname.trim());  } catch { throw new Error("Your browser needs to allow local storage to join."); } } try { localStorage.setItem("mortplash-avatar", String(r.avatarId ?? avatarId)); } catch {} if (isAvatarId(r.avatarId)) setAvatarId(r.avatarId); open(c); await refresh(c); }); }
   async function saveAvatar() { if (!isAvatarId(avatarId)) return; await perform(async () => { await api("avatar", { avatarId }); try { localStorage.setItem("mortplash-avatar", String(avatarId)); } catch {} setEditingAvatar(false); await refresh(); }); }

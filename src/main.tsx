@@ -1,3 +1,4 @@
+import {useEffect,useState} from "react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { LocaleProvider } from "./locale";
@@ -10,8 +11,10 @@ import "./avatar-styles.css";
 import "./matchup-styles.css";
 import "./clean-styles.css";
 
+function App(){const [path,setPath]=useState(location.pathname);useEffect(()=>{const update=()=>setPath(location.pathname);window.addEventListener("popstate",update);return()=>window.removeEventListener("popstate",update);},[]);return path.replace(/\/$/, "") === "/screen" ? <TvScreen /> : <Game initialHost={path.replace(/\/$/, "") === "/host"}/>;}
+
 createRoot(document.getElementById("root")!).render(
-  <StrictMode><LocaleProvider><IntroGate>{location.pathname.replace(/\/$/, "") === "/screen" ? <TvScreen /> : <Game initialHost={location.pathname.replace(/\/$/, "") === "/host"} />}</IntroGate></LocaleProvider></StrictMode>
+  <StrictMode><LocaleProvider><IntroGate><App/></IntroGate></LocaleProvider></StrictMode>
 );
 
 import './reveal-styles.css';
