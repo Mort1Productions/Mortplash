@@ -48,8 +48,8 @@ export function useGameSound(state: State | null,{tv=false,preGame=false}:{tv?:b
   }
   useEffect(()=>{const update=()=>setVisible(!document.hidden);document.addEventListener('visibilitychange',update);return()=>document.removeEventListener('visibilitychange',update);},[]);
   const musicMode=preGame||state?.room.phase==='lobby'?'lobby':['write','setup'].includes(state?.room.phase??'')?'writing':['results','mini','mini_results'].includes(state?.room.phase??'')?'results':null;
-  useEffect(()=>{setLobbyMusic(enabled&&visible&&musicEnabled&&musicMode==='lobby');},[enabled,visible,musicEnabled,musicMode,retry]);
-  useEffect(()=>()=>setLobbyMusic(false),[]);
+  useEffect(()=>{setLobbyMusic(enabled&&visible&&musicEnabled&&musicMode==='lobby');},[enabled,visible,musicEnabled,musicMode,retry,armed]);
+  useEffect(()=>()=>{queueMicrotask(()=>{if(!mounted.current)setLobbyMusic(false);});},[]);
   useEffect(()=>{music.current?.setMode(enabled&&armed&&visible&&musicEnabled&&musicMode!=='lobby'?musicMode:null);},[musicMode,state?.room.phase,state?.room.code,enabled,armed,visible,musicEnabled,retry]);
   useEffect(() => {
     if (!state || !enabled || !armed || context.current?.state !== 'running' || document.hidden) return;

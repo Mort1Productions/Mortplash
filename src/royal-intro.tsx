@@ -2,23 +2,25 @@ import {handoffIntroMusic,setLobbyMusic} from './lobby-music';
 import {AnimatedLogo} from './animated-logo';
 import {useEffect,useRef,useState} from 'react';
 import {useLocale} from './locale';
+export const INTRO_DURATION_MS=18000;
+const OPEN_AT=3500,REVEAL_AT=7500,FADE_AT=15500;
 export function IntroGate({children}:{children:React.ReactNode}){
- const {t}=useLocale();const [show,setShow]=useState(()=>{try{return !sessionStorage.getItem('mortplash-royal-seen')&&!new URLSearchParams(location.search).has('room')&&!location.pathname.startsWith('/screen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;}catch{return false;}}),[stage,setStage]=useState('studio'),[muted,setMuted]=useState(()=>{try{return localStorage.getItem('mortplash-sound')==='off';}catch{return false;}}),[blocked,setBlocked]=useState(false);
+ const {t}=useLocale();const [show,setShow]=useState(()=>{try{return !sessionStorage.getItem('mortplash-royal-seen')&&!new URLSearchParams(location.search).has('room')&&!location.pathname.startsWith('/screen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;}catch{return false;}}),[stage,setStage]=useState('studio'),[muted,setMuted]=useState(false),[blocked,setBlocked]=useState(false);
  const audio=useRef<HTMLAudioElement|null>(null),effects=useRef<HTMLAudioElement[]>([]),audioReady=useRef(false),handedOff=useRef(false);
- const finish=()=>{handedOff.current=true;if(audio.current)handoffIntroMusic(audio.current,1.8);effects.current.forEach(f=>f.pause());try{sessionStorage.setItem('mortplash-royal-seen','1');}catch{}setShow(false);};
+ const finish=()=>{if(!handedOff.current&&audio.current){handedOff.current=true;handoffIntroMusic(audio.current,1.8);}effects.current.forEach(f=>f.pause());try{sessionStorage.setItem('mortplash-royal-seen','1');}catch{}setShow(false);};
  useEffect(()=>{
   if(!show)return;
-  try{sessionStorage.setItem('mortplash-royal-seen','1');}catch{}
-  handedOff.current=false;const start=performance.now(),track=new Audio('/music/mortplash-intro.mp3');audio.current=track;track.volume=.35;track.loop=false;track.muted=muted;track.preload='auto';let disposed=false;audioReady.current=false;const fired=new Set<string>();const fx=[new Audio('/intro/sfx/curtain.mp3'),new Audio('/intro/sfx/logo.mp3')];effects.current=fx;fx.forEach(f=>{f.preload='auto';f.volume=.6;});
-  const attempt=()=>{if(disposed||document.hidden||track.muted)return;void track.play().then(()=>{if(disposed&&!handedOff.current)track.pause();else {audioReady.current=true;setBlocked(false);}}).catch(()=>{if(!disposed)setBlocked(true);});};
+  try{sessionStorage.setItem('mortplash-royal-seen','1');localStorage.setItem('mortplash-sound','on');}catch{}
+  handedOff.current=false;const start=performance.now(),track=new Audio('/music/mortplash-intro.mp3');audio.current=track;track.volume=.35;track.loop=false;track.autoplay=true;track.muted=muted;track.preload='auto';let disposed=false;audioReady.current=false;const fired=new Set<string>();const fx=[new Audio('/intro/sfx/curtain.mp3'),new Audio('/intro/sfx/logo.mp3')];effects.current=fx;fx.forEach(f=>{f.preload='auto';f.volume=.6;f.muted=muted;});
+  const attempt=()=>{if(disposed||handedOff.current||document.hidden||track.muted)return;void track.play().then(()=>{if(disposed&&!handedOff.current)track.pause();else if(!disposed){audioReady.current=true;setBlocked(false);}}).catch(()=>{if(!disposed)setBlocked(true);});};
   const unlock=(e:Event)=>{if((e.target as Element)?.closest?.('.royal-skip,.royal-sound'))return;attempt();};
-  const visibility=()=>{if(document.hidden){track.pause();fx.forEach(f=>f.pause());}else attempt();};
+  const visibility=()=>{if(document.hidden){track.pause();fx.forEach(f=>f.pause());if(handedOff.current)setLobbyMusic(false);}else if(handedOff.current){let enabled=!track.muted;try{enabled=enabled&&localStorage.getItem('mortplash-music-phone')!=='off';}catch{}setLobbyMusic(enabled);}else attempt();};
   const key=(e:KeyboardEvent)=>{if(e.key==='Escape')finish();else unlock(e);};
   document.addEventListener('pointerdown',unlock);document.addEventListener('keydown',key);document.addEventListener('visibilitychange',visibility);attempt();
-  const id=setInterval(()=>{const ms=performance.now()-start;for(const [i,at] of [5500,10500].entries()){if(ms>=at&&!fired.has(String(i))){fired.add(String(i));if(audioReady.current&&!track.muted&&!document.hidden)void fx[i].play().catch(()=>{});}}if(ms>=22000&&!handedOff.current){handedOff.current=true;handoffIntroMusic(track);}setStage(ms<5500?'studio':ms<10500?'opening':'reveal');if(ms>=25000)finish();},100);
+  const id=setInterval(()=>{const ms=performance.now()-start;for(const [i,at] of [OPEN_AT,REVEAL_AT].entries()){if(ms>=at&&!fired.has(String(i))){fired.add(String(i));if(audioReady.current&&!track.muted&&!document.hidden)void fx[i].play().catch(()=>{});}}if(ms>=FADE_AT&&!handedOff.current){handedOff.current=true;handoffIntroMusic(track,2.2);}setStage(ms<OPEN_AT?'studio':ms<REVEAL_AT?'opening':'reveal');if(ms>=INTRO_DURATION_MS)finish();},100);
   return()=>{disposed=true;fx.forEach(f=>{f.pause();f.removeAttribute('src');f.load();});effects.current=[];clearInterval(id);if(!handedOff.current)track.pause();if(audio.current===track)audio.current=null;document.removeEventListener('pointerdown',unlock);document.removeEventListener('keydown',key);document.removeEventListener('visibilitychange',visibility);};
  },[show]);
- function toggleSound(){const value=blocked?false:!muted;setMuted(value);try{localStorage.setItem('mortplash-sound',value?'off':'on');}catch{}if(audio.current){audio.current.muted=value; if(value){setLobbyMusic(false);}effects.current.forEach(f=>f.muted=value);if(!value)void audio.current.play().then(()=>{audioReady.current=true;setBlocked(false);}).catch(()=>setBlocked(true));}}
+ function toggleSound(){const value=blocked?false:!muted;setMuted(value);try{localStorage.setItem('mortplash-sound',value?'off':'on');}catch{}if(audio.current){audio.current.muted=value;if(value)setLobbyMusic(false);effects.current.forEach(f=>f.muted=value);if(handedOff.current){let enabled=!value;try{enabled=enabled&&localStorage.getItem('mortplash-music-phone')!=='off';}catch{}setLobbyMusic(enabled);setBlocked(false);}else if(!value)void audio.current.play().then(()=>{audioReady.current=true;setBlocked(false);}).catch(()=>setBlocked(true));}}
  if(!show)return <>{children}</>;
  return <section className="royal-intro royal-playing" data-stage={stage} role="dialog" aria-modal="true" aria-label={t('Mortplash-intro','Mortplash intro')}>
  <img className="royal-stage" src="/intro/royal-stage.webp" alt=""/>

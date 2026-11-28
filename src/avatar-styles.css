@@ -11,6 +11,7 @@ html[data-motion-paused] .ambient-gradient:before{animation-play-state:paused}
 .avatar-choice{position:relative;display:flex;align-items:center;flex-direction:column;justify-content:flex-start;min-width:0;border:1px solid #fff0c726;border-radius:12px;padding:5px 2px 7px;background:#1b102327;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
 .avatar-choice .player-avatar{width:100%;height:auto;aspect-ratio:1;max-width:68px;filter:none;transform:none}
 .avatar-choice input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.avatar-choice .player-avatar{pointer-events:none}
 .avatar-choice:has(input:focus-visible){outline:3px solid var(--mint);outline-offset:3px}
 .avatar-choice:hover{border-color:var(--orange);background:#ff823d12}
 .avatar-choice-selected{border:2px solid var(--orange);padding:4px 1px 6px;background:#fff0c712}

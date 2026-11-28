@@ -7,9 +7,9 @@ export function handoffIntroMusic(intro:HTMLAudioElement,seconds=3){
  if(transition?.intro===intro)return;
  if(transition){clearInterval(transition.timer);transition.intro.pause();transition=null;}
  let enabled=true;try{enabled=localStorage.getItem('mortplash-sound')!=='off'&&localStorage.getItem('mortplash-music-phone')!=='off';}catch{}
- if(!enabled||intro.muted||document.hidden){intro.pause();return;}
+ if(intro.muted||document.hidden){intro.pause();return;}
  const lobby=lobbyTrack(),from=intro.volume,start=performance.now();lobby.volume=0;lobby.muted=false;
- void lobby.play().catch(()=>{});
- const state={intro,timer:setInterval(()=>{const p=Math.min(1,(performance.now()-start)/(seconds*1000));intro.volume=from*(1-p);lobby.volume=.12*p;if(p===1){clearInterval(state.timer);intro.pause();if(transition===state)transition=null;}},40)};
+ if(enabled)void lobby.play().catch(()=>{});else lobby.pause();
+ const state={intro,timer:setInterval(()=>{const p=Math.min(1,(performance.now()-start)/(seconds*1000));intro.volume=from*(1-p);lobby.volume=enabled?.12*p:0;if(p===1){clearInterval(state.timer);intro.pause();if(transition===state)transition=null;}},40)};
  transition=state;
 }

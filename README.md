@@ -1,3 +1,11 @@
+# Mortplash 4.4.2 — classic Mort1 avatars and shorter intro
+
+Restored the original ten illustrated Mort1 portraits with moustaches and the compact two-row avatar picker. Existing rooms and saved builder selections display a consistent classic portrait; server-side player data and the expanded avatar range are preserved. All other game changes remain in place.
+
+The intro now lasts 18 seconds instead of 25. It starts unmuted and attempts playback automatically, with a one-tap recovery when the browser blocks audible autoplay. Manual mute still applies. The intro fades into the supplied lobby music during the final 2.2 seconds; skipping starts a shorter fade without restarting the lobby track. An explicit lobby-music opt-out is retained.
+
+Validation: `npm run check`, `npm run build`, `npm run test:classic-avatars`, and `npm run test:intro`. No backend migration is required. The previous production source and prebuilt site are retained at `backup/4.4.1-before-classic-avatars`.
+
 # Mortplash 4.3.2 — supplied intro and lobby songs
 
 Intro: Mortplash intro.mp3, played once during the 25-second intro, then stopped on completion or skip. Lobby/front page/login: Mortplash Lobby.mp3, looped using the shared audio object without restarting during login navigation. Supplied final-game fanfare and writing/results tracks remain in their existing phases. Both new files are stereo MP3 at 128 kbps; original uploads are unchanged.

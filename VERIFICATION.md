@@ -167,3 +167,11 @@ The approved illustrated atlas is packed into 40 alpha WebP parts, replacing the
 Intro audio crossfades into the supplied lobby track during the final three seconds, retaining one lobby audio element and its playhead through navigation. Skip uses a shorter fade. Mute/music-off cancels the transition. Existing writing, results and final fanfare tracks are unchanged.
 
 Checks: TypeScript/build; exhaustive encoding and backend authorization/TV/legacy tests; 320/390/1280 browser flow, all 40 image loads, one animation rig and reduced-motion disable; timed intro regression and complementary crossfade volume/persistence/mute tests. Live verification uses rolled-back fixtures. Database column widening preserves the existing avatar broadcast trigger and permissions. Previous deployment is preserved at backup/4.4.0-before-illustrated-figures. Broader layout/host-default-TV/result-music requests remain pending.
+
+## 4.4.2 — Classic Mort1 picker and 18-second intro
+
+Restored the pre-builder Mort1 portraits and accessible ten-choice radio picker. The original face atlas and its CSS cropping are unchanged. The builder stylesheet is no longer imported. Existing encoded player IDs map deterministically to classic portraits for matching phone/TV display without changing room data; saved local preferences normalize to the classic 0–9 range.
+
+The intro starts with sound on, attempts playback without a gesture, and retains the sound button/hint for blocked browser autoplay. The 18-second timeline includes a fade from 15.5 seconds; the fade finishes before the scene closes. Skip, manual mute, lobby music opt-out and one lobby playhead are preserved. A completed fade is not restarted at scene cleanup.
+
+Validation: TypeScript/build; local browser checks for ten sprite positions, 320/390/1280 widths, compact picker height, selection/join/edit/reload, saved builder preferences, legacy-room preservation and shared 1920px TV rendering. Audio tests cover natural timing, automatic unmuted startup, gradual natural/skip fades, mute, music opt-out, blocked autoplay and session replay guard. Existing backend is retained without a production migration.

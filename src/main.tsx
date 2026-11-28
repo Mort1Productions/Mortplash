@@ -27,5 +27,3 @@ import "./remix-styles.css";
 import "./studio-styles.css";
 
 import './animated-logo.css';
-
-import './figure-builder.css';
