@@ -1,4 +1,4 @@
-/* All face layers are transparent SVG, shared across controller, TV and results. */
+/* All face layers are transparent illustrated WebP layers, shared across controller, TV and results. */
 .player-avatar.custom-figure{display:inline-block;position:relative;overflow:visible;background:none;border:0;box-shadow:none;border-radius:0;filter:none}
 .custom-figure>.figure-art{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .custom-figure>.avatar-sparkles{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -27,3 +27,10 @@
 html[data-motion-paused] .figure-eyes{animation-play-state:paused}
 @media(max-width:360px){.figure-builder{padding:12px!important}.figure-preview{gap:8px}.figure-preview>.custom-figure{width:120px!important;height:140px!important}.figure-random{padding:9px;font-size:11px}.figure-parts{gap:6px}}
 .custom-figure.mascot{left:auto;top:auto;transform:none;animation:none}
+
+.figure-rig{transform-origin:128px 231px}
+.figure-animated .figure-rig{animation:figure-sway 7s ease-in-out infinite}
+@keyframes figure-sway{0%,100%{transform:rotate(-1.3deg) translateY(0)}50%{transform:rotate(1.3deg) translateY(-1.5px)}}
+.figure-skins{gap:6px}.figure-skins button{width:27px;height:32px;flex-shrink:0}
+@media(prefers-reduced-motion:reduce){.figure-animated .figure-rig{animation:none}}
+html[data-motion-paused] .figure-rig{animation-play-state:paused}

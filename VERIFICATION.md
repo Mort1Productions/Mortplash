@@ -159,3 +159,11 @@ Replaced the ten face sprites with transparent layered SVG characters. Eight cho
 Validation: TypeScript and production build pass. Exhaustive numeric encoding round-trip; database tests cover invalid IDs, new joins, own-avatar edits, legacy IDs, TV sync, host rejection and in-game edit lock. Browser test covers 320/390/1280 widths without horizontal overflow, selection, join, persistence across reload, editing and TV rendering. Live database verification uses rollback-only fixtures. No new database privileges or tables. Existing 0–9 values remain supported.
 
 Rollback: GitHub branch backup/4.3.2-before-character-builder retains the previous deployed source and built site. The additive avatar range can remain in place when rolling back the frontend; no player data is deleted. Feature branch feature/4.4.0-character-builder records this implementation. The earlier layout, host-default TV and result-music requests are still pending and are outside this release.
+
+## 4.4.1 — Illustrated character layers and intro handoff
+
+The approved illustrated atlas is packed into 40 alpha WebP parts, replacing the simple SVG drawings. Eight head bases extend the numeric encoding to 32,768 combinations; old IDs retain their encoding. A single SVG group owns the subtle sway so every feature stays aligned, with reduced-motion support. Source atlas and deterministic crop/encoding script are retained under scripts/; only small encoded parts ship in site/.
+
+Intro audio crossfades into the supplied lobby track during the final three seconds, retaining one lobby audio element and its playhead through navigation. Skip uses a shorter fade. Mute/music-off cancels the transition. Existing writing, results and final fanfare tracks are unchanged.
+
+Checks: TypeScript/build; exhaustive encoding and backend authorization/TV/legacy tests; 320/390/1280 browser flow, all 40 image loads, one animation rig and reduced-motion disable; timed intro regression and complementary crossfade volume/persistence/mute tests. Live verification uses rolled-back fixtures. Database column widening preserves the existing avatar broadcast trigger and permissions. Previous deployment is preserved at backup/4.4.0-before-illustrated-figures. Broader layout/host-default-TV/result-music requests remain pending.

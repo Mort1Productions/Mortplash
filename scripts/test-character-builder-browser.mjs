@@ -78,5 +78,8 @@ try{
  const changed=ok(await call({action:'state',code},h)).players.find(p=>p.id===player.id);assert.equal(changed.avatarId,21328);
  await page.reload();await page.locator('.my-avatar-card [data-avatar-id="21328"]').waitFor();
  const st=ok(await call({action:'screen_link',code},h));const tvc=await context({tv:true}),tv=await tvc.newPage();await tv.goto(origin+'/screen?room='+code+'#'+st.screenToken);await tv.locator('[data-avatar-id="21328"]').first().waitFor();await tv.screenshot({path:path.join(output,'figure-tv.png')});
+ const art=await page.locator('.my-avatar-card .figure-art').first();assert.equal(await art.locator('.figure-rig>[data-figure-layer]').count(),5);
+ await page.emulateMedia({reducedMotion:'no-preference'});assert.equal(await art.locator('.figure-rig').evaluate(e=>getComputedStyle(e).animationName),'figure-sway');await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await art.locator('.figure-rig').evaluate(e=>getComputedStyle(e).animationName),'none');
+ const assets=await page.evaluate(async()=>{const paths=['head','eyes','nose','mouth','hair'].flatMap(k=>Array.from({length:8},(_,i)=>'/avatars/parts-v2/'+k+'-'+i+'.webp'));return Promise.all(paths.map(src=>new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i.naturalWidth>0);i.onerror=()=>resolve(false);i.src=src;})));});assert.ok(assets.every(Boolean));
  assert.deepEqual(errors,[]);console.log('PASS: mobile 320/390 and desktop 1280 editor, selection, join, persistence, lobby edits and shared TV figure.');await c.close();await tvc.close();
 }catch(e){console.error(e.stack,errors);process.exitCode=1;}finally{await browser.close();await db.close();await new Promise(r=>server.close(r));}

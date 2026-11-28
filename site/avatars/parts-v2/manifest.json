@@ -1,0 +1,202 @@
+{
+  "head-0": {
+    "width": 194,
+    "height": 232,
+    "bytes": 12714
+  },
+  "head-1": {
+    "width": 193,
+    "height": 232,
+    "bytes": 12732
+  },
+  "head-2": {
+    "width": 192,
+    "height": 232,
+    "bytes": 13482
+  },
+  "head-3": {
+    "width": 194,
+    "height": 231,
+    "bytes": 12472
+  },
+  "head-4": {
+    "width": 195,
+    "height": 232,
+    "bytes": 12868
+  },
+  "head-5": {
+    "width": 190,
+    "height": 232,
+    "bytes": 12476
+  },
+  "head-6": {
+    "width": 182,
+    "height": 232,
+    "bytes": 12210
+  },
+  "head-7": {
+    "width": 173,
+    "height": 233,
+    "bytes": 11014
+  },
+  "eyes-0": {
+    "width": 201,
+    "height": 111,
+    "bytes": 14744
+  },
+  "eyes-1": {
+    "width": 191,
+    "height": 107,
+    "bytes": 13644
+  },
+  "eyes-2": {
+    "width": 209,
+    "height": 94,
+    "bytes": 12704
+  },
+  "eyes-3": {
+    "width": 206,
+    "height": 110,
+    "bytes": 15918
+  },
+  "eyes-4": {
+    "width": 190,
+    "height": 111,
+    "bytes": 14698
+  },
+  "eyes-5": {
+    "width": 177,
+    "height": 110,
+    "bytes": 12990
+  },
+  "eyes-6": {
+    "width": 222,
+    "height": 110,
+    "bytes": 13662
+  },
+  "eyes-7": {
+    "width": 179,
+    "height": 90,
+    "bytes": 10246
+  },
+  "nose-0": {
+    "width": 83,
+    "height": 59,
+    "bytes": 3242
+  },
+  "nose-1": {
+    "width": 142,
+    "height": 100,
+    "bytes": 6222
+  },
+  "nose-2": {
+    "width": 118,
+    "height": 131,
+    "bytes": 6448
+  },
+  "nose-3": {
+    "width": 154,
+    "height": 86,
+    "bytes": 5934
+  },
+  "nose-4": {
+    "width": 106,
+    "height": 69,
+    "bytes": 4460
+  },
+  "nose-5": {
+    "width": 93,
+    "height": 107,
+    "bytes": 5044
+  },
+  "nose-6": {
+    "width": 110,
+    "height": 105,
+    "bytes": 5100
+  },
+  "nose-7": {
+    "width": 90,
+    "height": 70,
+    "bytes": 4036
+  },
+  "mouth-0": {
+    "width": 197,
+    "height": 101,
+    "bytes": 9218
+  },
+  "mouth-1": {
+    "width": 166,
+    "height": 66,
+    "bytes": 6112
+  },
+  "mouth-2": {
+    "width": 177,
+    "height": 77,
+    "bytes": 6246
+  },
+  "mouth-3": {
+    "width": 156,
+    "height": 58,
+    "bytes": 5400
+  },
+  "mouth-4": {
+    "width": 85,
+    "height": 112,
+    "bytes": 4770
+  },
+  "mouth-5": {
+    "width": 191,
+    "height": 101,
+    "bytes": 10280
+  },
+  "mouth-6": {
+    "width": 177,
+    "height": 131,
+    "bytes": 10092
+  },
+  "mouth-7": {
+    "width": 160,
+    "height": 81,
+    "bytes": 6662
+  },
+  "hair-0": {
+    "width": 228,
+    "height": 157,
+    "bytes": 15766
+  },
+  "hair-1": {
+    "width": 223,
+    "height": 196,
+    "bytes": 18888
+  },
+  "hair-2": {
+    "width": 209,
+    "height": 174,
+    "bytes": 17156
+  },
+  "hair-3": {
+    "width": 201,
+    "height": 156,
+    "bytes": 13214
+  },
+  "hair-4": {
+    "width": 185,
+    "height": 192,
+    "bytes": 14140
+  },
+  "hair-5": {
+    "width": 175,
+    "height": 169,
+    "bytes": 14454
+  },
+  "hair-6": {
+    "width": 222,
+    "height": 138,
+    "bytes": 12790
+  },
+  "hair-7": {
+    "width": 181,
+    "height": 169,
+    "bytes": 12102
+  }
+}
