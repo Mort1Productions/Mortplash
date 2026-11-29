@@ -4,6 +4,12 @@
 
 No unreleased changes.
 
+## 5.4.0 – 2026-11-29
+
+- Centered the player entry logo at its existing 205px size, with back navigation and a compact language/version menu beside it.
+- Put room code before nickname and avatar selection; reduced form padding and field spacing, simplified all eight avatar tiles, and added a visible Join game label.
+- Checked both languages, validation and joining, and entry layouts at 320×460, 375×550, 390×660, 480×700 and landscape widths using Chromium. Physical Chrome on iOS remains unverified.
+
 ## 5.3.1 – 2026-11-29
 
 - Restored the logo's usual closed-mouth expression, retaining green eyes.

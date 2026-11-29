@@ -45,3 +45,28 @@
 html[data-round-viewport] .mort-app[data-phase=lobby] .topbar>.icon-link,html[data-round-viewport] .mort-app[data-phase=lobby] .topbar>.host-link{grid-column:3;justify-self:end}
 html[data-round-viewport] .mort-app[data-phase=lobby] .topbar{display:grid;height:auto;min-height:70px;margin-bottom:8px}
 html[data-round-viewport] .mort-app[data-phase=lobby] .topbar>.image-logo{width:clamp(160px,50vw,240px)}
+
+/* Entry uses normal document flow so keyboard focus remains reachable. */
+.mort-app.player-entry .mobile-shell{padding:0 12px 12px}
+.mort-app.player-entry .topbar{display:grid;grid-template-columns:minmax(0,1fr) 205px minmax(0,1fr);height:94px;gap:0;flex-shrink:0}
+.mort-app.player-entry .topbar>.image-logo-small{grid-column:2;grid-row:1;width:205px;max-width:none;margin:0}
+.mort-app.player-entry .topbar>.icon-link{grid-column:1;grid-row:1;justify-self:start;min-width:40px;min-height:44px;display:grid;place-items:center}
+.entry-menu{grid-column:3;grid-row:1;justify-self:end;position:relative;z-index:5}
+.entry-menu>summary{list-style:none;cursor:pointer;min-width:40px;min-height:44px;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--cream)}
+.entry-menu>summary::-webkit-details-marker{display:none}
+.entry-menu>div{position:absolute;right:0;top:46px;display:grid;gap:12px;padding:14px;background:#172438;border:1px solid #fff0c740;border-radius:12px;box-shadow:0 8px 24px #0006}
+.entry-menu .release-version{position:static;display:block;margin:0;text-align:center;white-space:nowrap}
+.mort-app.player-entry .entry-screen{margin:0;padding:0}
+.mort-app.player-entry .join-card{margin:0;padding:10px;border:0;background:#172438cc;box-shadow:none;border-radius:16px}
+.mort-app.player-entry .nickname-label{margin:0 0 5px;font-size:12px}
+.mort-app.player-entry .code-input,.mort-app.player-entry .nickname-input{height:46px;margin:0 0 4px;padding-block:8px}
+.mort-app.player-entry .code-input{font-size:25px;letter-spacing:10px;padding-left:22px}
+.mort-app.player-entry .avatar-fieldset{margin:0 0 4px}
+.mort-app.player-entry .avatar-fieldset legend{margin-bottom:6px;font-size:12px}
+.mort-app.player-entry .avatar-grid{gap:6px}
+.mort-app.player-entry .avatar-choice{padding:0;border:2px solid transparent;background:transparent;box-shadow:none;border-radius:12px;justify-content:center;height:64px}
+.mort-app.player-entry .avatar-choice .player-avatar{max-width:60px}
+.mort-app.player-entry .avatar-choice-selected{border-color:var(--orange);background:#ffb84b18}
+.mort-app.player-entry .avatar-choice-check{top:-3px;right:-3px}
+.mort-app.player-entry .join-card>.button{min-height:46px;padding:10px 16px;margin:0}
+@media(max-width:360px){.mort-app.player-entry .avatar-choice{height:56px}.mort-app.player-entry .avatar-choice .player-avatar{max-width:52px}}
