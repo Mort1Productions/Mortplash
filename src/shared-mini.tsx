@@ -6,8 +6,10 @@ import {MiniScene} from './party-minigames';
 import {RoundTitle,ROUND_TITLES} from './round-title';
 import {Avatar} from './avatars';
 import {CountUp} from './round-presentation';
+import {MiniRaceTv} from './mini-race-tv';
 export type MiniKind='panser'|'cat'|'hand'|'milk'|'shorts';
-export function SharedMini({state,tv=false,startedAt}:{state:State;tv?:boolean;startedAt?:number}){
+export function SharedMini(props:{state:State;tv?:boolean;startedAt?:number}){return props.tv?<MiniRaceTv state={props.state} startedAt={props.startedAt}/>:<MiniController {...props}/>;}
+function MiniController({state,tv=false,startedAt}:{state:State;tv?:boolean;startedAt?:number}){
  const nb=state.room.questionLanguage!=='en',mini=state.mini!,kind=mini.kind,own=mini.scores.find(s=>s.id===state.me?.id),ended=state.room.phase==='mini_results';
  const [score,setScore]=useState(own?.points??0),[step,setStep]=useState(own?.step??0),[streak,setStreak]=useState(own?.streak??0),[frame,setFrame]=useState({position:0,elapsed:0}),[hit,setHit]=useState(0),[feedback,setFeedback]=useState(''),[pending,setPending]=useState(false),[pouring,setPouring]=useState(false),[now,setNow]=useState(Date.now());
  const position=frame.position,displayed=useRef(frame);

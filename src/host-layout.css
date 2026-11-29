@@ -15,7 +15,7 @@
 .tv-display .tv-content.host-focus:not(:has(.tv-leaderboard)){grid-template-columns:minmax(0,1fr);width:100%}
 .tv-display[data-phase=vote] .tv-main>.matchup-badge,.tv-display[data-phase=vote] .tv-main>h1,.tv-display[data-phase=vote] .prompt-card>.eyebrow{display:none}
 .tv-display[data-phase=write] .tv-status,.tv-display[data-phase=vote] .tv-status{padding:8px 14px;min-height:0;margin-bottom:10px}
-.tv-display[data-phase=write] .tv-status>span:not(.tv-round-marker):not(.tv-big-timer),.tv-display[data-phase=vote] .tv-status>span:not(.tv-round-marker):not(.tv-big-timer){display:none}
+.tv-display[data-phase=write] .tv-status>span:not(.tv-round-marker):not(.tv-big-timer),.tv-display[data-phase=vote] .tv-status>span:not(.tv-round-marker):not(.tv-big-timer):not(.tv-format){display:none}
 .tv-display[data-phase=write] .tv-topbar,.tv-display[data-phase=vote] .tv-topbar{min-height:65px;margin-bottom:6px}
 .tv-display[data-phase=write] .tv-topbar>.image-logo,.tv-display[data-phase=vote] .tv-topbar>.image-logo{width:160px}
 .tv-display[data-phase=vote] .tv-main>.prompt-card{max-width:1300px;margin:2vh auto 3vh;text-align:center;background:transparent;color:#fff0c7;border:0;box-shadow:none}

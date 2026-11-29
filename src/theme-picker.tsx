@@ -1,4 +1,7 @@
 import themes from './themes.json';
+import bounds from './logo-bounds.json';
 import {useLocale} from './locale';
-export function ThemeBadge({id}:{id?:string}){const theme=themes.find(t=>t.id===id);if(!theme)return null;const x=theme.cell%2*640,y=Math.floor(theme.cell/2)*320;return <svg className="theme-logo" viewBox={x+' '+y+' 640 320'} role="img" aria-label={theme.name}><svg x={x} y={y} width="640" height="320" overflow="hidden" viewBox={x+' '+y+' 640 320'}><image href={'/themes/atlas'+theme.atlas+'.webp'} width="1280" height="1280" preserveAspectRatio="none"/></svg></svg>;}
+export function themeName(id?:string){return themes.find(t=>t.id===id)?.name??'';}
+export function ThemeBadge({id}:{id?:string}){const theme=themes.find(t=>t.id===id);if(!theme)return null;const crop=bounds.themes[theme.id as keyof typeof bounds.themes];return <svg className="theme-logo" viewBox={crop.box.join(' ')} role="img" aria-label={theme.name} preserveAspectRatio="xMidYMid meet"><image href={'/themes/atlas'+theme.atlas+'.webp'} width={crop.width} height={crop.height}/></svg>;}
+
 export function ThemePicker({value,onChange,disabled,name='game-theme',preview=true}:{value:string;onChange:(v:string)=>void;disabled?:boolean;name?:string;preview?:boolean}){const {t}=useLocale();return <div className="theme-picker"><label htmlFor={name}>{t('Tema','Theme')}</label><select id={name} value={value} onChange={e=>onChange(e.target.value)} disabled={disabled}><option value="none">{t('Vanlig Mortplash','Classic Mortplash')}</option>{themes.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select>{preview&&<ThemeBadge id={value}/>}</div>;}

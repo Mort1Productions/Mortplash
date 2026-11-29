@@ -1,6 +1,8 @@
 import {createPortal} from 'react-dom';
 import {useEffect,useState,useId,type CSSProperties} from 'react';
 import atlas from './logo-atlas.json';
+import bounds from './logo-bounds.json';
+import {Swords,Users,PenLine,Link,PackageSearch,Undo2,MessageCircle,Layers} from 'lucide-react';
 import type {State} from './game-types';
 export const ROUND_TITLES:Record<string,[string,string,string,string]>={
  duel:['DUELL','DUEL','To svar. Velg det morsomste.','Two answers. Choose the funniest.'],
@@ -21,15 +23,17 @@ export const ROUND_TITLES:Record<string,[string,string,string,string]>={
 export function RoundTitle({kind='duel',nb=true,small=false}:{kind?:string;nb?:boolean;small?:boolean}){
  const row=ROUND_TITLES[kind]??ROUND_TITLES.duel;
  const sprite=atlas[(kind+':'+(nb?'nb':'en')) as keyof typeof atlas]??atlas['duel:nb'];
- const [x,y,w,h]=sprite.box,id='logo-'+useId().replace(/:/g,'');
+ const key=(kind+':'+(nb?'nb':'en')) as keyof typeof bounds.rounds;
+ const [x,y,w,h]=bounds.rounds[key]??sprite.box,id='logo-'+useId().replace(/:/g,'');
  return <div className={`round-title artwork-logo title-${kind} ${small?'title-small':''}`} data-title={kind} style={{'--logo-ratio':w/h} as CSSProperties}><svg viewBox={`${x} ${y} ${w} ${h}`} width={w} height={h} role="img" aria-label={row[nb?0:1]} focusable="false"><defs><clipPath id={id}><rect x={x} y={y} width={w} height={h}/></clipPath></defs><image clipPath={`url(#${id})`} href={'/round-logos/'+sprite.atlas+'.webp'} width={sprite.width} height={sprite.height}/></svg></div>;
 
 }
-export function RoundBrand({state}:{state:State}){
+export function RoundLabel({kind='duel',nb=true}:{kind?:string;nb?:boolean}){const icons:Record<string,typeof Swords>={duel:Swords,all:Users,rewrite:PenLine,partners:Link,smuggle:PackageSearch,comeback:Undo2,reverse:MessageCircle,finale:Layers};const Icon=icons[kind]??Swords;return <span className="round-label"><Icon size={18} aria-hidden="true"/><span>{(ROUND_TITLES[kind]??ROUND_TITLES.duel)[nb?0:1]}</span></span>;}
+export function RoundBrand({state,presentationOnly=false}:{state:State;presentationOnly?:boolean}){
  const kind=state.room.roundKind??(state.room.finalRound?'finale':'duel'),nb=state.room.questionLanguage!=='en';
  const [intro,setIntro]=useState(true);
- useEffect(()=>{setIntro(true);const id=setTimeout(()=>setIntro(false),4200);return()=>clearTimeout(id);},[state.room.code,state.room.round,kind]);
+ useEffect(()=>{setIntro(true);const id=setTimeout(()=>setIntro(false),3000);return()=>clearTimeout(id);},[state.room.code,state.room.round,kind]);
  if(!state.room.remixMode||state.room.phase==='lobby')return null;
  const row=ROUND_TITLES[kind]??ROUND_TITLES.duel;
- return <><RoundTitle kind={kind} nb={nb} small/>{intro&&['write','setup','mini'].includes(state.room.phase)&&createPortal(<div className="round-brand-intro" key={kind+state.room.round}><span className="intro-orbit"/><RoundTitle kind={kind} nb={nb}/><p>{row[nb?2:3]}</p><button type="button" onClick={()=>setIntro(false)}>{nb?'KJØR!':'LET’S GO!'}</button></div>,document.body)}</>;
+ return <>{!presentationOnly&&<RoundLabel kind={kind} nb={nb}/>} {intro&&['write','setup'].includes(state.room.phase)&&createPortal(<div className="round-brand-intro" key={kind+state.room.round}><span className="intro-orbit"/><RoundTitle kind={kind} nb={nb}/><p>{row[nb?2:3]}</p><button type="button" onClick={()=>setIntro(false)}>{nb?'KJØR!':'LET’S GO!'}</button></div>,document.body)}</>;
 }

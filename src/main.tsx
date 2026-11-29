@@ -46,3 +46,5 @@ import "./studio-styles.css";
 import './animated-logo.css';
 
 import './player-screen.css';
+
+import './show-layout.css';
