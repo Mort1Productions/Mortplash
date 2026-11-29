@@ -4,6 +4,11 @@
 
 No unreleased changes.
 
+## 5.3.1 – 2026-11-29
+
+- Restored the logo's usual closed-mouth expression, retaining green eyes.
+- Made the toothy grin a brief, intermittent animation instead of a permanent expression. Reduced-motion mode keeps the resting expression.
+
 ## 5.3.0 – 2026-11-29
 
 - Added a broad toothy smile and green eyes to the Mortplash logo, with a matching blink frame. Previous artwork remains recoverable in Git.

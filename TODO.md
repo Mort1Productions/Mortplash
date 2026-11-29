@@ -4,8 +4,8 @@
 
 - [ ] Mobilscrolling i Chrome på iOS: retting implementert i v5.3.0. Spillerens romvisning låses nå også i lobbyen, og hele kontrollflaten følger den synlige visningsflaten ved nettleserfelt og tastaturforskyvning. Simulerte høyder, forskyvninger, stående/liggende visning og trippelfinalen er testet uten dokument-scrolling. Gjenstår: bekreftelse på en faktisk iPhone med Chrome og ekte skjermtastatur; denne enheten er ikke tilgjengelig i testmiljøet.
 
-## Utført i v5.3.0
+## Utført i v5.3.0–v5.3.1
 
 - [x] Sentrering i introen: teppene møtes ved midten uten overlapp, og produksjonslogoen er sentrert etter synlig motiv. Teksten under logoen forskyver ikke lenger motivet. Kontrollert på mobil, liggende skjerm og TV.
 - [x] Mort1/Mortplash-logoen er sentrert i lobbyen på spiller- og host-visningen, med menyen i en egen sidekolonne.
-- [x] Logoansiktet har bredt tannsmil og grønne øyne. Blinkebildet er oppdatert til det samme ansiktet, med samsvarende dimensjoner og gjennomsiktig bakgrunn.
+- [x] Logoansiktet har grønne øyne og vanlig uttrykk som standard. Et kort tannsmil vises som animasjon, omtrent som blinkingen. Blinkebildet er oppdatert til det samme ansiktet, med samsvarende dimensjoner og gjennomsiktig bakgrunn.
