@@ -1,0 +1,30 @@
+.mobile-countdown{position:relative;display:inline-grid;place-items:center;width:38px;height:38px;flex:none;color:var(--mint);font-variant-numeric:tabular-nums}
+.mobile-countdown svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:3}.countdown-track{stroke:currentColor;opacity:.16}.countdown-remaining{stroke:currentColor;stroke-linecap:round;transition:stroke-dasharray .4s linear}.mobile-countdown b{font-size:12px;line-height:1}.mobile-countdown.urgent{color:#ff9c99}
+html[data-round-viewport]{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
+html[data-round-viewport] body,html[data-round-viewport] #root{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+html[data-round-viewport] .mort-app{height:var(--visual-height,100dvh);overflow:hidden;min-height:0;overscroll-behavior:none}
+html[data-round-viewport] .mobile-shell{width:min(100%,550px);padding:env(safe-area-inset-top,0px) 18px max(8px,env(safe-area-inset-bottom,0px));box-sizing:border-box}
+html[data-round-viewport] .topbar,html[data-round-viewport] .release-version,html[data-round-viewport] .room-meta,html[data-round-viewport] .room-screen>.round-title,html[data-round-viewport] .round-theme,html[data-round-viewport] .play-heading,html[data-round-viewport] .task-progress{display:none}
+.player-tools{position:absolute;right:18px;top:calc(5px + env(safe-area-inset-top,0px));z-index:40}.player-tools>summary{list-style:none;display:grid;place-items:center;width:36px;height:36px;cursor:pointer;background:#ffffff0c;border:1px solid #fff0c72a;border-radius:50%;letter-spacing:1px}.player-tools>summary::-webkit-details-marker{display:none}.player-tools>.game-tools{position:absolute;right:0;top:42px;width:260px;max-width:calc(100vw - 36px);padding:14px;background:#13243af7;border:1px solid #fff0c74d;border-radius:14px;box-shadow:0 8px 30px #0008}
+html[data-round-viewport] .round-meta{height:40px;min-height:40px;margin:0 46px 10px 0;display:flex;align-items:center;justify-content:space-between}
+html[data-round-viewport] .round-meta .status-pill{font-size:11px;padding:5px 8px;background:transparent;border:0}
+html[data-round-viewport] .room-screen{padding:0}
+html[data-round-viewport] .prompt-card{margin:8px 0 16px;padding:16px;box-shadow:none}
+html[data-round-viewport] .prompt-card h2{font-size:20px;line-height:1.3}
+html[data-round-viewport] .answer-form{margin-top:10px}
+html[data-round-viewport] textarea{font-size:16px;resize:none;overscroll-behavior:contain}
+html[data-round-viewport] .button{min-height:44px;margin-top:12px}
+html[data-round-viewport] .progress-meta{margin-top:12px;font-size:11px}
+html[data-keyboard-compact] .prompt-card{margin:4px 0 8px;padding:10px}
+html[data-keyboard-compact] .prompt-card h2{font-size:17px;line-height:1.2}
+html[data-keyboard-compact] .prompt-card>.eyebrow{margin-bottom:5px}
+html[data-keyboard-compact] .round-meta{margin-bottom:3px;height:34px;min-height:34px}
+html[data-keyboard-compact] .mobile-countdown{width:32px;height:32px}
+html[data-keyboard-compact] .answer-form{margin-top:4px}
+html[data-keyboard-compact] .party-answer-field{gap:2px}
+html[data-keyboard-compact] .party-answer-field label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html[data-keyboard-compact] textarea{min-height:40px!important;height:40px!important;max-height:60px;padding:8px}
+html[data-keyboard-compact] .character-count{font-size:9px;margin:0 2px 2px}
+html[data-keyboard-compact] .button{min-height:40px;margin-top:5px}
+html[data-keyboard-compact] .progress-meta{display:none}
+@media(prefers-reduced-motion:reduce){.countdown-remaining{transition:none}}

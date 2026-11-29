@@ -30,3 +30,5 @@ import "./remix-styles.css";
 import "./studio-styles.css";
 
 import './animated-logo.css';
+
+import './player-screen.css';
