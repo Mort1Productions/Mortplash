@@ -26,7 +26,7 @@ export function IntroGate({children,player=false}:{children:React.ReactNode;play
  <img className="royal-stage" src="/intro/royal-stage.webp" alt=""/>
  <div className="royal-beams" aria-hidden="true">{Array.from({length:6},(_,i)=><i key={i} style={{'--i':i} as React.CSSProperties}/>)}</div>
  <div className="royal-curtain royal-left"/><div className="royal-curtain royal-right"/>
- <div className="royal-studio"><img src="/intro/productions.webp" alt="Mort1 Productions"/><p>{t('PRESENTERER','PRESENTS')}</p></div>
+ <div className="royal-studio"><svg viewBox="22 32 1419 704" role="img" aria-label="Mort1 Productions"><image href="/intro/productions.webp" width="1500" height="750"/></svg><p>{t('PRESENTERER','PRESENTS')}</p></div>
  <div className="royal-reveal"><AnimatedLogo/></div>
  <div className="royal-particles" aria-hidden="true">{Array.from({length:60},(_,i)=><i key={i} style={{'--x':(i*37)%100+'%','--delay':(i%20)*.11+'s','--drift':(i%2?1:-1)*(40+i%8*25)+'px','--c':['#ffdb79','#fff0c7','#d39aff','#55ddcf'][i%4]} as React.CSSProperties}/>)}</div>
  <button className="royal-sound" onClick={toggleSound} aria-pressed={!muted}>{muted||blocked?t('Slå på lyd','Enable sound'):t('Lyd på','Sound on')}</button>

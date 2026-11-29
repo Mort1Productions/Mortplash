@@ -1,8 +1,11 @@
-# Mortplash – Oppgaver til senere
+# Mortplash – Oppgavebank
 
-Disse oppgavene er registrert, men ikke implementert.
+## Venter på bekreftelse på fysisk enhet
 
-- [ ] Undersøk og rett at spillerskjermen fortsatt kan scrolles på mobil under spilling. Rapportert i Chrome på iOS. Mulig årsak er at adressefeltet øverst og fane-/verktøylinjen nederst endrer tilgjengelig skjermhøyde; dette er foreløpig en hypotese. Kontroller med nettleserfeltene både synlige og skjulte, og med tastaturet åpent/lukket i stående og liggende visning. Bevar tilgang til svarfelt og knapper uten dokument-scrolling.
-- [ ] Undersøk sentreringen mellom sceneteppet og Mort1 Productions-logoen i introen. Finn årsaken før justering, og kontroller både mobil og TV.
-- [ ] Sentrer Mort1-logoen i lobbyen. Kontroller både elementets plassering og det synlige motivets sentrum på mobil og TV.
-- [ ] Gi ansiktet i Mortplash-logoen et tydelig, bredt tannsmil. Mort1 har grønne øyne; dette skal bevares eller korrigeres når grafikken oppdateres. Kontroller også at blinkeanimasjonen følger det oppdaterte ansiktet.
+- [ ] Mobilscrolling i Chrome på iOS: retting implementert i v5.3.0. Spillerens romvisning låses nå også i lobbyen, og hele kontrollflaten følger den synlige visningsflaten ved nettleserfelt og tastaturforskyvning. Simulerte høyder, forskyvninger, stående/liggende visning og trippelfinalen er testet uten dokument-scrolling. Gjenstår: bekreftelse på en faktisk iPhone med Chrome og ekte skjermtastatur; denne enheten er ikke tilgjengelig i testmiljøet.
+
+## Utført i v5.3.0
+
+- [x] Sentrering i introen: teppene møtes ved midten uten overlapp, og produksjonslogoen er sentrert etter synlig motiv. Teksten under logoen forskyver ikke lenger motivet. Kontrollert på mobil, liggende skjerm og TV.
+- [x] Mort1/Mortplash-logoen er sentrert i lobbyen på spiller- og host-visningen, med menyen i en egen sidekolonne.
+- [x] Logoansiktet har bredt tannsmil og grønne øyne. Blinkebildet er oppdatert til det samme ansiktet, med samsvarende dimensjoner og gjennomsiktig bakgrunn.

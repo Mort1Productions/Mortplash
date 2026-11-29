@@ -60,9 +60,9 @@ try {
  const h=await host('CompactPhone'),code=ok(await call({action:'create',rounds:3},h)).code,players=[];
  for(let i=0;i<4;i++)players.push(ok(await call({action:'join',code,nickname:'Player'+i,avatarId:i})));
  ok(await call({action:'start',code},h));await db.query('update mortplash_private.rooms set deadline=0 where code=$1',[code]);ok(await call({action:'state',code},h));
- const c=await context({token:players[0].token,code,uiLanguage:'nb'}),page=await c.newPage();await page.goto(origin+'/?room='+code);await page.locator('.party-writing textarea').first().waitFor();
+ const c=await context({token:players[0].token,code,uiLanguage:'nb'}),page=await c.newPage();await page.goto(origin+'/?room='+code);await page.locator('.royal-skip').click();await page.locator('.party-writing textarea').first().waitFor();
  for(const round of [1,3]){
-  if(round===3){await db.query('select mortplash_private.remix_begin($1,3)',[code]);await page.reload();await page.locator('.party-writing textarea').first().waitFor();}
+  if(round===3){await db.query('select mortplash_private.remix_begin($1,3)',[code]);await page.reload();await page.locator('.royal-skip').click();await page.locator('.party-writing textarea').first().waitFor();}
   for(const size of [{width:390,height:844},{width:320,height:568},{width:390,height:330},{width:844,height:390}]){
    await page.setViewportSize(size);await page.locator('.party-writing textarea').first().fill('A readable answer');
    await page.waitForFunction(()=>{const e=document.querySelector('.party-writing .button');return e&&e.getBoundingClientRect().bottom<=visualViewport.height+1;});
@@ -75,5 +75,5 @@ try {
   }
  }
  assert.equal(await page.locator('.player-tools,[data-music-toggle],[data-sound-toggle]').count(),0);
- assert.deepEqual(errors,[]);await c.close();console.log('PASS: 38px clock; prompt, writable fields and submit fit at 320/390px, landscape and keyboard-sized heights, including triple finale; no document scroll; controls remain in menu.');
+ assert.deepEqual(errors,[]);await c.close();console.log('PASS: 38px clock; prompt, writable fields and submit fit at 320/390px, landscape and keyboard-sized heights, including triple finale; no document scroll; player audio controls remain absent.');
 }catch(e){console.error(e.stack,errors);process.exitCode=1;}finally{await browser.close();await db.close();await new Promise(r=>server.close(r));}

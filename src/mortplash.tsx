@@ -52,7 +52,7 @@ export default function Game({ initialHost = false, embeddedHost = false }: { in
   const voteInFlight=useRef(false);
   const inFlight = useRef(false), lastRound = useRef(""), lastVote = useRef("");
   const presentation=useRoundPresentation(game),g=presentation.state;
-  useRoundViewport(!embeddedHost&&view==='room'&&!!g&&!['lobby','theme_roll'].includes(g.room.phase));
+  useRoundViewport(!initialHost&&!embeddedHost&&view==='room'&&!!g);
   const sound = useGameSound(g,{preGame:view!=='room',silent:!initialHost||embeddedHost});
   function token(c: string) { try { return localStorage.getItem("mortplash-" + c) || ""; } catch { return ""; } }
   async function api<T = { token?: string; code: string; nickname?: string; avatarId?: number }>(action?: string, data: Record<string, unknown> = {}, room = code): Promise<T> {

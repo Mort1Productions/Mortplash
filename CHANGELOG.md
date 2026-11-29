@@ -2,10 +2,16 @@
 
 ## Unreleased
 
-- Recorded a deferred mobile scrolling investigation for Chrome on iOS; browser toolbar height is an unconfirmed possible cause.
-- Added development rules in `AGENTS.md`.
-- Recorded deferred intro/lobby logo alignment and logo artwork tasks in `TODO.md`, including Mort1's green eyes.
-- No gameplay or artwork changes in this documentation update.
+No unreleased changes.
+
+## 5.3.0 – 2026-11-29
+
+- Added a broad toothy smile and green eyes to the Mortplash logo, with a matching blink frame. Previous artwork remains recoverable in Git.
+- Centered the production artwork and curtain seam in the intro; the presentation caption no longer shifts the artwork.
+- Centered the lobby brand in both host and player layouts independently of the side menu.
+- Extended the player viewport lock to the lobby and moved the complete controller with the visual viewport, including keyboard offsets.
+- Checked compact writing controls, three-answer finales, simulated toolbar/keyboard viewports, intro/lobby alignment, audio transitions and TV minigame layouts.
+- Limitation: physical Chrome on iOS and its native keyboard have not been tested; confirmation remains open in `TODO.md`.
 
 ## 5.2.0 – 2026-11-29
 

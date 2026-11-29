@@ -38,3 +38,10 @@
 .race-runner:has(.race-reaction)>.player-avatar{animation:race-avatar-cheer .45s ease-out}
 @keyframes race-avatar-cheer{0%,100%{transform:translateY(0)}40%{transform:translateY(-7px) rotate(-5deg)}70%{transform:translateY(-2px) rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){.race-runner:has(.race-reaction)>.player-avatar{animation:none}}
+/* The lobby brand shares the screen's centre axis; the menu occupies a side column. */
+.tv-display[data-phase=lobby] .tv-topbar,html[data-round-viewport] .mort-app[data-phase=lobby] .topbar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:0}
+.tv-display[data-phase=lobby] .tv-topbar>.image-logo,html[data-round-viewport] .mort-app[data-phase=lobby] .topbar>.image-logo{grid-column:2;width:clamp(160px,28vw,320px);max-width:none;margin:0}
+.tv-display[data-phase=lobby] .host-menu{grid-column:3;justify-self:end;margin-left:0}
+html[data-round-viewport] .mort-app[data-phase=lobby] .topbar>.icon-link,html[data-round-viewport] .mort-app[data-phase=lobby] .topbar>.host-link{grid-column:3;justify-self:end}
+html[data-round-viewport] .mort-app[data-phase=lobby] .topbar{display:grid;height:auto;min-height:70px;margin-bottom:8px}
+html[data-round-viewport] .mort-app[data-phase=lobby] .topbar>.image-logo{width:clamp(160px,50vw,240px)}
