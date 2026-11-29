@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Recorded a deferred mobile scrolling investigation for Chrome on iOS; browser toolbar height is an unconfirmed possible cause.
 - Added development rules in `AGENTS.md`.
 - Recorded deferred intro/lobby logo alignment and logo artwork tasks in `TODO.md`, including Mort1's green eyes.
 - No gameplay or artwork changes in this documentation update.
