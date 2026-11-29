@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {build} from 'esbuild';
-class AudioStub{constructor(src){this.src=src;this.paused=true;this.volume=1;this.currentTime=11;this.muted=false;}play(){this.paused=false;return Promise.resolve();}pause(){this.paused=true;}}
+class AudioStub{constructor(src){this.src=src;this.paused=true;this.volume=1;this.currentTime=11;this.muted=false;}addEventListener(){}play(){this.paused=false;return Promise.resolve();}pause(){this.paused=true;}}
 globalThis.Audio=AudioStub;globalThis.document={hidden:false};const prefs=new Map();globalThis.localStorage={getItem:k=>prefs.get(k)??null};
 const js=(await build({entryPoints:['src/lobby-music.ts'],bundle:true,write:false,format:'esm',platform:'browser'})).outputFiles[0].text;
 const m=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));

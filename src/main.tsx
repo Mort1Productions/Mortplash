@@ -24,11 +24,11 @@ function App(){
  const [route,setRoute]=useState(readRoute);
  useEffect(()=>{const update=()=>setRoute(readRoute());window.addEventListener('popstate',update);return()=>window.removeEventListener('popstate',update);},[]);
  const path=route.split('?')[0];
- return path==='/host'?<HostPage key={route}/>:path==='/play'?<Game key={route}/>:<MainMenu/>;
+ return path==='/host'||path==='/play'?<IntroGate key={path} player={path==='/play'}>{path==='/host'?<HostPage key={route}/>:<Game key={route}/>}</IntroGate>:<MainMenu/>;
 }
 
 createRoot(document.getElementById("root")!).render(
-  <StrictMode><LocaleProvider><IntroGate><App/></IntroGate></LocaleProvider></StrictMode>
+  <StrictMode><LocaleProvider><App/></LocaleProvider></StrictMode>
 );
 
 import './reveal-styles.css';

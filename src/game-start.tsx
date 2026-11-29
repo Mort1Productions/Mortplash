@@ -11,6 +11,7 @@ import './game-start.css';
 export function GameStart({state}:{state:State}) {
  const {t}=useLocale();
  const [clock,setClock]=useState(()=>({now:Date.now(),offset:state.serverTime-Date.now()}));
+ useEffect(()=>{if(document.hidden||(state.room.deadline??0)-state.serverTime<=THEME_DRAW_MS)return;try{if(localStorage.getItem('mortplash-sound')==='off')return;}catch{}const voice=new Audio('/intro/sfx/mortplash-announcer.mp3');voice.volume=.6;void voice.play().catch(()=>{});return()=>voice.pause();},[]);
  useEffect(()=>{const timer=setInterval(()=>setClock(c=>({...c,now:Date.now()})),50);return()=>clearInterval(timer);},[]);
  const left=Math.max(0,(state.room.deadline??0)-clock.now-clock.offset);
  // The last nine seconds retain the synchronized theme draw. Writing starts
