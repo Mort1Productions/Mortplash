@@ -29,7 +29,7 @@ import { CatBreak, questionTheme, nextStage } from './question-scene';
 import { RevealCountdown, useRoundPresentation } from './round-presentation';
 
 function PlayerTools({compact,children}:{compact:boolean;children:React.ReactNode}){const {t}=useLocale();return compact?<details className="player-tools"><summary aria-label={t('Spillmeny','Game menu')}>•••</summary><div className="game-tools">{children}</div></details>:<div className="game-tools">{children}</div>;}
-type Session = { capabilities?:{remix?:number}; loggedIn: boolean; username: string | null; activeRooms?:number;maxActiveRooms?:number;rooms: { code: string; phase: string; round: number; expired?:boolean;created_at?:number }[]; realtime?: { url?: string; key?: string } };
+type Session = { capabilities?:{remix?:number;wordBank?:boolean}; loggedIn: boolean; username: string | null; activeRooms?:number;maxActiveRooms?:number;rooms: { code: string; phase: string; round: number; expired?:boolean;created_at?:number }[]; realtime?: { url?: string; key?: string } };
 const emptySession: Session = { loggedIn: false, username: null, rooms: [] };
 
 function Mascot({ slot = 0, avatarId, size = 100 }: { slot?: number; avatarId?: number; size?: number }) { return <Avatar id={avatarId} slot={slot} size={size} />; }
@@ -117,7 +117,7 @@ export default function Game({ initialHost = false, embeddedHost = false }: { in
   const voteTotal = g?.stats.eligibleVoters ?? g?.stats.players ?? 0;
   return <main className="mort-app" data-round={view === 'room' ? g?.room.round || 0 : 0} data-phase={view==='room' ? g?.room.phase : undefined} data-question={g?.room.questionOrdinal??0} style={questionTheme(view==='room'?g:null)}>{initialHost&&!embeddedHost&&g?.room.phase==='theme_roll'&&<GameStart state={g}/>}<StudioBackdrop state={view==='room'?g:null} lights={initialHost&&!embeddedHost}/><div className="ambient-gradient" aria-hidden="true"/><div className="mobile-shell">
     <header className="topbar"><Logo small/>{view==='entry'&&initialHost ? <a className="host-link" href="/host" onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate('/host');}}><LockKeyhole size={14}/>{t('Vert','Host')}</a> : <a className="icon-link" href="/" onClick={e=>{e.preventDefault();navigate('/');}} aria-label={t('Til forsiden','Back to home')}><ArrowLeft size={21}/></a>}</header>
-    <Version/>{initialHost?<PlayerTools compact={compactPlayer}><LanguageSwitch/>{!embeddedHost&&<SoundControl sound={sound}/>}<WordHub state={g} host={session.loggedIn} username={session.username}/>{g?.isHost&&<ScreenShare key={code} code={code}/>}</PlayerTools>:!g?<div className="game-tools"><LanguageSwitch/></div>:null}
+    <Version/>{initialHost?<PlayerTools compact={compactPlayer}><LanguageSwitch/>{!embeddedHost&&<SoundControl sound={sound}/>}{session.capabilities?.wordBank!==false&&<WordHub state={g} host={session.loggedIn} username={session.username}/>}{g?.isHost&&<ScreenShare key={code} code={code}/>}</PlayerTools>:!g?<div className="game-tools"><LanguageSwitch/></div>:null}
     {error && <div className="notice error" role="alert">{error}<button aria-label={t('Lukk melding','Dismiss message')} onClick={()=>setError('')}>×</button></div>}
     {offline && <div className="notice" role="status">{t('Kobler til på nytt …','Reconnecting …')}</div>}
     {view==='entry' && <section className="entry-screen"><form className="panel join-card" onSubmit={join}>
