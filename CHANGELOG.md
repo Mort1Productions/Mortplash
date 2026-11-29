@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Added development rules in `AGENTS.md`.
-- Recorded deferred intro alignment and logo artwork tasks in `TODO.md`, including Mort1's green eyes.
+- Recorded deferred intro/lobby logo alignment and logo artwork tasks in `TODO.md`, including Mort1's green eyes.
 - No gameplay or artwork changes in this documentation update.
 
 ## 5.2.0 – 2026-11-29
