@@ -4,7 +4,7 @@ const HOST_SESSION = "mortplash-host-session";
 function hostToken() { try { return sessionStorage.getItem(HOST_SESSION) || ""; } catch { return ""; } }
 function playerToken(room: string) { try { return localStorage.getItem("mortplash-" + room) || ""; } catch { return ""; } }
 export async function gameApi<T = { token?: string; code: string; nickname?: string }>(action?: string, data: Record<string, unknown> = {}, room = ""): Promise<T> {
-  const player = room && !["screen_state","screen_start"].includes(action??"") ? playerToken(room) : "", host = ["screen_state","screen_start"].includes(action??"") ? "" : hostToken();
+  const player = room && !["screen_state","screen_start"].includes(action??"") ? playerToken(room) : "", host = ["screen_state","screen_start"].includes(action??"") ? "" : (location.pathname.replace(/\/$/,'')==='/play'?'':hostToken());
   const response = await fetch(apiEndpoint, {
     method: "POST", cache: "no-store", credentials: "omit",
     headers: { "Content-Type": "application/json", apikey: publishableKey, ...(player ? { Authorization: "Bearer " + player } : {}), ...(host ? { "x-mortplash-host": host } : {}) },

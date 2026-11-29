@@ -5,7 +5,7 @@ import {useLocale} from './locale';
 export const INTRO_DURATION_MS=18000;
 const OPEN_AT=3500,REVEAL_AT=7500,FADE_AT=15500;
 export function IntroGate({children}:{children:React.ReactNode}){
- const {t}=useLocale();const [show,setShow]=useState(()=>{try{return !sessionStorage.getItem('mortplash-royal-seen')&&!new URLSearchParams(location.search).has('room')&&!location.pathname.startsWith('/screen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;}catch{return false;}}),[stage,setStage]=useState('studio'),[muted,setMuted]=useState(false),[blocked,setBlocked]=useState(false);
+ const {t}=useLocale();const [show,setShow]=useState(()=>{try{return location.pathname.startsWith('/host')&&!sessionStorage.getItem('mortplash-royal-seen')&&!new URLSearchParams(location.search).has('room')&&!location.pathname.startsWith('/screen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;}catch{return false;}}),[stage,setStage]=useState('studio'),[muted,setMuted]=useState(false),[blocked,setBlocked]=useState(false);
  const audio=useRef<HTMLAudioElement|null>(null),effects=useRef<HTMLAudioElement[]>([]),audioReady=useRef(false),handedOff=useRef(false);
  const finish=()=>{if(!handedOff.current&&audio.current){handedOff.current=true;handoffIntroMusic(audio.current,1.8);}effects.current.forEach(f=>f.pause());try{sessionStorage.setItem('mortplash-royal-seen','1');}catch{}setShow(false);};
  useEffect(()=>{

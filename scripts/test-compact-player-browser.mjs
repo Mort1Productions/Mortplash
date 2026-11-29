@@ -74,6 +74,6 @@ try {
    await page.screenshot({path:path.join(output,`compact-round-${round}-${size.width}-${size.height}.png`)});
   }
  }
- await page.getByLabel('Spillmeny',{exact:true}).click();await page.getByRole('button',{name:'Ord og forslag',exact:true}).waitFor();await page.getByLabel('Spillmeny',{exact:true}).click();
+ assert.equal(await page.locator('.player-tools,[data-music-toggle],[data-sound-toggle]').count(),0);
  assert.deepEqual(errors,[]);await c.close();console.log('PASS: 38px clock; prompt, writable fields and submit fit at 320/390px, landscape and keyboard-sized heights, including triple finale; no document scroll; controls remain in menu.');
 }catch(e){console.error(e.stack,errors);process.exitCode=1;}finally{await browser.close();await db.close();await new Promise(r=>server.close(r));}

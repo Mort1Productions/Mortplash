@@ -13,7 +13,7 @@ export function ScreenShare({ code }: { code: string }) {
     try {
       const data=await gameApi<{screenToken:string}>('screen_link',{},code);
       if(!/^[a-f0-9]{64}$/.test(data.screenToken)) throw new Error('Could not create the TV link. Try again.');
-      setUrl(`${location.origin}/screen?room=${code}#${data.screenToken}`);
+      setUrl(`${location.origin}/host?room=${code}#${data.screenToken}`);
     } catch(e) {setError(translateError(e instanceof Error ? e.message : 'Could not create the TV link.',language));}
     finally {setBusy(false);}
   }

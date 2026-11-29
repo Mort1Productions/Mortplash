@@ -6,17 +6,25 @@ import {IntroGate} from "./royal-intro";
 import "./royal-intro.css";
 import MainMenu from './main-menu';
 import Game from "./mortplash";
-import TvScreen from "./tv-screen";
+import HostPage from "./host-page";
 import "./styles.css";
 import "./avatar-styles.css";
 import "./matchup-styles.css";
 import "./clean-styles.css";
 
 function App(){
- const readRoute=()=>{let path=location.pathname.replace(/\/$/, '')||'/';if(path==='/'&&new URLSearchParams(location.search).has('room')){history.replaceState(null,'','/play'+location.search+location.hash);path='/play';}return path;};
- const [path,setPath]=useState(readRoute);
- useEffect(()=>{const update=()=>setPath(readRoute());window.addEventListener('popstate',update);return()=>window.removeEventListener('popstate',update);},[]);
- return path==='/screen'?<TvScreen/>:path==='/play'||path==='/host'?<Game key={path} initialHost={path==='/host'}/>:<MainMenu/>;
+ const readRoute=()=>{
+  let path=location.pathname.replace(/\/$/, '')||'/',query=new URLSearchParams(location.search),changed=false;
+  if(path==='/'&&query.has('room')){path='/play';changed=true;}
+  if(path==='/screen'){path='/host';changed=true;}
+  if(path==='/play'&&query.get('view')==='admin'){path='/host';query.delete('view');query.set('controls','1');changed=true;}
+  if(changed)history.replaceState(null,'',path+(query.size?'?'+query:'')+location.hash);
+  return path+location.search;
+ };
+ const [route,setRoute]=useState(readRoute);
+ useEffect(()=>{const update=()=>setRoute(readRoute());window.addEventListener('popstate',update);return()=>window.removeEventListener('popstate',update);},[]);
+ const path=route.split('?')[0];
+ return path==='/host'?<HostPage key={route}/>:path==='/play'?<Game key={route}/>:<MainMenu/>;
 }
 
 createRoot(document.getElementById("root")!).render(

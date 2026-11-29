@@ -8,8 +8,8 @@ import {claimBackgroundMusic,releaseBackgroundMusic} from './background-music-ow
 import { GameMusic } from './game-music';
 
 type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
-export function useGameSound(state: State | null,{tv=false,preGame=false}:{tv?:boolean;preGame?:boolean}={}) {
-  const [enabled, setEnabled] = useState(() => { try { return localStorage.getItem('mortplash-sound') !== 'off'; } catch { return true; } });
+export function useGameSound(state: State | null,{tv=false,preGame=false,silent=false}:{tv?:boolean;preGame?:boolean;silent?:boolean}={}) {
+  const [enabled, setEnabled] = useState(() => { try { return !silent&&localStorage.getItem('mortplash-sound') !== 'off'; } catch { return !silent; } });
   const [armed, setArmed] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const musicKey=tv?'mortplash-music-tv':'mortplash-music-phone';
@@ -21,6 +21,7 @@ export function useGameSound(state: State | null,{tv=false,preGame=false}:{tv?:b
   const music=useRef<GameMusic|null>(null),suspendTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),mounted=useRef(true);
   const played = useRef(new Set<string>()),musicOwner=useRef(Symbol('game-audio'));
   const arm = useCallback(async () => {
+    if(silent)return;
     try {
       const Constructor = window.AudioContext || (window as AudioWindow).webkitAudioContext;
       if (!Constructor) { setUnavailable(true); return; }
@@ -52,10 +53,10 @@ export function useGameSound(state: State | null,{tv=false,preGame=false}:{tv?:b
   useEffect(()=>{const update=()=>setVisible(!document.hidden);document.addEventListener('visibilitychange',update);return()=>document.removeEventListener('visibilitychange',update);},[]);
   const musicMode=preGame||state?.room.phase==='lobby'?'lobby':['write','setup'].includes(state?.room.phase??'')?'writing':['results','mini','mini_results'].includes(state?.room.phase??'')?'results':null;
   const sharedLobby=musicMode==='lobby'||musicMode==='writing';
-  useEffect(()=>{setLobbyMusic(enabled&&visible&&musicEnabled&&sharedLobby,musicMode==='writing'?.075:.12);},[enabled,visible,musicEnabled,musicMode,sharedLobby,retry,armed]);
+  useEffect(()=>{if(silent)return;setLobbyMusic(enabled&&visible&&musicEnabled&&sharedLobby,musicMode==='writing'?.075:.12);},[enabled,visible,musicEnabled,musicMode,sharedLobby,retry,armed]);
   const startKey=state?.room.phase==='theme_roll'?state.room.code+':'+state.room.deadline:null;
-  useEffect(()=>{setStartMusic(enabled&&visible&&musicEnabled?startKey:null,state?.room.deadline??0,state?.serverTime);},[startKey,enabled,visible,musicEnabled,retry,armed]);
-  useEffect(()=>{const owner=musicOwner.current;claimBackgroundMusic(owner);return()=>{queueMicrotask(()=>{if(!mounted.current)releaseBackgroundMusic(owner);});};},[]);
+  useEffect(()=>{if(silent)return;setStartMusic(enabled&&visible&&musicEnabled?startKey:null,state?.room.deadline??0,state?.serverTime);},[startKey,enabled,visible,musicEnabled,retry,armed]);
+  useEffect(()=>{if(silent)return;const owner=musicOwner.current;claimBackgroundMusic(owner);return()=>{queueMicrotask(()=>{if(!mounted.current)releaseBackgroundMusic(owner);});};},[]);
   useEffect(()=>{music.current?.setMode(enabled&&armed&&visible&&musicEnabled&&!sharedLobby?musicMode:null);},[musicMode,state?.room.phase,state?.room.code,enabled,armed,visible,musicEnabled,retry]);
   useEffect(() => {
     if (!state || !enabled || !armed || context.current?.state !== 'running' || document.hidden) return;

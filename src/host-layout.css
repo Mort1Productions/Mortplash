@@ -1,0 +1,27 @@
+/* Two cached gradient layers. Only transforms and opacity animate. */
+.host-lights{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:paint;z-index:2;opacity:.07}
+.host-lights span{position:absolute;top:-12%;left:0;width:42%;height:125%;transform-origin:50% 0;background:linear-gradient(180deg,#ffe0a8b0,transparent 92%);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);animation:host-light-sweep 24s ease-in-out infinite alternate}
+.host-lights span+span{left:auto;right:0;animation-delay:-12s;background:linear-gradient(180deg,#a9e0d1b0,transparent 92%)}
+.host-lights[data-light-phase=write],.host-lights[data-light-phase=vote],.host-lights[data-light-phase=setup]{opacity:.025}
+.host-lights[data-light-phase=write] span,.host-lights[data-light-phase=vote] span,.host-lights[data-light-phase=setup] span{animation-play-state:paused}
+.host-lights[data-light-phase=results],.host-lights[data-light-phase=finished]{animation:host-light-reveal 8s ease-out both}
+.host-lights[data-paused=true] span,.host-lights[data-paused=true]{animation-play-state:paused!important}
+@keyframes host-light-sweep{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+@keyframes host-light-reveal{0%{opacity:.04}25%{opacity:.14}100%{opacity:.06}}
+@media(prefers-reduced-motion:reduce){.host-lights,.host-lights span{animation:none!important}.host-lights{opacity:.035}}
+.host-menu{position:relative;margin-left:auto;z-index:12}.host-menu>summary{display:grid;place-items:center;list-style:none;cursor:pointer;width:42px;height:42px;border:1px solid #fff0c744;border-radius:50%;background:#112036bb}.host-menu>summary::-webkit-details-marker{display:none}.host-menu .tv-tools{position:absolute;right:0;top:50px;display:flex;flex-wrap:wrap;gap:8px;width:320px;max-width:calc(100vw - 30px);padding:16px;background:#13243af7;border:1px solid #fff0c744;border-radius:15px;box-shadow:0 12px 30px #0008}
+.host-admin-dialog{position:fixed;inset:0;margin:auto;width:min(700px,calc(100vw - 24px));max-height:calc(100dvh - 30px);padding:44px 0 14px;background:#122139;color:#fff0c7;border:1px solid #fff0c744;border-radius:20px;overflow:auto}.host-admin-dialog::backdrop{background:#040a14cc}.host-admin-close{position:absolute;right:12px;top:8px;background:transparent;border:0;color:inherit;font-size:30px;width:38px;height:38px;cursor:pointer;z-index:5}
+.host-admin-dialog .mort-app{min-height:0;background:transparent}.host-admin-dialog .studio-backdrop,.host-admin-dialog .ambient-gradient,.host-admin-dialog .topbar,.host-admin-dialog .release-version,.host-admin-dialog .game-tools{display:none}.host-admin-dialog .mobile-shell{padding:0 20px}.host-admin-dialog .room-meta{margin-top:0}
+.tv-display .tv-content.host-focus:not(:has(.tv-leaderboard)){grid-template-columns:minmax(0,1fr);width:100%}
+.tv-display[data-phase=vote] .tv-main>.matchup-badge,.tv-display[data-phase=vote] .tv-main>h1,.tv-display[data-phase=vote] .prompt-card>.eyebrow{display:none}
+.tv-display[data-phase=write] .tv-status,.tv-display[data-phase=vote] .tv-status{padding:8px 14px;min-height:0;margin-bottom:10px}
+.tv-display[data-phase=write] .tv-status>span:not(.tv-round-marker):not(.tv-big-timer),.tv-display[data-phase=vote] .tv-status>span:not(.tv-round-marker):not(.tv-big-timer){display:none}
+.tv-display[data-phase=write] .tv-topbar,.tv-display[data-phase=vote] .tv-topbar{min-height:65px;margin-bottom:6px}
+.tv-display[data-phase=write] .tv-topbar>.image-logo,.tv-display[data-phase=vote] .tv-topbar>.image-logo{width:160px}
+.tv-display[data-phase=vote] .tv-main>.prompt-card{max-width:1300px;margin:2vh auto 3vh;text-align:center;background:transparent;color:#fff0c7;border:0;box-shadow:none}
+.tv-display[data-phase=vote] .tv-main>.prompt-card h2{font-size:clamp(25px,3.3vw,60px);line-height:1.2}
+html[data-round-viewport] .round-meta{margin-right:0}
+.tv-display .tv-topbar{z-index:20}
+.tv-display[data-phase=write] .tv-status .tv-big-timer,.tv-display[data-phase=vote] .tv-status .tv-big-timer{flex-basis:76px;width:76px;height:76px}
+.tv-display[data-phase=write] .tv-big-timer>strong,.tv-display[data-phase=vote] .tv-big-timer>strong{font-size:26px}
+.tv-display[data-phase=write] .tv-big-timer>small,.tv-display[data-phase=vote] .tv-big-timer>small{font-size:8px}

@@ -28,7 +28,7 @@ async function entry({blocked=false,musicOff=false,muted=false}={}){
   HTMLMediaElement.prototype.play=function(){const r=record(this);r.plays++;if(!window.__allowAudio)return Promise.reject(new DOMException('Blocked','NotAllowedError'));r.playing=true;return Promise.resolve();};
   HTMLMediaElement.prototype.pause=function(){const r=record(this);r.pauses++;r.playing=false;};
  },{blocked,musicOff,muted});
- const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(origin);
+ const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(origin+'/host?view=admin');
  return {context,page};
 }
 async function settled(page){await page.waitForFunction(()=>window.__media.some(r=>r.url.endsWith('/music/mortplash-lobby-v2.mp3')&&r.playing&&Math.abs(r.el.volume-.12)<.001));}
