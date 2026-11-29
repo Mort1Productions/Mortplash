@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { LocaleProvider } from "./locale";
 import {IntroGate} from "./royal-intro";
 import "./royal-intro.css";
+import MainMenu from './main-menu';
 import Game from "./mortplash";
 import TvScreen from "./tv-screen";
 import "./styles.css";
@@ -11,7 +12,12 @@ import "./avatar-styles.css";
 import "./matchup-styles.css";
 import "./clean-styles.css";
 
-function App(){const [path,setPath]=useState(location.pathname);useEffect(()=>{const update=()=>setPath(location.pathname);window.addEventListener("popstate",update);return()=>window.removeEventListener("popstate",update);},[]);return path.replace(/\/$/, "") === "/screen" ? <TvScreen /> : <Game initialHost={path.replace(/\/$/, "") === "/host"}/>;}
+function App(){
+ const readRoute=()=>{let path=location.pathname.replace(/\/$/, '')||'/';if(path==='/'&&new URLSearchParams(location.search).has('room')){history.replaceState(null,'','/play'+location.search+location.hash);path='/play';}return path;};
+ const [path,setPath]=useState(readRoute);
+ useEffect(()=>{const update=()=>setPath(readRoute());window.addEventListener('popstate',update);return()=>window.removeEventListener('popstate',update);},[]);
+ return path==='/screen'?<TvScreen/>:path==='/play'||path==='/host'?<Game key={path} initialHost={path==='/host'}/>:<MainMenu/>;
+}
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode><LocaleProvider><IntroGate><App/></IntroGate></LocaleProvider></StrictMode>

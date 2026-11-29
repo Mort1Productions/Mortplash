@@ -59,7 +59,7 @@ async function context({hostToken='',token='',code='',tv=false,width=390,uiLangu
 try{
  const h=await host('MemeQA'),code=ok(await call({action:'create',botCount:4},h)).code;
  const c=await context({uiLanguage:'nb'});await c.addInitScript(()=>{try{if(localStorage.getItem('mortplash-avatar')===null)localStorage.setItem('mortplash-avatar','32777');}catch{}});
- const page=await c.newPage();await page.goto(origin);await page.locator('.avatar-grid').waitFor();
+ const page=await c.newPage();await page.goto(origin+'/play');await page.locator('.avatar-grid').waitFor();
  assert.equal(await page.locator('.figure-builder,.figure-art').count(),0);
  assert.equal(await page.getByRole('radio').count(),8);
  assert.equal(await page.getByRole('radio',{name:'Sjokkert',exact:true}).isChecked(),true);
