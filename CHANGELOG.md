@@ -4,6 +4,13 @@
 
 No unreleased changes.
 
+## 5.6.0 – 2026-11-30
+
+- Added four cartoon meme expressions for each of three new faces: shocked, skeptical, laughing and rage. Kept all eight existing Mort1 portraits.
+- The avatar picker now draws eight unique portraits from the complete bank on each visit. Its choices remain stable while typing, selecting, changing language and receiving live updates; an existing selection stays available.
+- Assigned stable, previously unused IDs within the existing server range, preserving earlier avatars and avoiding changes to live data. Exported twelve transparent, compact WebP portraits.
+- Checked all new IDs through save/read, selection and reload, random-sample coverage, transparent browser decoding, bilingual mobile entry layouts and TV presentation.
+
 ## 5.5.0 – 2026-11-30
 
 - Separated the TV round marker and player count in normal layout, eliminating their overlap.

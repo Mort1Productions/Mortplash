@@ -1,33 +1,22 @@
-import { useId } from "react";
+import { useId, useState, useEffect } from "react";
 import { useLocale, type UiLanguage } from "./locale";
 import {AvatarPortrait} from "./avatar-portrait";
 import { Check } from "lucide-react";
 
-export const avatarOptions = [
-  { id: 0, key: "hide-the-pain", name: "Hide the Pain" },
-  { id: 1, key: "shocked", name: "Shocked" },
-  { id: 2, key: "skeptical", name: "Not Sure If" },
-  { id: 3, key: "gigachad", name: "Gigachad" },
-  { id: 4, key: "laughing", name: "Laughing" },
-  { id: 5, key: "crying", name: "Crying" },
-  { id: 6, key: "smug", name: "Smug" },
-  { id: 7, key: "rage", name: "Rage" },
-] as const;
-export const isAvatarId = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 0 && value < avatarOptions.length;
-// Map existing classic and builder IDs consistently without rewriting room data.
-export function getAvatar(id?: number | null, slot = 0) {
-  const n=typeof id==='number'&&Number.isSafeInteger(id)&&id>=0?id:slot;
-  return avatarOptions[((n%avatarOptions.length)+avatarOptions.length)%avatarOptions.length];
-}
-const avatarNamesNb=["Det går fint","Sjokkert","Mistenksom","Gigachad","Latterkrampe","Gråtefjes","Luringen","Rasende"];
-export function avatarName(id: number | undefined,slot: number,language: UiLanguage){const a=getAvatar(id,slot);return language==="nb"?avatarNamesNb[a.id]:a.name;}
+import {getAvatar,isAvatarId,pickAvatarOptions} from './avatar-catalog';
+export {avatarOptions,getAvatar,isAvatarId} from './avatar-catalog';
+export function avatarName(id: number | undefined,slot: number,language: UiLanguage){const a=getAvatar(id,slot);return language==="nb"?a.nb:a.name;}
 export function Avatar({ id, slot = 0, size = 64 }: { id?: number | null; slot?: number; size?: number }) {
   const avatar = getAvatar(id, slot);
-  const hue=['#ffb94f','#73dcf4','#f6d462','#fc967d','#c7a1ff','#6fe6cf','#ff89c3','#e7b471','#aff087','#82aaff'][avatar.id];
-  return <span className="mascot player-avatar" data-avatar-id={avatar.id} aria-hidden="true" style={{width:size,height:size}}><svg className="avatar-sparkles" viewBox="0 0 100 100" fill={hue} style={{color:hue}}>{[[13,25],[86,29],[12,68],[88,71],[49,8],[50,89]].map(([px,py],i)=><g key={i} className="avatar-spark" style={{animationDelay:`${i*.5+avatar.id*.13}s`}} transform={`translate(${px} ${py})`}><path d="M0-4L1-1L4 0L1 1L0 4L-1 1L-4 0L-1-1Z"/></g>)}</svg><AvatarPortrait id={avatar.id}/></span>;
+  const hue=['#ffb94f','#73dcf4','#f6d462','#fc967d','#c7a1ff','#6fe6cf','#ff89c3','#e7b471','#aff087','#82aaff'][avatar.id%10];
+  return <span className="mascot player-avatar" data-avatar-id={avatar.id} aria-hidden="true" style={{width:size,height:size}}><svg className="avatar-sparkles" viewBox="0 0 100 100" fill={hue} style={{color:hue}}>{[[13,25],[86,29],[12,68],[88,71],[49,8],[50,89]].map(([px,py],i)=><g key={i} className="avatar-spark" style={{animationDelay:`${i*.5+(avatar.id%10)*.13}s`}} transform={`translate(${px} ${py})`}><path d="M0-4L1-1L4 0L1 1L0 4L-1 1L-4 0L-1-1Z"/></g>)}</svg><AvatarPortrait id={avatar.id}/></span>;
 
 }
 export function AvatarPicker({ value, onChange, disabled = false }: { value: number | null; onChange: (id: number) => void; disabled?: boolean }) {
   const group = useId(); const {language,t}=useLocale();
-  return <fieldset className="avatar-fieldset" disabled={disabled}><legend>{t("Velg figur","Choose avatar")}</legend><div className="avatar-grid">{avatarOptions.map(avatar => <label key={avatar.id} className={"avatar-choice" + (value === avatar.id ? " avatar-choice-selected" : "")}><input type="radio" name={group} value={avatar.id} aria-label={avatarName(avatar.id,0,language)} checked={value === avatar.id} onChange={() => onChange(avatar.id)} /><Avatar id={avatar.id} size={68} />{value === avatar.id && <span className="avatar-choice-check" aria-hidden="true"><Check size={12} strokeWidth={3} /></span>}</label>)}</div></fieldset>;
+  const [choices,setChoices]=useState(()=>pickAvatarOptions(value));
+  // Saved selections may arrive after mount; pin them once, then keep the
+  // eight choices stable through selection, typing and live room updates.
+  useEffect(()=>{if(isAvatarId(value))setChoices(current=>current.some(a=>a.id===value)?current:[...current.slice(0,7),getAvatar(value)]);},[value]);
+  return <fieldset className="avatar-fieldset" disabled={disabled}><legend>{t("Velg figur","Choose avatar")}</legend><div className="avatar-grid">{choices.map(avatar => <label key={avatar.id} className={"avatar-choice" + (value === avatar.id ? " avatar-choice-selected" : "")}><input type="radio" name={group} value={avatar.id} aria-label={avatarName(avatar.id,0,language)} checked={value === avatar.id} onChange={() => onChange(avatar.id)} /><Avatar id={avatar.id} size={68} />{value === avatar.id && <span className="avatar-choice-check" aria-hidden="true"><Check size={12} strokeWidth={3} /></span>}</label>)}</div></fieldset>;
 }

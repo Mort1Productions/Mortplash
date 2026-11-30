@@ -71,9 +71,9 @@ async function refreshPage(p){await p.evaluate(()=>document.dispatchEvent(new Ev
  assert.equal(await p.getByRole('radio').count(),8);await p.screenshot({path:path.join(output,`entry-${uiLanguage}-${width}.png`)});
  }
  await p.setViewportSize({width:390,height:660});await p.getByRole('button',{name:uiLanguage==='nb'?'Bli med':'Join game',exact:true}).isDisabled().then(v=>assert.ok(v));
- await p.locator('#room-code').fill(code.toLowerCase());assert.equal(await p.locator('#room-code').inputValue(),code);await p.locator('#player-nickname').fill('Entry'+uiLanguage);await p.getByRole('radio').nth(6).check();
+ await p.locator('#room-code').fill(code.toLowerCase());assert.equal(await p.locator('#room-code').inputValue(),code);await p.locator('#player-nickname').fill('Entry'+uiLanguage);const picked=Number(await p.getByRole('radio').nth(6).getAttribute('value'));await p.getByRole('radio').nth(6).check();
  await p.locator('.entry-menu summary').click();await p.getByLabel('Språk / Language').selectOption(uiLanguage==='nb'?'en':'nb');assert.ok(await p.locator('.entry-menu .release-version').isVisible());await p.locator('.entry-menu summary').click();
- await p.locator('.join-card>.button').click();await p.locator('.my-avatar-card').waitFor();assert.equal(await p.locator('.my-avatar-card [data-avatar-id="6"]').count(),1);await c.close();
+ await p.locator('.join-card>.button').click();await p.locator('.my-avatar-card').waitFor();assert.equal(await p.locator('.my-avatar-card [data-avatar-id="'+picked+'"]').count(),1);await c.close();
  }
  assert.deepEqual(errors,[]);console.log('PASS: entry centered 205px logo, room/name/avatar order, 8 avatars, visible join at 320x460/375x550/390x660/480x700, landscape reachability, both languages, menu, validation and real join.');
 }catch(e){console.error(e.stack,errors);process.exitCode=1;}finally{await browser.close();await db.close();await new Promise(r=>server.close(r));}
