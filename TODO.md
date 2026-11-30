@@ -1,5 +1,9 @@
 # Mortplash – Oppgavebank
 
+## Til senere
+
+- [ ] TV-visning: Rundeteller og spillerantall overlapper hverandre i topplinjen. Observert på resultatvisningen med «Rundevinner» (Harry Potter, runde 1/3), i skjermbildet meldt 30. november 2026. Undersøk plassering og responsiv skalering, og sørg for at begge vises tydelig hver for seg. Oppgaven er utsatt til senere.
+
 ## Venter på bekreftelse på fysisk enhet
 
 - [ ] Mobilscrolling i Chrome på iOS: retting implementert i v5.3.0. Spillerens romvisning låses nå også i lobbyen, og hele kontrollflaten følger den synlige visningsflaten ved nettleserfelt og tastaturforskyvning. Simulerte høyder, forskyvninger, stående/liggende visning og trippelfinalen er testet uten dokument-scrolling. Gjenstår: bekreftelse på en faktisk iPhone med Chrome og ekte skjermtastatur; denne enheten er ikke tilgjengelig i testmiljøet.
