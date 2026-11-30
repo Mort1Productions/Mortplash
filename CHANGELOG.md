@@ -4,6 +4,12 @@
 
 No unreleased changes.
 
+## 5.6.4 – 2026-11-30
+
+- Redrew all twelve colleague portraits to match the approved Mort1 cartoon preview: bold outlines, chunky illustrated hair, simplified warm shading and exaggerated features.
+- Kept different meme mixes for each person, all original eight Mort1 drawings, stable IDs, transparent 256×256 WebP exports and random selection of eight.
+- Refreshed the artwork cache revision and documented the approved cartoon master, replacing the superseded realistic direction.
+
 ## 5.6.3 – 2026-11-30
 
 - Moved the TV round counter after room/player details and kept question language beside the player count, removing the forced far-left/far-right placement.
