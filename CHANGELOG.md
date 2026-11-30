@@ -4,6 +4,13 @@
 
 No unreleased changes.
 
+## 5.6.1 – 2026-11-30
+
+- Redrew all twelve colleague avatars in the approved simpler caricature style: larger facial features, fewer details and four consistent expressions per person. Checked eye anatomy in each result.
+- Reduced all twenty game portraits to transparent 256×256 WebP files, 11–16 KB each. The complete bank is 259 KB, 61.6% smaller; original Mort1 drawings and all avatar IDs are retained.
+- Added an art-only cache revision so previously cached images refresh for this artwork update without invalidating them on every gameplay release.
+- Checked all 20 exports for dimensions and alpha, avatar save/reload and random-sample stability, bilingual mobile entry, and TV layouts at 720p/1080p.
+
 ## 5.6.0 – 2026-11-30
 
 - Added four cartoon meme expressions for each of three new faces: shocked, skeptical, laughing and rage. Kept all eight existing Mort1 portraits.

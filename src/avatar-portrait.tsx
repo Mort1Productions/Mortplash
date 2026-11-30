@@ -1,7 +1,9 @@
 import {avatarFiles} from './avatar-files';
 
-// Each portrait is a separate transparent image on the same square canvas.
-// Keep its aspect ratio at every size; no sprite clipping or background fill.
+// Art-only revision: refresh cached portraits when artwork changes, independent
+// of gameplay releases. Every portrait is an alpha-transparent 256px square.
+const ART_REVISION='simple-256-v1';
 export function AvatarPortrait({id}:{id:number}) {
-  return <img className="avatar-portrait" src={avatarFiles[id] ?? avatarFiles[0]} alt="" width="384" height="384" decoding="async" draggable={false}/>;
+  const source=avatarFiles[id]??avatarFiles[0];
+  return <img className="avatar-portrait" src={source+'?v='+ART_REVISION} alt="" width="256" height="256" decoding="async" draggable={false}/>;
 }

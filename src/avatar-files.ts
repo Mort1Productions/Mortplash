@@ -1,4 +1,4 @@
-// Separate, alpha-transparent portraits with consistent 384px canvases.
+// Separate, alpha-transparent portraits with consistent 256px canvases.
 export const avatarFiles:Readonly<Record<number,string>> = {
   0: "/avatars/memes/hide-the-pain.webp",
   1: "/avatars/memes/shocked.webp",
