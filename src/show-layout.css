@@ -106,3 +106,9 @@ html[data-result-viewport] .mort-app[data-result-kind=round] .scoreboard{display
 /* Answers were revealed after each question; the round summary prioritises scores. */
 html[data-result-viewport] .mort-app[data-result-kind=round] .winning-answers{display:none}
 html[data-result-viewport] .mort-app[data-result-kind=round] .winner-celebration>h2{display:block;font-size:20px;margin:8px 0;line-height:1.2;overflow-wrap:anywhere}
+
+/* Keep the host menu aligned to the same centre axis as player entry. */
+.host-controller .topbar{display:grid;grid-template-columns:minmax(44px,1fr) 205px minmax(44px,1fr);gap:0;height:94px}
+.host-controller .topbar>.image-logo{grid-column:2;grid-row:1;width:205px;max-width:none;margin:0}
+.host-controller .topbar>:is(.icon-link,.host-link){grid-column:3;grid-row:1;justify-self:end}
+.host-controller .mobile-shell>.game-tools{justify-content:center;gap:8px}

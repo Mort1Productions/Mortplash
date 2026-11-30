@@ -9,11 +9,23 @@ const classic:AvatarOption[]=[
  {id:6,key:'smug',name:'Smug',nb:'Luringen',family:'mort1'},
  {id:7,key:'rage',name:'Rage',nb:'Rasende',family:'mort1'},
 ];
-const expressions=[['shocked','Shocked','Sjokkert'],['skeptical','Not Sure If','Mistenksom'],['laughing','Laughing','Latterkrampe'],['rage','Rage','Rasende']] as const;
-const families=[['brown','Brown-haired','Brunhåret'],['silver','Silver-haired','Sølvblond'],['beard','Bearded','Skjeggete']] as const;
-// IDs 30000..30011 were unused in rooms and highscores when assigned. Keep
-// these stable; they fit the existing server validator without a data migration.
-export const avatarOptions:readonly AvatarOption[]=[...classic,...families.flatMap(([family,en,nb],i)=>expressions.map(([expression,name,label],j)=>({id:30000+i*4+j,key:family+'-'+expression,name:en+' · '+name,nb:nb+' · '+label,family})))];
+// Stable identities, with a deliberately different reaction mix for each person.
+// IDs 30000..30011 fit the existing validator; never reassign them to another person.
+const colleagues:AvatarOption[]=[
+ {id:30000,key:'brown-shocked',name:'Brown-haired · Shocked',nb:'Brunhåret · Sjokkert',family:'brown'},
+ {id:30001,key:'brown-skeptical',name:'Brown-haired · Not Sure If',nb:'Brunhåret · Mistenksom',family:'brown'},
+ {id:30002,key:'brown-smug',name:'Brown-haired · Smug',nb:'Brunhåret · Luringen',family:'brown'},
+ {id:30003,key:'brown-rage',name:'Brown-haired · Rage',nb:'Brunhåret · Rasende',family:'brown'},
+ {id:30004,key:'silver-eye-roll',name:'Silver-haired · Eye Roll',nb:'Sølvblond · Himler med øynene',family:'silver'},
+ {id:30005,key:'silver-skeptical',name:'Silver-haired · Not Sure If',nb:'Sølvblond · Mistenksom',family:'silver'},
+ {id:30006,key:'silver-laughing',name:'Silver-haired · Laughing',nb:'Sølvblond · Latterkrampe',family:'silver'},
+ {id:30007,key:'silver-hide-the-pain',name:'Silver-haired · Hide the Pain',nb:'Sølvblond · Det går fint',family:'silver'},
+ {id:30008,key:'beard-shocked',name:'Bearded · Shocked',nb:'Skjeggete · Sjokkert',family:'beard'},
+ {id:30009,key:'beard-crying',name:'Bearded · Crying',nb:'Skjeggete · Gråtefjes',family:'beard'},
+ {id:30010,key:'beard-gigachad',name:'Bearded · Gigachad',nb:'Skjeggete · Gigachad',family:'beard'},
+ {id:30011,key:'beard-rage',name:'Bearded · Rage',nb:'Skjeggete · Rasende',family:'beard'},
+];
+export const avatarOptions:readonly AvatarOption[]=[...classic,...colleagues];
 const byId=new Map(avatarOptions.map(a=>[a.id,a]));
 export const isAvatarId=(value:unknown):value is number=>typeof value==='number'&&Number.isInteger(value)&&byId.has(value);
 export function getAvatar(id?:number|null,slot=0):AvatarOption{

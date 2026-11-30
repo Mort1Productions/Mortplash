@@ -4,6 +4,7 @@ import {transform} from 'esbuild';
 const {code}=await transform(await readFile(new URL('../src/avatar-catalog.ts',import.meta.url),'utf8'),{loader:'ts',format:'esm'});
 const {avatarOptions,getAvatar,isAvatarId,pickAvatarOptions}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 assert.equal(avatarOptions.length,20);assert.equal(new Set(avatarOptions.map(a=>a.id)).size,20);
+assert.equal(new Set(['brown','silver','beard'].map(f=>avatarOptions.filter(a=>a.family===f).map(a=>a.key.slice(f.length+1)).join(','))).size,3,'Each face gets a different meme mix');
 for(const family of ['brown','silver','beard'])assert.equal(avatarOptions.filter(a=>a.family===family).length,4);
 for(let id=0;id<=32777;id++){if(id>=30000&&id<=30011)assert.equal(getAvatar(id).id,id);else assert.equal(getAvatar(id).id,id%8,'Legacy identity '+id);}
 for(const bad of [-1,8,9,29999,30012,32778,null,undefined,'30000',NaN,Infinity,1.5])assert.equal(isAvatarId(bad),false);

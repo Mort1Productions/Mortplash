@@ -34,6 +34,5 @@ export function RoundBrand({state,presentationOnly=false}:{state:State;presentat
  const [intro,setIntro]=useState(true);
  useEffect(()=>{setIntro(true);const id=setTimeout(()=>setIntro(false),3000);return()=>clearTimeout(id);},[state.room.code,state.room.round,kind]);
  if(!state.room.remixMode||state.room.phase==='lobby')return null;
- const row=ROUND_TITLES[kind]??ROUND_TITLES.duel;
- return <>{!presentationOnly&&<RoundLabel kind={kind} nb={nb}/>} {intro&&['write','setup'].includes(state.room.phase)&&createPortal(<div className="round-brand-intro" key={kind+state.room.round} role="status"><span className="intro-orbit"/><RoundTitle kind={kind} nb={nb}/><p>{row[nb?2:3]}</p><small className="round-auto-start">{nb?'Starter automatisk …':'Starting automatically …'}</small></div>,document.body)}</>;
+ return <>{!presentationOnly&&<RoundLabel kind={kind} nb={nb}/>} {intro&&['write','setup'].includes(state.room.phase)&&createPortal(<div className="round-brand-intro" key={kind+state.room.round} role="status"><span className="intro-orbit"/><RoundTitle kind={kind} nb={nb}/></div>,document.body)}</>;
 }

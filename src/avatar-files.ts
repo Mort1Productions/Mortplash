@@ -1,4 +1,6 @@
 // Separate, alpha-transparent portraits with consistent 256px canvases.
+// Historical filenames remain stable for open/cached clients; current reaction
+// names live in avatar-catalog.ts and may differ from these original filenames.
 export const avatarFiles:Readonly<Record<number,string>> = {
   0: "/avatars/memes/hide-the-pain.webp",
   1: "/avatars/memes/shocked.webp",

@@ -22,13 +22,29 @@ async function open(s,{width=1280,height=720,lang='nb'}={}){
  await c.route('**/*',async route=>{const req=route.request(),url=new URL(req.url());if(url.origin===origin)return route.continue();if(url.pathname==='/functions/v1/mortplash-web'){
   const a=req.postDataJSON()?.action,data=a==='session'?{loggedIn:false,rooms:[],capabilities:{wordBank:false}}:{...s,serverTime:Date.now()};return route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*'},body:JSON.stringify(data)});
  }return route.abort();});
- const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(origin+'/host?room=TEST#'+'a'.repeat(64));await p.locator('.royal-skip').click();await p.locator('.tv-status').waitFor();return {c,p};
+ const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(origin+'/host?room=TEST#'+'a'.repeat(64));await p.locator('.royal-skip').click();await p.locator('.tv-status').waitFor({state:'attached'});return {c,p};
 }
 async function statusDoesNotOverlap(p){
+ const round=await p.locator('.tv-round-marker').boundingBox(),code=await p.locator('.tv-status>strong').boundingBox();
+ if(round&&code)assert.ok(round.x>code.x+code.width+20,'Round number follows room/player information rather than occupying the far left');
  const boxes=await p.locator('.tv-status>span').evaluateAll(es=>es.filter(e=>getComputedStyle(e).display!=='none').map(e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,r:b.right,b:b.bottom,text:e.textContent};}));
  for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];assert.ok(a.r<=b.x+1||b.r<=a.x+1||a.b<=b.y+1||b.b<=a.y+1,JSON.stringify({a,b}));}
 }
 try{
+ for(const lang of ['nb','en'])for(const width of [390,1280,1920]){
+  const {c,p}=await open(fixture({lang}),{width,height:width===390?844:1080,lang});
+  await p.goto(origin+'/');await p.locator('.main-menu-shell').waitFor();
+  const mainLogo=await p.locator('.main-menu-shell .animated-mort-logo').boundingBox();
+  assert.ok(Math.abs(mainLogo.x+mainLogo.width/2-width/2)<2,'Main menu logo centred');
+  await p.screenshot({path:`qa/menu-centred-${lang}-${width}.png`});
+  await p.goto(origin+'/host');await p.locator('.royal-skip').click();
+  await p.locator('.host-controller .game-tools .ui-language').waitFor();
+  const hostLogo=await p.locator('.host-controller .topbar>.image-logo').boundingBox(),language=await p.locator('.host-controller .game-tools .ui-language').boundingBox();
+  assert.ok(Math.abs(hostLogo.x+hostLogo.width/2-width/2)<2,'Host menu logo centred without shrinking');assert.equal(Math.round(hostLogo.width),205);
+  assert.ok(Math.abs(language.x+language.width/2-width/2)<160,'Host language switch stays beside central menu controls');
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow');
+  await p.screenshot({path:`qa/host-menu-centred-${lang}-${width}.png`});await c.close();
+ }
  for(const lang of ['nb','en'])for(const [width,height] of [[1280,720],[1920,1080]]){
   const {c,p}=await open(fixture({lang}),{width,height,lang});await p.locator('.winning-answer').first().waitFor();await statusDoesNotOverlap(p);
   assert.equal(await p.getByRole('button',{name:/KJØR|LET.S GO/}).count(),0);
@@ -45,9 +61,9 @@ try{
   await final.c.close();
  }
  for(const lang of ['nb','en']){
-  const s=fixture({phase:'write',lang});const {c,p}=await open(s,{lang});await p.locator('.round-brand-intro').waitFor();assert.equal(await p.locator('.round-brand-intro button').count(),0);assert.ok(await p.locator('.round-auto-start').isVisible());await p.locator('.round-brand-intro').waitFor({state:'detached',timeout:4500});assert.ok(await p.locator('.party-tv-writing').isVisible());await c.close();
+  const s=fixture({phase:'write',lang});const {c,p}=await open(s,{lang});await p.locator('.round-brand-intro').waitFor();assert.equal(await p.locator('.round-brand-intro button').count(),0);assert.equal(await p.locator('.round-auto-start,.round-brand-intro p').count(),0);await p.locator('.round-brand-intro').waitFor({state:'detached',timeout:4500});assert.ok(await p.locator('.party-tv-writing').isVisible());await c.close();
  }
  const empty=fixture({phase:'finished'});empty.highscores=[];empty.room.resultKind='question';const {c,p}=await open(empty);await p.locator('.highscore-empty').waitFor();assert.ok(await p.locator('.scoreboard').isVisible());await c.close();
- assert.deepEqual(errors,[]);console.log('PASS: TV status separation, large inward-facing portraits clear of answers, 12 finalists plus top 3 at 720p/1080p, both languages, empty records, and round intro advances without a button.');
+ assert.deepEqual(errors,[]);console.log('PASS: centred menu/host logos and language controls at mobile/desktop widths, TV status separation, large inward-facing portraits clear of answers, 12 finalists plus top 3 at 720p/1080p, both languages, empty records, and round intro advances without descriptions, automatic-start text or a button.');
 }catch(e){console.error('TODO BROWSER:',e.message);process.exitCode=1;}
 finally{await browser.close();await new Promise(r=>server.close(r));}

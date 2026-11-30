@@ -2,7 +2,7 @@ import {avatarFiles} from './avatar-files';
 
 // Art-only revision: refresh cached portraits when artwork changes, independent
 // of gameplay releases. Every portrait is an alpha-transparent 256px square.
-const ART_REVISION='cartoon-256-v2';
+const ART_REVISION='first-draft-256-v3';
 export function AvatarPortrait({id}:{id:number}) {
   const source=avatarFiles[id]??avatarFiles[0];
   return <img className="avatar-portrait" src={source+'?v='+ART_REVISION} alt="" width="256" height="256" decoding="async" draggable={false}/>;

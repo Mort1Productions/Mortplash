@@ -4,6 +4,13 @@
 
 No unreleased changes.
 
+## 5.6.3 – 2026-11-30
+
+- Moved the TV round counter after room/player details and kept question language beside the player count, removing the forced far-left/far-right placement.
+- Centred the host menu logo at its existing size and grouped language/audio controls beneath it. Verified the main menu logo remains centred too.
+- Removed automatic-start text and descriptions from round reveals in both languages; their three-second automatic progression remains.
+- Rebuilt the twelve colleague portraits in the original detailed first-draft style, with a different mix of meme reactions for each person. Kept transparent 256×256 exports, stable IDs and random selection of eight.
+
 ## 5.6.2 – 2026-11-30
 
 - Restored the twelve colleague portraits from the preferred v5.6.0 cartoon series, retaining transparent 256×256 WebP exports.

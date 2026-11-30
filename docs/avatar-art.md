@@ -1,32 +1,33 @@
-# Avatar art – 5.6.2
+# Avatar art – 5.6.3
 
-Final game assets: `public/avatars/colleagues/{brown,silver,beard}-{shocked,skeptical,laughing,rage}.webp`.
+Final game assets: `public/avatars/colleagues/*.webp`. All portraits are separate transparent 256×256 WebP files. The original eight Mort1 drawings are unchanged.
 
-Each of the three added identities has four expressions. The original Mort1 bank keeps all eight drawings and IDs; only their exported resolution/file weight is reduced. New portraits use IDs 30000–30011, confirmed unused in existing rooms and highscores before assignment; they fit the existing validator. Other legacy IDs retain the previous modulo-eight display mapping. No live database writes were needed.
+## Approved direction
 
-## Art direction and prompt set
+Use the first three detailed colleague portraits from approximately 12:31–12:36 Oslo time on 2026-11-30. The user explicitly preferred these first drafts over both the flat cartoon v5.6.0 series and the simpler v5.6.1 caricatures, and requested four meme expressions per person with different mixes rather than identical sets.
 
-Generated with the built-in image-generation tool; transparent alpha preserved in 256×256 WebP exports. Early realistic drafts were discarded after the user requested the original Mortplash cartoon style.
+References: brown-haired, lightly stubbled man with cheek mole; spiky silver-blond, blue-eyed man; very short-haired, blue-eyed man with a short reddish beard. Their original Library names are `Mortplash-portrett med skjevt, skeptisk smil.png`, `Sølvblond spillavatar med varmt smil.png`, and `Forbløffet skallet skjeggemann som spillavatar.png`.
 
-Approved reference: the original v5.6.0 cartoon series, selected again by the user on 2026-11-30 with the shocked, short-haired reddish-bearded portrait as the reference. Version 5.6.2 restores those exact twelve drawings from commit 465ab662, exported at 256×256. The simpler v5.6.1 caricatures are superseded.
+## Prompt set and rendering
 
-Style: warm peach skin, ivory highlights, dark wine-brown outlines, expressive eyes and brows, cel-shaded volume, and more defined hair and beard detail. Preserve each person's identity, hair and eye colour. Floating heads only, without necks, shoulders, text or background; transparent alpha. Each open eye has one iris and pupil.
+Derived with the built-in image-generation tool, one expression per asset, using the corresponding original face as the identity and style reference. Preserve identity, age, hair/eye colours, facial marks and facial hair. Match the originals' warm peach skin, fine hair detail, softly modelled dimensional shading, highlights, subtle skin texture and fine wine-brown contours. Do not flatten into vector art or simplified cel shading. One complete floating head per square, including full hair, ears and chin; no neck, shoulders, text, stars or background shadow. Real transparent alpha. One iris and pupil per open eye; no iris or pupil visible in closed eyes.
 
-Expression prompts applied to each identity:
+| Person / stable IDs | Expressions and prompt variations |
+| --- | --- |
+| Brown / 30000–30003 | Shocked (wide eyes/open mouth); original skeptical face; smug (self-satisfied asymmetric smirk); rage (scrunched brows/clenched teeth) |
+| Silver / 30004–30007 | Eye-roll (both eyes up in disbelief); skeptical (doubtful sideways glance); laughing (eyes shut/joyful tears); hide the pain (awkward toothy grin with anxious eyes) |
+| Beard / 30008–30011 | Original shocked face; crying (dramatic downturned mouth/tears); Gigachad (exaggerated square jaw/raised chin); rage (glaring eyes/clenched teeth) |
 
-- **Shocked:** huge wide eyes, raised eyebrows and an open O mouth.
-- **Skeptical:** narrowed sideways eyes, one eyebrow dramatically raised, the other low, closed lips in a doubtful asymmetric smirk.
-- **Laughing:** eyes squeezed shut, lifted cheeks, a giant toothy laugh and small joyful tears.
-- **Rage:** steep downward eyebrows, scrunched nose, narrowed glaring eyes and big clenched teeth; comical frustration.
+The original brown skeptical and bearded shocked portraits are reused directly. Other chosen expressions are edits of their original identity reference. Drafts made before the user requested varied meme sets are omitted when redundant.
 
-Identity descriptions: swept brown hair with light stubble and cheek mole; short spiky silver-blond hair with blue eyes and a clean-shaven older face; very short hair with blue eyes and a short reddish-brown beard.
+## Compatibility and delivery
 
-## Picker behaviour
+Keep historical image filenames as well, so already open clients keep working when a slot gets a different expression. The catalog supplies current reaction names.
 
-Draw eight unique portraits from the full bank on each picker mount. Keep the sample stable while typing, changing language, selecting, and receiving room updates. Include an already selected portrait even if it was not drawn. Store identity by stable ID, never by its position in the shuffled grid.
+Keep IDs 30000–30011 assigned to the same people and slots; labels and artwork may change without reassigning a stored identity. All other legacy IDs keep the old modulo-eight display mapping. No live database changes are required.
 
-## Small-file delivery
+The picker draws eight unique portraits from all twenty on mount, keeps that sample stable while typing, switching language, selecting and receiving room updates, and pins a saved selection when needed. Persist the stable ID, never the shuffled position.
 
-All 20 shipped portraits are 256×256 WebP images with alpha. Source-quality generated versions remain separate from the shipped files. An art-only URL revision refreshes cached portraits once for this artwork change; later gameplay-only releases need not invalidate them. Only images referenced by the visible game screen are loaded.
+Export source PNGs to transparent 256×256 WebP with quality 82. Refresh the art-only cache revision for this artwork release; gameplay-only releases need not invalidate portraits. Verify dimensions, alpha and browser decode for all twelve colleague files, and preserve mobile/TV display and saved selection.
 
-Export check for 5.6.2: 20 transparent 256×256 files, 11,090–18,466 bytes each, 286,528 bytes in total.
+Export check for 5.6.3: 20 transparent 256×256 portraits, 11,090–17,136 bytes each, 270,376 bytes total. All original eight Mort1 files are unchanged.

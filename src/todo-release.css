@@ -1,8 +1,7 @@
-.round-auto-start{display:block;margin-top:20px;font-size:16px;color:#e4d2b3;letter-spacing:.04em}
 .tv-display .tv-status{flex-wrap:wrap;justify-content:flex-start;gap:12px 28px}
 .tv-display .tv-status>span{min-width:0}
-.tv-display .tv-status>.tv-question-language{margin-left:auto}
-.tv-display .tv-status>.tv-round-marker{order:-1}
+.tv-display .tv-status>.tv-question-language{margin-left:0}
+.tv-display .tv-status>.tv-round-marker{order:0;margin-left:auto}
 
 /* Portraits occupy their own space at the right of each answer on TV. */
 @media(min-width:901px){
