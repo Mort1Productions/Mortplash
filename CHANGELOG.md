@@ -4,6 +4,11 @@
 
 No unreleased changes.
 
+## 5.6.2 – 2026-11-30
+
+- Restored the twelve colleague portraits from the preferred v5.6.0 cartoon series, retaining transparent 256×256 WebP exports.
+- Kept the original eight Mort1 drawings, stable avatar IDs and eight-choice random picker. Refreshed the artwork cache revision.
+
 ## 5.6.1 – 2026-11-30
 
 - Redrew all twelve colleague avatars in the approved simpler caricature style: larger facial features, fewer details and four consistent expressions per person. Checked eye anatomy in each result.

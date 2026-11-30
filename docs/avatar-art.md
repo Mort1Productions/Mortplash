@@ -1,4 +1,4 @@
-# Avatar art – 5.6.1
+# Avatar art – 5.6.2
 
 Final game assets: `public/avatars/colleagues/{brown,silver,beard}-{shocked,skeptical,laughing,rage}.webp`.
 
@@ -8,9 +8,9 @@ Each of the three added identities has four expressions. The original Mort1 bank
 
 Generated with the built-in image-generation tool; transparent alpha preserved in 256×256 WebP exports. Early realistic drafts were discarded after the user requested the original Mortplash cartoon style.
 
-Approved reference: style test 3 (simple, exaggerated silver-blond caricature), approved by the user on 2026-11-30. It has a larger broad nose, rounded cheeks and chin, small expressive almond eyes and deliberately fewer details. The homepage face provides the lighter peach-beige skin palette and warm ivory highlights.
+Approved reference: the original v5.6.0 cartoon series, selected again by the user on 2026-11-30 with the shocked, short-haired reddish-bearded portrait as the reference. Version 5.6.2 restores those exact twelve drawings from commit 465ab662, exported at 256×256. The simpler v5.6.1 caricatures are superseded.
 
-Shared prompt direction: match that simple caricature master, with large coherent shadow shapes, rounded painted volume and dark wine-brown variable-weight contours. Use around 10–15 chunky hair locks and a handful of clean expressive crease lines; no photographic texture or excessive hair/wrinkle detail. Preserve each person's own hair and eye colour, facial hair and identifying features. One floating head only, complete hair, ears and chin visible, no neck or shoulders, 86% canvas height, real alpha transparency. No text, decorations, sticker border or background shadow. Each open eye has exactly one iris and one pupil; closed laughing eyes show neither. Eye anatomy was visually reviewed in each generated result.
+Style: warm peach skin, ivory highlights, dark wine-brown outlines, expressive eyes and brows, cel-shaded volume, and more defined hair and beard detail. Preserve each person's identity, hair and eye colour. Floating heads only, without necks, shoulders, text or background; transparent alpha. Each open eye has one iris and pupil.
 
 Expression prompts applied to each identity:
 
@@ -19,7 +19,7 @@ Expression prompts applied to each identity:
 - **Laughing:** eyes squeezed shut, lifted cheeks, a giant toothy laugh and small joyful tears.
 - **Rage:** steep downward eyebrows, scrunched nose, narrowed glaring eyes and big clenched teeth; comical frustration.
 
-The skeptical simple caricature serves as the reference for the other three expressions to maintain a consistent person and rendering style. Identity descriptions: swept brown hair with light stubble and cheek mole; short spiky silver-blond hair with blue eyes and a clean-shaven older face; very short hair with blue eyes and a short reddish-brown beard.
+Identity descriptions: swept brown hair with light stubble and cheek mole; short spiky silver-blond hair with blue eyes and a clean-shaven older face; very short hair with blue eyes and a short reddish-brown beard.
 
 ## Picker behaviour
 
@@ -29,4 +29,4 @@ Draw eight unique portraits from the full bank on each picker mount. Keep the sa
 
 All 20 shipped portraits are 256×256 WebP images with alpha. Source-quality generated versions remain separate from the shipped files. An art-only URL revision refreshes cached portraits once for this artwork change; later gameplay-only releases need not invalidate them. Only images referenced by the visible game screen are loaded.
 
-Export check for 5.6.1: 20 images, 11,090–15,934 bytes each, 259,138 bytes in total (previous bank: 675,534 bytes; 61.6% reduction). Dimensions and alpha were checked for every file; pupils were reviewed visually before export.
+Export check for 5.6.2: 20 transparent 256×256 files, 11,090–18,466 bytes each, 286,528 bytes in total.
