@@ -37,6 +37,8 @@ export async function createLocalDb({flow=false,party=false,remix=false,studio=f
   if(studio)await db.exec(await readFile(new URL('backend/game-start-update.sql',root),'utf8'));
   if(studio)await db.exec(await readFile(new URL('backend/host-permissions-update.sql',root),'utf8'));
   if(studio)await db.exec(await readFile(new URL('backend/inactivity-update.sql',root),'utf8'));
+  if(studio)await db.exec(await readFile(new URL('backend/minigame-bots-update.sql',root),'utf8'));
+  if(studio)await db.exec(await readFile(new URL('backend/highscores-update.sql',root),'utf8'));
   const gateway = randomBytes(32).toString('hex');
   await db.query("insert into mortplash_private.settings(key,value) values('web_gateway_key',$1),('gateway_sha256',$2)", [gateway,hash(gateway)]);
   async function call(body, { hostToken='', token='',clientIp='local-test' }={}) {

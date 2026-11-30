@@ -3,12 +3,24 @@ import { supabaseUrl, publishableKey, apiEndpoint } from "./config";
 const HOST_SESSION = "mortplash-host-session";
 function hostToken() { try { return sessionStorage.getItem(HOST_SESSION) || ""; } catch { return ""; } }
 function playerToken(room: string) { try { return localStorage.getItem("mortplash-" + room) || ""; } catch { return ""; } }
+// A private device secret keeps one best result per player without merging names.
+// Only its hash is stored on the server; it is never included in public state.
+function highscoreKey() {
+  try {
+    let key=localStorage.getItem('mortplash-highscore-key');
+    if(!key || !/^[a-f0-9]{64}$/.test(key)) {
+      key=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
+      localStorage.setItem('mortplash-highscore-key',key);
+    }
+    return key;
+  } catch { return undefined; }
+}
 export async function gameApi<T = { token?: string; code: string; nickname?: string }>(action?: string, data: Record<string, unknown> = {}, room = ""): Promise<T> {
   const player = room && !["screen_state","screen_start"].includes(action??"") ? playerToken(room) : "", host = ["screen_state","screen_start"].includes(action??"") ? "" : (location.pathname.replace(/\/$/,'')==='/play'?'':hostToken());
   const response = await fetch(apiEndpoint, {
     method: "POST", cache: "no-store", credentials: "omit",
     headers: { "Content-Type": "application/json", apikey: publishableKey, ...(player ? { Authorization: "Bearer " + player } : {}), ...(host ? { "x-mortplash-host": host } : {}) },
-    body: JSON.stringify({ action: action || (room ? "state" : "session"), code: room, ...data, flowVersion: 4 }),
+    body: JSON.stringify({ action: action || (room ? "state" : "session"), code: room, ...data, flowVersion: 4, ...((player||action==='join')?{highscoreKey:highscoreKey()}:{} ) }),
   });
   const json = await response.json() as T & { error?: string; hostToken?: string; realtime?: { url: string; key: string }; room?: { prompt?: string | null; questionText?: string | null } };
   if (!response.ok) throw Object.assign(new Error(json.error || "Please try again shortly."), { status: response.status });

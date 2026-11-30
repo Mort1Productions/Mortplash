@@ -1,12 +1,12 @@
 # Mortplash – Oppgavebank
 
-## Til senere
+## Utført i v5.5.0
 
-- [ ] TV-visning: Rundeteller og spillerantall overlapper hverandre i topplinjen. Observert på resultatvisningen med «Rundevinner» (Harry Potter, runde 1/3), i skjermbildet meldt 30. november 2026. Undersøk plassering og responsiv skalering, og sørg for at begge vises tydelig hver for seg. Oppgaven er utsatt til senere.
-- [ ] Mortbots i minispill: Botene oppleves alltid like gode. Legg inn et tilfeldig element i prestasjonene, med variasjon mellom botene og fra runde til runde. Meldt 30. november 2026; skal gjøres senere.
-- [ ] Større ansikter på TV-resultatskjermen: Avatarene er for små i svarkortene. La ansiktene fylle området på høyre side av kortene, vendt inn mot spørsmålene til venstre. Bevar proporsjonene og sørg for at teksten fortsatt har god plass og er lesbar. Meldt med skjermbilde 30. november 2026; skal gjøres senere.
-- [ ] Highscore på sluttskjermen: Vis «Topp 3 gjennom tidene» rett under «Sluttresultat» på TV, med de tre beste spillerne på tvers av avsluttede spill. Vis plassering, navn, avatar og poeng. Rekorder må lagres varig uavhengig av automatisk sletting av rom. Før implementering avklares om Mortbots skal telle, hvordan samme spiller identifiseres mellom spill, og hvordan ulike spillerantall og rundeoppsett sammenlignes. Meldt med skjermbilde 30. november 2026; til senere.
-- [ ] Automatisk fremdrift under spillet: Det dukker opp en «Kjør»-knapp underveis. Undersøk hvilken fase og overgang som krever trykket, og la spillet gå videre automatisk når fasens vilkår eller tidsfrist er oppfylt, uten manuell «Kjør» etter spillstart. Meldt 30. november 2026; skal gjøres senere.
+- [x] TV-visning: Rundeteller og spillerantall har separate plasser i normal layout og overlapper ikke. Kontrollert på norsk og engelsk i 720p/1080p.
+- [x] Mortbots i minispill: Ny tilfeldig ferdighet og forsøksplan for hver bot og hvert minispill. Treffer, bom, tempo og poeng varierer. Hyppig polling gir ikke flere poeng, og første bot til 300 avslutter på riktig tidspunkt.
+- [x] Større ansikter: TV-svarkort har store portretter på høyre side, vendt inn mot teksten. Proporsjoner og plass til svar er bevart; kompakt mobilvisning beholdes.
+- [x] Highscore: «Topp 3 gjennom tidene» under sluttresultatet, med navn, avatar og poeng. Beste serverberegnede enkeltspill per menneskelig nettleserprofil, med antall runder/spillere oppgitt. Botresultater og manuelt avbrutte spill teller ikke. Rekordene lagres uavhengig av romrydding og samles fra denne oppdateringen.
+- [x] Automatisk fremdrift: Den valgfrie «KJØR!»-knappen kom fra rundeintroen, som allerede gikk videre etter tre sekunder. Knappen er fjernet, og automatisk start forklares. Eksisterende automatiske spilloverganger er regresjonstestet.
 
 ## Venter på bekreftelse på fysisk enhet
 

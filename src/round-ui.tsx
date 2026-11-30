@@ -68,8 +68,22 @@ export function RoundResults({ state }: { state: State }) {
 export function Scoreboard({ state, startedAt }: { state: State; startedAt?: number }) {
   const {t}=useLocale();const leaders=[...state.players].sort((a,b)=>b.score-a.score || a.slot-b.slot);
   const winners=state.room.phase==='results' ? getWinners(state) : [];
-  return <div className="scoreboard"><h2>{state.room.phase==='finished' ? t('Sluttresultat','Final scores') : t('Poengtavle','Leaderboard')}</h2>{leaders.map(p=>{
+  return <div className="scoreboard" data-dense={leaders.length>6||undefined}><h2>{state.room.phase==='finished' ? t('Sluttresultat','Final scores') : t('Poengtavle','Leaderboard')}</h2>{leaders.map(p=>{
     const earned=state.room.phase==='results' ? p.resultGain??state.answers.filter(a=>a.playerId===p.id || a.partnerId===p.id || (!a.playerId && a.nickname===p.nickname)).reduce((sum,a)=>sum+(a.votes??0)*100,0) : 0;
     return <div key={p.id} data-round-winner={winners.some(w=>w.id===p.id)||undefined} className={'score-row '+(p.id===state.me?.id ? 'score-mine' : '')}><span className="rank">{leaders.findIndex(other=>other.score===p.score)+1}</span><Avatar id={p.avatarId} slot={p.slot} size={51}/><span className="score-label">{p.nickname}{p.isBot&&<BotLabel/>}{p.id===state.me?.id && <small>{t("Deg","You")}</small>}{p.score>0 && p.score===leaders[0]?.score && <Trophy size={16}/>}</span><strong><CountUp from={p.score-earned} to={p.score} startedAt={state.room.phase==='results' ? startedAt : undefined}/><small>{t("poeng","points")}</small>{earned>0&&<span className="score-round-gain">+<CountUp to={earned} startedAt={startedAt}/></span>}</strong></div>;
   })}</div>;
+}
+
+export function Highscores({state}:{state:State}) {
+  const {t}=useLocale();
+  if(state.room.phase!=='finished')return null;
+  return <section className="all-time-highscores" aria-label={t('Topp 3 gjennom tidene','All-time top 3')}>
+    <h2><Trophy size={20} aria-hidden="true"/>{t('Topp 3 gjennom tidene','All-time top 3')}</h2>
+    <p>{t('Beste enkeltspill · menneskelige spillere','Best single game · human players')}</p>
+    {state.highscores?.length?state.highscores.slice(0,3).map((p,i)=><div className="highscore-row" key={i}>
+      <span className="highscore-rank">{i+1}</span><Avatar id={p.avatarId} size={48}/>
+      <span className="highscore-player"><strong>{p.nickname}</strong><small>{p.rounds} {t('runder','rounds')} · {p.players} {t('spillere','players')}</small></span>
+      <strong className="highscore-points">{p.score}<small>{t('poeng','points')}</small></strong>
+    </div>):<p className="highscore-empty">{t('Den første rekorden venter på en spiller!','The first record is waiting for a player!')}</p>}
+  </section>;
 }

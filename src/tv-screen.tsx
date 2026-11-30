@@ -10,7 +10,7 @@ import { ChevronLeft, ChevronRight, Clock3, Maximize, Monitor, Pause, Play, User
 import { gameApi } from './game-api';
 import { Avatar } from './avatars';
 import type { State } from './game-types';
-import { MatchupBadge, RoundResults, Scoreboard, WinnerCelebration } from './round-ui';
+import { Highscores, MatchupBadge, RoundResults, Scoreboard, WinnerCelebration } from './round-ui';
 import { SoundControl, useGameSound } from './game-sound';
 import { LanguageSwitch, translateError, useLocale } from './locale';
 import { questionTheme, nextStage, TvTimer } from './question-scene';
@@ -101,7 +101,7 @@ export default function TvScreen() {
         {game.room.phase==='write' && (game.room.partyMode?<PartyTvWriting state={game}/>:<>{game.room.flowMode&&<MatchupBadge state={game}/>}<h1>{t("Skriv et svar","Write an answer")}</h1><p className="intro">{game.stats.answers}/{game.stats.writers??game.stats.players} {t("har svart","answered")}</p><div className={game.room.flowMode?"tv-current-question":"tv-writing-prompts"}>{game.matchups?.map(m=><div className="prompt-card" key={m.id}><span className="eyebrow">{t("OPPGJØR","MATCHUP")} {m.index} · {m.size} {t("SPILLERE","PLAYERS")}</span><h2>{m.prompt}</h2></div>)}</div></>)}
         {game.room.phase==='vote' && <><MatchupBadge state={game}/><h1>{t("Stem på mobilen","Vote on your phone")}</h1><div className="prompt-card"><span className="eyebrow">{t("SPØRSMÅL","QUESTION")}</span><h2>{game.room.prompt}</h2></div><div className="tv-answers" data-count={game.answers.length} data-long={game.answers.some(a=>a.text.length>100) || undefined}>{game.answers.map((a,i)=><div className="answer-option" key={a.id}><span className="answer-letter">{String.fromCharCode(65+i)}</span><span><AnswerText answer={a}/></span></div>)}</div><p className="quiet-note">{game.stats.votes} / {game.stats.eligibleVoters ?? game.stats.players} {t("har stemt","have voted")}</p></>}
         {['results','finished'].includes(game.room.phase) && <><TvResults game={game} startedAt={presentation.startedAt} locked={presentation.locked} seconds={presentation.seconds}/></>}
-      </section>{(['results','finished'].includes(game.room.phase)&&game.room.resultKind!=='question') && <aside className="tv-leaderboard"><Scoreboard state={game} startedAt={presentation.startedAt}/></aside>}</div>
+      </section>{(game.room.phase==='finished'||(game.room.phase==='results'&&game.room.resultKind!=='question')) && <aside className="tv-leaderboard"><Scoreboard state={game} startedAt={presentation.startedAt}/><Highscores state={game}/></aside>}</div>
     </>}
   </main>;
 }

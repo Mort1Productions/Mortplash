@@ -4,6 +4,7 @@ export type Answer = { lines?:string[]; id: string; text: string; isOwn: boolean
 export type Matchup = { id: string; index: number; count: number; size: number; isContestant: boolean; canVote: boolean };
 export type MatchupSummary = { id: string; index: number; size: number; prompt: string; skipped: boolean };
 export type State = {
+  highscores?: {nickname:string;avatarId:number;score:number;rounds:number;players:number;achievedAt:number}[];
   mini?:{kind:'panser'|'cat'|'hand'|'milk'|'shorts';start:number;seed:number;cap:number;winner:string|null;scores:{id:string;points:number;step:number;streak:number}[]};
   room: { theme?:string; remixMode?:boolean;roundKind?:string; code: string; phase: string; round: number; maxRounds: number; deadline: number | null; prompt: string | null; matchupMode?: boolean; questionLanguage?: 'en' | 'nb'; resultsStartedAt?: number | null; resultsRevealUntil?: number | null; partyMode?:boolean; finalRound?:boolean; writeSeconds?:number; votePoints?:number; flowMode?:boolean; resultKind?:'question'|'round'|null; questionNumber?:number; questionCount?:number; questionOrdinal?:number };
   me: { canSetup?:boolean;canShortlist?:boolean;votesCast?:number;votesRequired?:number;chosenAnswers?:string[];id: string; slot: number; avatarId?: number; nickname: string; answer: string | null; vote: string | null; matchupId?: string; canAnswer?:boolean; canPet?:boolean; catPoints?:number; tasks?:Task[]; minigame?:'panser'|'cat'|'hand'|'milk'|'shorts' } | null;

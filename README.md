@@ -1,3 +1,13 @@
+# Mortplash 5.5.0 — TV fixes, varied Mortbots and all-time records
+
+The five deferred tasks are implemented: distinct round/player counters, large inward-facing answer portraits on TV, varied Mortbot minigame performance, permanent all-time top three below final scores, and automatic round introductions without a KJØR button.
+
+Highscores are the best server-computed single-game scores of human players. A private random browser secret identifies repeat players without merging matching nicknames. Only its hash is stored, and neither hash nor secret is returned in public game state. The list spans game configurations and displays rounds/participant count for context. Records start accumulating with this release and survive room cleanup; already deleted games cannot be reconstructed. Clearing browser storage or using another browser creates a new player profile. Bots and manually abandoned games do not qualify.
+
+Fresh installs apply `backend/minigame-bots-update.sql` and `backend/highscores-update.sql` after `backend/inactivity-update.sql`. They are scoped to Mortplash and do not modify Wizurd. Both patches are repeatable. `site/` contains the matching prebuilt Worker assets; `npm run build` produces `dist/client`.
+
+Validation: `npm run check`, `npm run test:todo:db`, `npm run test:todo:browser`, the existing DB/remix/flow-repair suites, and existing result/keyboard viewport, unified-host, TV minigame and entry-audio/music browser checks. Physical Chrome on an iPhone is still unverified.
+
 # Mortplash 4.4.2 — classic Mort1 avatars and shorter intro
 
 Restored the original ten illustrated Mort1 portraits with moustaches and the compact two-row avatar picker. Existing rooms and saved builder selections display a consistent classic portrait; server-side player data and the expanded avatar range are preserved. All other game changes remain in place.

@@ -4,6 +4,16 @@
 
 No unreleased changes.
 
+## 5.5.0 – 2026-11-30
+
+- Separated the TV round marker and player count in normal layout, eliminating their overlap.
+- Enlarged winning-answer portraits on the right of TV cards and mirrored them toward the text. Mobile result layouts retain their compact portraits.
+- Gave each Mortbot a fresh minigame skill level and private schedule of varied attempts, misses and 10/20/30-point hits. Scores depend on elapsed game time, not polling frequency; the earliest 300-point finisher ends the race.
+- Added permanent, server-computed human highscore records and an all-time top three below final scores. One best single-game score is kept per private browser profile. The list uses raw scores and shows rounds/player count for context. Early manual endings and bots do not earn records; room cleanup preserves records. Previously deleted games cannot be recovered.
+- Removed the optional KJØR/LET’S GO button from round introductions; they advance automatically after three seconds and explain this on screen.
+- Made room-end scoreboards and highscore fit 12 players at 720p/1080p, keeping final scores visible after a manual ending too.
+- Validated repeatable database patches, identity/access checks, highscore retention and bot timing; existing full-game database suites; bilingual TV fixtures; mobile result/keyboard/toolbars; host/player isolation, minigames and audio transitions. Physical Chrome on iOS still requires confirmation.
+
 ## 5.4.1 – 2026-11-30
 
 - Added a compact result scene for both the player controller and a host display opened on mobile. Winner name/avatar appears once, with a small trophy, the prompt, winning answer, points and countdown.
