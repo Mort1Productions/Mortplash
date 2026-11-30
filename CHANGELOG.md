@@ -4,6 +4,13 @@
 
 No unreleased changes.
 
+## 5.4.1 – 2026-11-30
+
+- Added a compact result scene for both the player controller and a host display opened on mobile. Winner name/avatar appears once, with a small trophy, the prompt, winning answer, points and countdown.
+- Bound mobile results to the visual viewport, including browser toolbar changes and offsets; unusually long content fits as a whole rather than being clipped. TV presentation remains unchanged.
+- Kept the leaderboard for round summaries; individual question results focus on the winning answer. Answers already revealed after each question are omitted from the compact round summary.
+- Checked result fixtures in Norwegian/English, long answers, ties, partners/secrets, no votes, round scores, portrait/landscape and viewport cleanup in Chromium. Physical Chrome on iOS remains unverified.
+
 ## 5.4.0 – 2026-11-29
 
 - Centered the player entry logo at its existing 205px size, with back navigation and a compact language/version menu beside it.

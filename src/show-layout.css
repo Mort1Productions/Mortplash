@@ -70,3 +70,38 @@ html[data-round-viewport] .mort-app[data-phase=lobby] .topbar>.image-logo{width:
 .mort-app.player-entry .avatar-choice-check{top:-3px;right:-3px}
 .mort-app.player-entry .join-card>.button{min-height:46px;padding:10px 16px;margin:0}
 @media(max-width:360px){.mort-app.player-entry .avatar-choice{height:56px}.mort-app.player-entry .avatar-choice .player-avatar{max-width:52px}}
+/* Compact result scene for phones, including a host opened on a phone. */
+html[data-result-viewport],html[data-result-viewport] body,html[data-result-viewport] #root{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+html[data-result-viewport] .mort-app{position:fixed;top:var(--result-top,0px);left:var(--result-left,0px);width:var(--result-width,100%);height:var(--result-height,100dvh);min-height:0;padding:0;overflow:hidden}
+html[data-result-viewport] .mort-app>.mobile-shell{position:static;width:100%;min-height:0;padding:0;transform:none}
+html[data-result-viewport] .tv-topbar,html[data-result-viewport] .tv-status,html[data-result-viewport] .topbar,html[data-result-viewport] .release-version,html[data-result-viewport] .room-meta,html[data-result-viewport] .game-tools,html[data-result-viewport] .player-tools,html[data-result-viewport] .round-theme,html[data-result-viewport] .room-screen>.round-title,html[data-result-viewport] .mort-app>.round-title,html[data-result-viewport] .round-details{display:none!important}
+html[data-result-viewport] .tv-content,html[data-result-viewport] .room-screen{position:absolute;top:10px;left:50%;width:min(calc(var(--result-width,100vw) - 24px),520px);height:auto;min-height:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;transform:translateX(-50%) scale(var(--result-scale,1));transform-origin:top center}
+html[data-result-viewport] .tv-main,html[data-result-viewport] .tv-results-carousel{padding:0;margin:0;min-height:0;width:100%}
+html[data-result-viewport] .winner-celebration{margin:0!important;padding:14px!important;border-radius:18px}
+html[data-result-viewport] .winner-celebration>.round-title.artwork-logo{--logo-h:76px;margin:0 auto 8px;max-width:180px}
+html[data-result-viewport] .winner-celebration>h2{display:none}
+html[data-result-viewport] .winner-stamp{font-size:11px;margin-bottom:10px}
+html[data-result-viewport] .winner-celebration .result-question{font-size:16px;line-height:1.3;margin:8px 0 12px;overflow-wrap:anywhere}
+html[data-result-viewport] .winning-answers{grid-template-columns:minmax(0,1fr);gap:8px}
+html[data-result-viewport] .winning-answer{padding:12px;box-shadow:none}
+html[data-result-viewport] .winning-answer figcaption{font-size:16px;gap:8px;flex-wrap:nowrap}
+html[data-result-viewport] .winning-answer figcaption>.player-avatar{width:38px;height:38px;flex-basis:38px}
+html[data-result-viewport] .winning-answer figcaption>strong{max-width:none;flex:1;min-width:0}
+html[data-result-viewport] .winning-answer figcaption .bot-label{font-size:8px;flex-basis:auto;margin:0}
+html[data-result-viewport] .winning-answer blockquote{font-size:clamp(20px,6vw,28px);line-height:1.22;margin:10px 0 0}
+html[data-result-viewport] .winning-question,html[data-result-viewport] .revealed-secret{font-size:12px;margin:8px 0 0}
+html[data-result-viewport] .winner-points{display:flex;justify-content:center;align-items:baseline;gap:4px;font-size:32px!important;line-height:1.2;margin:12px 0 0!important}
+html[data-result-viewport] .winner-points>span:last-child:not(.counting-number){font-size:10px;letter-spacing:0;margin:0 0 0 4px}
+html[data-result-viewport] .reveal-countdown{order:10;font-size:13px!important;margin:8px 0 0!important;min-height:20px}
+html[data-result-viewport] .tv-results-carousel{display:flex;flex-direction:column}
+html[data-result-viewport] .tv-result-navigation{margin:6px 0 0;font-size:11px}
+html[data-result-viewport] .mort-app[data-result-kind=question] .scoreboard{display:none}
+html[data-result-viewport] .scoreboard{margin:10px 0!important}
+html[data-result-viewport] .scoreboard h2{font-size:18px;margin:4px 0 8px}
+html[data-result-viewport] .score-row{padding-block:4px}
+html[data-result-viewport] .score-row>.player-avatar{width:32px;height:32px}
+html[data-result-viewport] .no-winner{padding:16px;margin:0}
+html[data-result-viewport] .mort-app[data-result-kind=round] .scoreboard{display:block}
+/* Answers were revealed after each question; the round summary prioritises scores. */
+html[data-result-viewport] .mort-app[data-result-kind=round] .winning-answers{display:none}
+html[data-result-viewport] .mort-app[data-result-kind=round] .winner-celebration>h2{display:block;font-size:20px;margin:8px 0;line-height:1.2;overflow-wrap:anywhere}

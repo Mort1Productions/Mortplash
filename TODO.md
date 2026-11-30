@@ -4,6 +4,10 @@
 
 - [ ] Mobilscrolling i Chrome på iOS: retting implementert i v5.3.0. Spillerens romvisning låses nå også i lobbyen, og hele kontrollflaten følger den synlige visningsflaten ved nettleserfelt og tastaturforskyvning. Simulerte høyder, forskyvninger, stående/liggende visning og trippelfinalen er testet uten dokument-scrolling. Gjenstår: bekreftelse på en faktisk iPhone med Chrome og ekte skjermtastatur; denne enheten er ikke tilgjengelig i testmiljøet.
 
+## Utført i v5.4.1
+
+- [x] Egen kompakt resultatvisning på mobil for både host og spiller, med synlig svar, poeng og nedtelling innenfor nettleserens synlige høyde. Poengtavlen beholdes i rundeoppsummeringen. Fysisk Chrome på iOS er fortsatt ikke bekreftet.
+
 ## Utført i v5.3.0–v5.3.1
 
 - [x] Sentrering i introen: teppene møtes ved midten uten overlapp, og produksjonslogoen er sentrert etter synlig motiv. Teksten under logoen forskyver ikke lenger motivet. Kontrollert på mobil, liggende skjerm og TV.
