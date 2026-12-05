@@ -1,9 +1,11 @@
+import type {CSSProperties} from 'react';
 import {avatarFiles} from './avatar-files';
 
-// Art-only revision: refresh cached portraits when artwork changes, independent
-// of gameplay releases. Every portrait is an alpha-transparent 256px square.
-const ART_REVISION='original-poo-256-v1';
+// Three registered 256px frames, packed into one request per character.
+const ART_REVISION='poo-idle-3f-v1';
 export function AvatarPortrait({id}:{id:number}) {
   const source=avatarFiles[id]??avatarFiles[0];
-  return <img className="avatar-portrait" src={source+'?v='+ART_REVISION} alt="" width="256" height="256" decoding="async" draggable={false}/>;
+  return <span className="avatar-portrait" style={{'--avatar-idle-delay':`${-(id%18)*.43}s`,'--avatar-idle-duration':`${8+(id%4)}s`} as CSSProperties}>
+    <img className="avatar-frames" src={source+'?v='+ART_REVISION} alt="" width="768" height="256" decoding="async" draggable={false}/>
+  </span>;
 }

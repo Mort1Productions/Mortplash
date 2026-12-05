@@ -17,7 +17,7 @@
 
 ## Active avatar set
 
-- The original ten poo avatars are active. Show eight random choices and pin saved selection.
+- The original ten poo characters plus eight new characters are active (18 total), each with a slow three-frame idle sprite. Respect reduced motion and hidden-tab pause. Show eight random choices and pin saved selection.
 - Keep all colleague/Mort1 face files intact in `public/avatars/colleagues/` and `public/avatars/memes/`. Their original catalogs are retained in `src/face-avatar-catalog.ts` and `src/face-avatar-files.ts` for switching back.
 - Never delete or overwrite retained faces when changing the active set. Map old IDs for display without rewriting database data.
 

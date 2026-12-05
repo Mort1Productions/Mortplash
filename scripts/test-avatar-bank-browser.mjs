@@ -62,28 +62,54 @@ async function inspectAudio(c){await c.addInitScript(()=>{window.__audioCreates=
 async function refreshPage(p){await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));}try{
  const h=await host('AvatarBankHost'),code=ok(await call({action:'create',rounds:3,botCount:0},h)).code;
  const first=ok(await call({action:'join',code,nickname:'CatalogCheck',avatarId:0}));
- for(let id=0;id<=9;id++){ok(await call({action:'avatar',code,avatarId:id},{token:first.token}));const state=ok(await call({action:'state',code},{token:first.token}));assert.equal(state.me.avatarId,id);}
+ for(let id=0;id<=17;id++){ok(await call({action:'avatar',code,avatarId:id},{token:first.token}));const state=ok(await call({action:'state',code},{token:first.token}));assert.equal(state.me.avatarId,id);}
  const sets=new Set();
  for(const uiLanguage of ['nb','en']){
- const c=await context({uiLanguage});await inspectAudio(c);await c.addInitScript(()=>{try{if(localStorage.getItem('mortplash-avatar')===null)localStorage.setItem('mortplash-avatar','9');}catch{}});
+ const c=await context({uiLanguage});await inspectAudio(c);await c.addInitScript(()=>{try{if(localStorage.getItem('mortplash-avatar')===null)localStorage.setItem('mortplash-avatar','17');}catch{}});
  const p=await c.newPage();await p.goto(origin+'/play');await skipIntro(p);
  const ids=()=>p.locator('.avatar-grid input').evaluateAll(xs=>xs.map(x=>Number(x.value)));
- const choices=await ids();sets.add(choices.join(','));assert.equal(choices.length,8);assert.equal(new Set(choices).size,8);assert.ok(choices.includes(9));await p.locator('input[value="9"]').waitFor({state:'attached'});assert.ok(await p.locator('input[value="9"]').isChecked());
+ const choices=await ids();sets.add(choices.join(','));assert.equal(choices.length,8);assert.equal(new Set(choices).size,8);assert.ok(choices.includes(17));await p.locator('input[value="17"]').waitFor({state:'attached'});assert.ok(await p.locator('input[value="17"]').isChecked());
  await p.locator('#room-code').fill(code.toLowerCase());await p.locator('#player-nickname').fill('Avatar'+uiLanguage);assert.deepEqual(await ids(),choices);
  await p.locator('.entry-menu summary').click();await p.getByLabel('Språk / Language').selectOption(uiLanguage==='nb'?'en':'nb');await p.locator('.entry-menu summary').click();assert.deepEqual(await ids(),choices);
- const next=choices.find(id=>id>=0&&id!==9)??choices[0];await p.locator('input[value="'+next+'"]').check();assert.deepEqual(await ids(),choices);await p.locator('input[value="9"]').check();
- for(const [width,height]of [[390,660],[320,460]]){await p.setViewportSize({width,height});assert.deepEqual(await ids(),choices);const b=await p.locator('.join-card>.button').boundingBox();assert.ok(b.y+b.height<=height);assert.ok(await p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1));await p.waitForFunction(()=>Array.from(document.querySelectorAll('.avatar-grid img')).every(i=>i.complete&&i.naturalWidth===256));await p.screenshot({path:path.join(output,`avatar-bank-entry-${uiLanguage}-${width}.png`)});}
- await p.locator('.join-card>.button').click();await p.locator('.my-avatar-card [data-avatar-id="9"]').waitFor();assert.ok((await p.locator('.my-avatar-card img').getAttribute('src')).split('?')[0].endsWith('alien.webp'));assert.equal(await p.evaluate(()=>localStorage.getItem('mortplash-avatar')),'9');
- const token=await p.evaluate(code=>localStorage.getItem('mortplash-'+code),code);assert.equal(ok(await call({action:'state',code},{token})).me.avatarId,9);
- await p.locator('.my-avatar-card>.text-button').click();await p.locator('.avatar-editor .avatar-grid').waitFor();const editor=await ids();assert.equal(editor.length,8);assert.ok(editor.includes(9));sets.add(editor.join(','));await refreshPage(p);await p.waitForTimeout(2200);assert.deepEqual(await ids(),editor,'Polling must not reshuffle');
- const changed=editor.find(id=>id!==9);await p.locator('input[value="'+changed+'"]').check();await p.locator('.avatar-editor>.button').click();await p.locator('.avatar-editor').waitFor({state:'detached'});assert.equal(ok(await call({action:'state',code},{token})).me.avatarId,changed);
+ const next=choices.find(id=>id>=0&&id!==17)??choices[0];await p.locator('input[value="'+next+'"]').check();assert.deepEqual(await ids(),choices);await p.locator('input[value="17"]').check();
+ for(const [width,height]of [[390,660],[320,460]]){await p.setViewportSize({width,height});assert.deepEqual(await ids(),choices);const b=await p.locator('.join-card>.button').boundingBox();assert.ok(b.y+b.height<=height);assert.ok(await p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1));await p.waitForFunction(()=>Array.from(document.querySelectorAll('.avatar-grid img')).every(i=>i.complete&&i.naturalWidth===768));await p.screenshot({path:path.join(output,`avatar-bank-entry-${uiLanguage}-${width}.png`)});}
+ await p.locator('.join-card>.button').click();await p.locator('.my-avatar-card [data-avatar-id="17"]').waitFor();assert.ok((await p.locator('.my-avatar-card img').getAttribute('src')).split('?')[0].endsWith('bee.webp'));assert.equal(await p.evaluate(()=>localStorage.getItem('mortplash-avatar')),'17');
+ const token=await p.evaluate(code=>localStorage.getItem('mortplash-'+code),code);assert.equal(ok(await call({action:'state',code},{token})).me.avatarId,17);
+ await p.locator('.my-avatar-card>.text-button').click();await p.locator('.avatar-editor .avatar-grid').waitFor();const editor=await ids();assert.equal(editor.length,8);assert.ok(editor.includes(17));sets.add(editor.join(','));await refreshPage(p);await p.waitForTimeout(2200);assert.deepEqual(await ids(),editor,'Polling must not reshuffle');
+ const changed=editor.find(id=>id!==17);await p.locator('input[value="'+changed+'"]').check();await p.locator('.avatar-editor>.button').click();await p.locator('.avatar-editor').waitFor({state:'detached'});assert.equal(ok(await call({action:'state',code},{token})).me.avatarId,changed);
  await p.reload();await skipIntro(p);await p.locator('.my-avatar-card [data-avatar-id="'+changed+'"]').waitFor();assert.equal(await p.evaluate(()=>Number(localStorage.getItem('mortplash-avatar'))),changed);
  await c.close();
  }
  assert.ok(sets.size>=2,'Separate picker visits draw different samples');
- const hc=await context({hostToken:h.hostToken,tv:true}),tv=await hc.newPage();await inspectAudio(hc);await tv.goto(origin+'/host?room='+code);await skipIntro(tv);await tv.locator('.tv-player-list').waitFor();assert.ok(await tv.locator('.tv-player-list [data-avatar-id="9"]').count()>0);await tv.waitForFunction(()=>Array.from(document.querySelectorAll('.tv-player-list img')).every(i=>i.complete&&i.naturalWidth===256));await tv.screenshot({path:path.join(output,'avatar-bank-tv-lobby.png')});
- // Verify all ten alpha assets decode in the browser, including non-sampled choices.
- const urls=(await readFile(new URL('../src/avatar-files.ts',import.meta.url),'utf8')).match(/\/avatars\/poo\/[^"]+\.webp/g);assert.equal(urls.length,10);
- assert.deepEqual(await tv.evaluate(async urls=>Promise.all(urls.map(async src=>{const img=new Image();img.src=src;await img.decode();const c=document.createElement('canvas');c.width=256;c.height=256;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);return img.width===256&&img.height===256&&ctx.getImageData(0,0,1,1).data[3]===0;})),urls),urls.map(()=>true));
- await hc.close();assert.deepEqual(errors,[]);console.log('PASS: all ten IDs survive backend save/read; random unique eights stay stable through typing/language/selection/polling, saved avatar pinned, change/reload works, compact mobile form fits, TV shows same identity, and ten transparent assets decode.');
+ const hc=await context({hostToken:h.hostToken,tv:true}),tv=await hc.newPage();await inspectAudio(hc);await tv.goto(origin+'/host?room='+code);await skipIntro(tv);await tv.locator('.tv-player-list').waitFor();assert.ok(await tv.locator('.tv-player-list [data-avatar-id="17"]').count()>0);await tv.waitForFunction(()=>Array.from(document.querySelectorAll('.tv-player-list img')).every(i=>i.complete&&i.naturalWidth===768));await tv.screenshot({path:path.join(output,'avatar-bank-tv-lobby.png')});
+ // Verify all eighteen alpha assets decode in the browser, including non-sampled choices.
+ const urls=(await readFile(new URL('../src/avatar-files.ts',import.meta.url),'utf8')).match(/\/avatars\/poo\/[^"]+\.webp/g);assert.equal(urls.length,18);
+ const art=await tv.evaluate(async urls=>Promise.all(urls.map(async src=>{
+   const img=new Image();img.src=src;await img.decode();
+   const c=document.createElement('canvas');c.width=256;c.height=256;const ctx=c.getContext('2d'),hashes=[];
+   let transparent=true;
+   for(let frame=0;frame<3;frame++){
+     ctx.clearRect(0,0,256,256);ctx.drawImage(img,frame*256,0,256,256,0,0,256,256);
+     const pixels=ctx.getImageData(0,0,256,256).data;
+     transparent&&=[3,255*4+3,(255*256)*4+3,(256*256-1)*4+3].every(i=>pixels[i]===0);
+     let hash=2166136261;for(const v of pixels)hash=Math.imul(hash^v,16777619);hashes.push(hash);
+   }
+   return {dimensions:img.width===768&&img.height===256,transparent,distinct:new Set(hashes).size};
+ })),urls);
+ assert.ok(art.every(a=>a.dimensions&&a.transparent&&a.distinct===3),JSON.stringify(art));
+ const sprite=tv.locator('.avatar-frames').first();
+ assert.equal(await sprite.evaluate(el=>getComputedStyle(el).animationName),'none','Reduced motion shows a still frame');
+ await tv.emulateMedia({reducedMotion:'no-preference'});
+ const frames=await sprite.evaluate(el=>{
+   const animation=el.getAnimations().find(a=>a.animationName==='avatar-idle');
+   if(!animation)throw Error('Missing idle animation');
+   animation.pause();animation.effect.updateTiming({delay:0,duration:8000});
+   return [0,5200,6600].map(t=>{animation.currentTime=t;return new DOMMatrixReadOnly(getComputedStyle(el).transform).m41;});
+ });
+ assert.ok(Math.abs(frames[0])<.1);assert.ok(frames[1]<-1);assert.ok(Math.abs(frames[2]-2*frames[1])<.2,'Three frames advance by exactly one square');
+ await tv.evaluate(()=>{document.documentElement.dataset.motionPaused='';});
+ assert.equal(await sprite.evaluate(el=>getComputedStyle(el).animationPlayState),'paused');
+ await tv.evaluate(()=>{delete document.documentElement.dataset.motionPaused;});
+
+ await hc.close();assert.deepEqual(errors,[]);console.log('PASS: all eighteen IDs survive backend save/read; random unique eights stay stable through typing/language/selection/polling, saved avatar pinned, change/reload works, compact mobile form fits, TV shows same identity, and eighteen transparent assets decode.');
 }catch(e){console.error(e.stack,errors);process.exitCode=1;}finally{await browser.close();await db.close();await new Promise(r=>server.close(r));}

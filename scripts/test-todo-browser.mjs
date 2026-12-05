@@ -56,7 +56,7 @@ try{
   const {c,p}=await open(fixture({lang}),{width,height,lang});await p.locator('.winning-answer').first().waitFor();await statusDoesNotOverlap(p);
   assert.equal(await p.getByRole('button',{name:/KJØR|LET.S GO/}).count(),0);
   for(const card of await p.locator('.winning-answer').all()){
-   const face=card.locator('figcaption>.player-avatar'),a=await face.boundingBox(),b=await card.boundingBox(),text=await card.locator('blockquote').boundingBox();assert.ok(a.height>=100);assert.ok(a.x>b.x+b.width/2,'Face fills the right side');assert.ok(text.x+text.width<=a.x+4,'Answer stays clear of portrait');assert.equal(await face.locator('img').evaluate(e=>getComputedStyle(e).transform),'matrix(-1, 0, 0, 1, 0, 0)');
+   const face=card.locator('figcaption>.player-avatar'),a=await face.boundingBox(),b=await card.boundingBox(),text=await card.locator('blockquote').boundingBox();assert.ok(a.height>=100);assert.ok(a.x>b.x+b.width/2,'Face fills the right side');assert.ok(text.x+text.width<=a.x+4,'Answer stays clear of portrait');assert.equal(await face.locator('.avatar-portrait').evaluate(e=>getComputedStyle(e).transform),'matrix(-1, 0, 0, 1, 0, 0)');
   }
   await p.screenshot({path:`qa/todo-answers-${lang}-${width}.png`});await c.close();
   const final=await open(fixture({phase:'finished',n:12,lang}),{width,height,lang});await final.p.locator('.highscore-row').first().waitFor();await statusDoesNotOverlap(final.p);

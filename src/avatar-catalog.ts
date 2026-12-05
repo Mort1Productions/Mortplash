@@ -10,12 +10,20 @@ export const avatarOptions:readonly AvatarOption[]=[
  {id:7,key:'rainbow',name:'Rainbow',nb:'Regnbuen',family:'poo'},
  {id:8,key:'hero',name:'Hero',nb:'Helten',family:'poo'},
  {id:9,key:'alien',name:'Alien',nb:'Romvesenet',family:'poo'},
+ {id:10,key:'astronaut',name:'Astronaut',nb:'Astronauten',family:'poo'},
+ {id:11,key:'viking',name:'Viking',nb:'Vikingen',family:'poo'},
+ {id:12,key:'chef',name:'Chef',nb:'Kokken',family:'poo'},
+ {id:13,key:'ninja',name:'Ninja',nb:'Ninjaen',family:'poo'},
+ {id:14,key:'disco',name:'Disco',nb:'Diskodanseren',family:'poo'},
+ {id:15,key:'robot',name:'Robot',nb:'Roboten',family:'poo'},
+ {id:16,key:'vampire',name:'Vampire',nb:'Vampyren',family:'poo'},
+ {id:17,key:'bee',name:'Bee',nb:'Bien',family:'poo'},
 ];
 export const isAvatarId=(value:unknown):value is number=>typeof value==='number'&&Number.isInteger(value)&&value>=0&&value<avatarOptions.length;
 export function getAvatar(id?:number|null,slot=0):AvatarOption{
  const n=typeof id==='number'&&Number.isSafeInteger(id)&&id>=0?id:Math.max(0,slot);
  // Map old face/builder IDs consistently without changing stored games.
- return avatarOptions[n%avatarOptions.length];
+ return avatarOptions[n<avatarOptions.length?n:n%10];
 }
 export function pickAvatarOptions(selected:number|null,random:()=>number=Math.random):AvatarOption[]{
  const shuffled=[...avatarOptions];

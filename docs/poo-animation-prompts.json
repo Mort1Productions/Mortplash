@@ -1,0 +1,128 @@
+[
+  {
+    "id": 0,
+    "key": "classic",
+    "animation": "A soft squash-and-stretch bounce: frame1 normal, frame2 slightly squashed wider, frame3 slightly taller before returning. Both eyes remain open.",
+    "prompt": "ONE transparent horizontal 3-frame animation sprite strip. Exactly 3 equal square cells in a 3:1 canvas. No text, panels, borders, background, floor, drop shadow or extra characters. Use exactly the reference character, retaining its colors, costume, face and silhouette. ACTION: A soft squash-and-stretch bounce: frame1 normal, frame2 slightly squashed wider, frame3 slightly taller before returning. Both eyes remain open. The SAME character in all three cells, same scale, registered body center and baseline; only the specified small motion changes. Complete silhouette with 12% transparent margin on all sides of each cell. Small subtle animation suitable for a slow loop. Three genuinely different frames. Do not substitute generic winks for the requested action. Crisp simple small-game-icon artwork, one pupil per open eye.",
+    "asset": "public/avatars/poo/idle/classic.webp"
+  },
+  {
+    "id": 1,
+    "key": "royal",
+    "animation": "A proud royal nod: frame1 upright crown, frame2 slight bow with crown tipping forward, frame3 upright with crown tipped back a tiny amount. No wink.",
+    "prompt": "ONE transparent horizontal 3-frame animation sprite strip. Exactly 3 equal square cells in a 3:1 canvas. No text, panels, borders, background, floor, drop shadow or extra characters. Use exactly the reference character, retaining its colors, costume, face and silhouette. ACTION: A proud royal nod: frame1 upright crown, frame2 slight bow with crown tipping forward, frame3 upright with crown tipped back a tiny amount. No wink. The SAME character in all three cells, same scale, registered body center and baseline; only the specified small motion changes. Complete silhouette with 12% transparent margin on all sides of each cell. Small subtle animation suitable for a slow loop. Three genuinely different frames. Do not substitute generic winks for the requested action. Crisp simple small-game-icon artwork, one pupil per open eye.",
+    "asset": "public/avatars/poo/idle/royal.webp"
+  },
+  {
+    "id": 2,
+    "key": "cool",
+    "animation": "Playful wink and relaxed return",
+    "prompt": "Create ONE production-ready horizontal 3-frame sprite strip for a cute Mortplash cartoon poo avatar. Transparent background. Canvas aspect ratio exactly 3:1, three equal square cells side by side, NO text, NO panels or borders, NO extra characters. Animate the exact character from the reference: preserve its costume, colors, face and silhouette faithfully. Each cell shows the SAME character at precisely identical scale and registered position, full body including costume, generous transparent margin, character fills about 82% of square height. Frame 1: friendly neutral open-eyed pose. Frame 2: subtle playful idle change, tiny head tilt or smile change, one gentle wink if eyes visible. Frame 3: relaxed return pose with both eyes open and slight happy expression. Exactly three poses; do not morph costume or identity between frames. One pupil per open eye. Only a small motion, suitable for a slow looping idle animation. No ground, no drop shadow, no background, no sparkles outside silhouette. Deliver clean crisp small-icon-friendly art.",
+    "asset": "public/avatars/poo/idle/cool.webp"
+  },
+  {
+    "id": 3,
+    "key": "pirate",
+    "animation": "A mischievous sideways glance: frame1 looking ahead, frame2 pupil looks left and mouth smirks, frame3 pupil looks right with grin. Keep the eye patch fixed.",
+    "prompt": "ONE transparent horizontal 3-frame animation sprite strip. Exactly 3 equal square cells in a 3:1 canvas. No text, panels, borders, background, floor, drop shadow or extra characters. Use exactly the reference character, retaining its colors, costume, face and silhouette. ACTION: A mischievous sideways glance: frame1 looking ahead, frame2 pupil looks left and mouth smirks, frame3 pupil looks right with grin. Keep the eye patch fixed. The SAME character in all three cells, same scale, registered body center and baseline; only the specified small motion changes. Complete silhouette with 12% transparent margin on all sides of each cell. Small subtle animation suitable for a slow loop. Three genuinely different frames. Do not substitute generic winks for the requested action. Crisp simple small-game-icon artwork, one pupil per open eye.",
+    "asset": "public/avatars/poo/idle/pirate.webp"
+  },
+  {
+    "id": 4,
+    "key": "wizard",
+    "animation": "The floppy tip of the wizard hat twitches: frame1 hat tip relaxed, frame2 tip curls left, frame3 tip curls right. Face remains open-eyed and unchanged.",
+    "prompt": "ONE transparent horizontal 3-frame animation sprite strip. Exactly 3 equal square cells in a 3:1 canvas. No text, panels, borders, background, floor, drop shadow or extra characters. Use exactly the reference character, retaining its colors, costume, face and silhouette. ACTION: The floppy tip of the wizard hat twitches: frame1 hat tip relaxed, frame2 tip curls left, frame3 tip curls right. Face remains open-eyed and unchanged. The SAME character in all three cells, same scale, registered body center and baseline; only the specified small motion changes. Complete silhouette with 12% transparent margin on all sides of each cell. Small subtle animation suitable for a slow loop. Three genuinely different frames. Do not substitute generic winks for the requested action. Crisp simple small-game-icon artwork, one pupil per open eye.",
+    "asset": "public/avatars/poo/idle/wizard.webp"
+  },
+  {
+    "id": 5,
+    "key": "mohawk",
+    "animation": "The pink mohawk sways: frame1 straight crest, frame2 crest bends left, frame3 crest bends right. Keep body and eyes unchanged.",
+    "prompt": "ONE transparent horizontal 3-frame animation sprite strip. Exactly 3 equal square cells in a 3:1 canvas. No text, panels, borders, background, floor, drop shadow or extra characters. Use exactly the reference character, retaining its colors, costume, face and silhouette. ACTION: The pink mohawk sways: frame1 straight crest, frame2 crest bends left, frame3 crest bends right. Keep body and eyes unchanged. The SAME character in all three cells, same scale, registered body center and baseline; only the specified small motion changes. Complete silhouette with 12% transparent margin on all sides of each cell. Small subtle animation suitable for a slow loop. Three genuinely different frames. Do not substitute generic winks for the requested action. Crisp simple small-game-icon artwork, one pupil per open eye.",
+    "asset": "public/avatars/poo/idle/mohawk.webp"
+  },
+  {
+    "id": 6,
+    "key": "cowboy",
+    "animation": "Playful wink and relaxed return",
+    "prompt": "Create ONE production-ready horizontal 3-frame sprite strip for a cute Mortplash cartoon poo avatar. Transparent background. Canvas aspect ratio exactly 3:1, three equal square cells side by side, NO text, NO panels or borders, NO extra characters. Animate the exact character from the reference: preserve its costume, colors, face and silhouette faithfully. Each cell shows the SAME character at precisely identical scale and registered position, full body including costume, generous transparent margin, character fills about 82% of square height. Frame 1: friendly neutral open-eyed pose. Frame 2: subtle playful idle change, tiny head tilt or smile change, one gentle wink if eyes visible. Frame 3: relaxed return pose with both eyes open and slight happy expression. Exactly three poses; do not morph costume or identity between frames. One pupil per open eye. Only a small motion, suitable for a slow looping idle animation. No ground, no drop shadow, no background, no sparkles outside silhouette. Deliver clean crisp small-icon-friendly art.",
+    "asset": "public/avatars/poo/idle/cowboy.webp"
+  },
+  {
+    "id": 7,
+    "key": "rainbow",
+    "animation": "A delighted giggle: frame1 smile, frame2 mouth open laughing and eyes curved happily, frame3 broad closed-mouth smile with open eyes. Tiny body jiggle.",
+    "prompt": "ONE transparent horizontal 3-frame animation sprite strip. Exactly 3 equal square cells in a 3:1 canvas. No text, panels, borders, background, floor, drop shadow or extra characters. Use exactly the reference character, retaining its colors, costume, face and silhouette. ACTION: A delighted giggle: frame1 smile, frame2 mouth open laughing and eyes curved happily, frame3 broad closed-mouth smile with open eyes. Tiny body jiggle. The SAME character in all three cells, same scale, registered body center and baseline; only the specified small motion changes. Complete silhouette with 12% transparent margin on all sides of each cell. Small subtle animation suitable for a slow loop. Three genuinely different frames. Do not substitute generic winks for the requested action. Crisp simple small-game-icon artwork, one pupil per open eye.",
+    "asset": "public/avatars/poo/idle/rainbow.webp"
+  },
+  {
+    "id": 8,
+    "key": "hero",
+    "animation": "The mint cape flutters: frame1 cape relaxed, frame2 cape edge lifts left, frame3 cape edge lifts right. Keep body, mask and open eyes unchanged.",
+    "prompt": "ONE transparent horizontal 3-frame animation sprite strip. Exactly 3 equal square cells in a 3:1 canvas. No text, panels, borders, background, floor, drop shadow or extra characters. Use exactly the reference character, retaining its colors, costume, face and silhouette. ACTION: The mint cape flutters: frame1 cape relaxed, frame2 cape edge lifts left, frame3 cape edge lifts right. Keep body, mask and open eyes unchanged. The SAME character in all three cells, same scale, registered body center and baseline; only the specified small motion changes. Complete silhouette with 12% transparent margin on all sides of each cell. Small subtle animation suitable for a slow loop. Three genuinely different frames. Do not substitute generic winks for the requested action. Crisp simple small-game-icon artwork, one pupil per open eye.",
+    "asset": "public/avatars/poo/idle/hero.webp"
+  },
+  {
+    "id": 9,
+    "key": "alien",
+    "animation": "Both flexible antennae wobble: frame1 upright, frame2 bend outward, frame3 bend inward. Keep face and body unchanged, eyes open.",
+    "prompt": "ONE transparent horizontal 3-frame animation sprite strip. Exactly 3 equal square cells in a 3:1 canvas. No text, panels, borders, background, floor, drop shadow or extra characters. Use exactly the reference character, retaining its colors, costume, face and silhouette. ACTION: Both flexible antennae wobble: frame1 upright, frame2 bend outward, frame3 bend inward. Keep face and body unchanged, eyes open. The SAME character in all three cells, same scale, registered body center and baseline; only the specified small motion changes. Complete silhouette with 12% transparent margin on all sides of each cell. Small subtle animation suitable for a slow loop. Three genuinely different frames. Do not substitute generic winks for the requested action. Crisp simple small-game-icon artwork, one pupil per open eye.",
+    "asset": "public/avatars/poo/idle/alien.webp"
+  },
+  {
+    "id": 10,
+    "key": "astronaut",
+    "animation": "A curious helmet tilt: frame1 level helmet, frame2 helmet and face lean slightly left, frame3 slightly right. Helmet glint shifts subtly, eyes remain open.",
+    "prompt": "ONE transparent horizontal 3-frame animation sprite strip. Exactly 3 equal square cells in a 3:1 canvas. No text, panels, borders, background, floor, drop shadow or extra characters. Design a new chocolate poo astronaut with a clear round space helmet, small white space collar and cyan accents, in exactly the reference poo cartoon style: bold burgundy outlines, simple glossy cel shading, oversized cute eyes, rounded swirl body. ACTION: A curious helmet tilt: frame1 level helmet, frame2 helmet and face lean slightly left, frame3 slightly right. Helmet glint shifts subtly, eyes remain open. The SAME character in all three cells, same scale, registered body center and baseline; only the specified small motion changes. Complete silhouette with 12% transparent margin on all sides of each cell. Small subtle animation suitable for a slow loop. Three genuinely different frames. Do not substitute generic winks for the requested action. Crisp simple small-game-icon artwork, one pupil per open eye.",
+    "asset": "public/avatars/poo/idle/astronaut.webp"
+  },
+  {
+    "id": 11,
+    "key": "viking",
+    "animation": "A hearty laughing expression: frame1 smile, frame2 open laughing mouth with happy squinted eyes, frame3 toothy grin and open eyes. Braids shift a tiny bit.",
+    "prompt": "ONE transparent horizontal 3-frame animation sprite strip. Exactly 3 equal square cells in a 3:1 canvas. No text, panels, borders, background, floor, drop shadow or extra characters. Design a new chocolate poo Viking with rounded horned helmet and tiny ginger braids, in exactly the reference poo cartoon style: bold burgundy outlines, simple glossy cel shading, oversized cute eyes, rounded swirl body. ACTION: A hearty laughing expression: frame1 smile, frame2 open laughing mouth with happy squinted eyes, frame3 toothy grin and open eyes. Braids shift a tiny bit. The SAME character in all three cells, same scale, registered body center and baseline; only the specified small motion changes. Complete silhouette with 12% transparent margin on all sides of each cell. Small subtle animation suitable for a slow loop. Three genuinely different frames. Do not substitute generic winks for the requested action. Crisp simple small-game-icon artwork, one pupil per open eye.",
+    "asset": "public/avatars/poo/idle/viking.webp"
+  },
+  {
+    "id": 12,
+    "key": "chef",
+    "animation": "The soft chef hat puffs: frame1 normal hat, frame2 puff taller and narrower, frame3 puff lower and wider. Face remains open-eyed and smiling.",
+    "prompt": "ONE transparent horizontal 3-frame animation sprite strip. Exactly 3 equal square cells in a 3:1 canvas. No text, panels, borders, background, floor, drop shadow or extra characters. Design a new chocolate poo chef with a big white toque and red neckerchief, in exactly the reference poo cartoon style: bold burgundy outlines, simple glossy cel shading, oversized cute eyes, rounded swirl body. ACTION: The soft chef hat puffs: frame1 normal hat, frame2 puff taller and narrower, frame3 puff lower and wider. Face remains open-eyed and smiling. The SAME character in all three cells, same scale, registered body center and baseline; only the specified small motion changes. Complete silhouette with 12% transparent margin on all sides of each cell. Small subtle animation suitable for a slow loop. Three genuinely different frames. Do not substitute generic winks for the requested action. Crisp simple small-game-icon artwork, one pupil per open eye.",
+    "asset": "public/avatars/poo/idle/chef.webp"
+  },
+  {
+    "id": 13,
+    "key": "ninja",
+    "animation": "Headband tails flutter: frame1 relaxed ties, frame2 cloth tails raised, frame3 cloth tails dip. Keep body and focused open eyes fixed.",
+    "prompt": "ONE transparent horizontal 3-frame animation sprite strip. Exactly 3 equal square cells in a 3:1 canvas. No text, panels, borders, background, floor, drop shadow or extra characters. Design a new chocolate poo ninja with midnight-blue headband, eyes visible, little tied tails, in exactly the reference poo cartoon style: bold burgundy outlines, simple glossy cel shading, oversized cute eyes, rounded swirl body. ACTION: Headband tails flutter: frame1 relaxed ties, frame2 cloth tails raised, frame3 cloth tails dip. Keep body and focused open eyes fixed. The SAME character in all three cells, same scale, registered body center and baseline; only the specified small motion changes. Complete silhouette with 12% transparent margin on all sides of each cell. Small subtle animation suitable for a slow loop. Three genuinely different frames. Do not substitute generic winks for the requested action. Crisp simple small-game-icon artwork, one pupil per open eye.",
+    "asset": "public/avatars/poo/idle/ninja.webp"
+  },
+  {
+    "id": 14,
+    "key": "disco",
+    "animation": "A tiny disco groove: frame1 level star sunglasses, frame2 glasses and afro tilt slightly left, frame3 slightly right. Gold medallion swings oppositely. No wink.",
+    "prompt": "ONE transparent horizontal 3-frame animation sprite strip. Exactly 3 equal square cells in a 3:1 canvas. No text, panels, borders, background, floor, drop shadow or extra characters. Design a new chocolate poo disco dancer with purple afro, pink star sunglasses and gold medallion, in exactly the reference poo cartoon style: bold burgundy outlines, simple glossy cel shading, oversized cute eyes, rounded swirl body. ACTION: A tiny disco groove: frame1 level star sunglasses, frame2 glasses and afro tilt slightly left, frame3 slightly right. Gold medallion swings oppositely. No wink. The SAME character in all three cells, same scale, registered body center and baseline; only the specified small motion changes. Complete silhouette with 12% transparent margin on all sides of each cell. Small subtle animation suitable for a slow loop. Three genuinely different frames. Do not substitute generic winks for the requested action. Crisp simple small-game-icon artwork, one pupil per open eye.",
+    "asset": "public/avatars/poo/idle/disco.webp"
+  },
+  {
+    "id": 15,
+    "key": "robot",
+    "animation": "A gentle electronic eye animation: frame1 turquoise round eye displays, frame2 eyes become thin horizontal turquoise slits, frame3 rounded turquoise happy crescent eyes. Antenna light changes cyan to gold to cyan. Body remains rigid.",
+    "prompt": "ONE transparent horizontal 3-frame animation sprite strip. Exactly 3 equal square cells in a 3:1 canvas. No text, panels, borders, background, floor, drop shadow or extra characters. Design a new friendly silver robot poo with segmented metal swirl, turquoise eyes and tiny antenna, in exactly the reference poo cartoon style: bold burgundy outlines, simple glossy cel shading, oversized cute eyes, rounded swirl body. ACTION: A gentle electronic eye animation: frame1 turquoise round eye displays, frame2 eyes become thin horizontal turquoise slits, frame3 rounded turquoise happy crescent eyes. Antenna light changes cyan to gold to cyan. Body remains rigid. The SAME character in all three cells, same scale, registered body center and baseline; only the specified small motion changes. Complete silhouette with 12% transparent margin on all sides of each cell. Small subtle animation suitable for a slow loop. Three genuinely different frames. Do not substitute generic winks for the requested action. Crisp simple small-game-icon artwork, one pupil per open eye.",
+    "asset": "public/avatars/poo/idle/robot.webp"
+  },
+  {
+    "id": 16,
+    "key": "vampire",
+    "animation": "A playful fang reveal: frame1 closed friendly smile, frame2 open grin revealing two little fangs, frame3 small cheeky smirk with a single fang visible. Eyes stay open. No menace.",
+    "prompt": "ONE transparent horizontal 3-frame animation sprite strip. Exactly 3 equal square cells in a 3:1 canvas. No text, panels, borders, background, floor, drop shadow or extra characters. Design a new chocolate poo vampire with little white fangs and burgundy cape with high collar, in exactly the reference poo cartoon style: bold burgundy outlines, simple glossy cel shading, oversized cute eyes, rounded swirl body. ACTION: A playful fang reveal: frame1 closed friendly smile, frame2 open grin revealing two little fangs, frame3 small cheeky smirk with a single fang visible. Eyes stay open. No menace. The SAME character in all three cells, same scale, registered body center and baseline; only the specified small motion changes. Complete silhouette with 12% transparent margin on all sides of each cell. Small subtle animation suitable for a slow loop. Three genuinely different frames. Do not substitute generic winks for the requested action. Crisp simple small-game-icon artwork, one pupil per open eye.",
+    "asset": "public/avatars/poo/idle/vampire.webp"
+  },
+  {
+    "id": 17,
+    "key": "bee",
+    "animation": "Wings flutter slowly: frame1 wings spread sideways, frame2 wings lifted, frame3 wings lowered. Body and smiling open-eyed face fixed, antennae shift minimally.",
+    "prompt": "ONE transparent horizontal 3-frame animation sprite strip. Exactly 3 equal square cells in a 3:1 canvas. No text, panels, borders, background, floor, drop shadow or extra characters. Design a new golden yellow poo bee with chocolate stripes, two small translucent wings and antennae, in exactly the reference poo cartoon style: bold burgundy outlines, simple glossy cel shading, oversized cute eyes, rounded swirl body. ACTION: Wings flutter slowly: frame1 wings spread sideways, frame2 wings lifted, frame3 wings lowered. Body and smiling open-eyed face fixed, antennae shift minimally. The SAME character in all three cells, same scale, registered body center and baseline; only the specified small motion changes. Complete silhouette with 12% transparent margin on all sides of each cell. Small subtle animation suitable for a slow loop. Three genuinely different frames. Do not substitute generic winks for the requested action. Crisp simple small-game-icon artwork, one pupil per open eye.",
+    "asset": "public/avatars/poo/idle/bee.webp"
+  }
+]

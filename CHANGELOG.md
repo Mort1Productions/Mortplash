@@ -4,6 +4,12 @@
 
 No unreleased changes.
 
+## 5.8.0 – 2026-12-05
+
+- Added eight poo characters: astronaut, Viking, chef, ninja, disco, robot, vampire and bee. Eight unique random choices still retain the saved selection.
+- Added slow three-frame idle animation to all eighteen active avatars, with varied character-specific motions and staggered eight-to-eleven-second loops. Respect reduced motion and hidden-tab pause.
+- Packed each animation into one small transparent WebP strip; kept original static poo artwork and all colleague/Mort1 face files. No database or gameplay request changes.
+
 ## 5.7.1 – 2026-12-05
 
 - Restored all ten original poo avatars as the active bank, with eight unique random choices and saved-selection pinning.
