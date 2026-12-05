@@ -15,7 +15,13 @@
 - Keep stable versions recoverable through Git.
 - Report unresolved issues and limitations.
 
-## Canonical Mort1 avatar style
+## Active avatar set
+
+- The original ten poo avatars are active. Show eight random choices and pin saved selection.
+- Keep all colleague/Mort1 face files intact in `public/avatars/colleagues/` and `public/avatars/memes/`. Their original catalogs are retained in `src/face-avatar-catalog.ts` and `src/face-avatar-files.ts` for switching back.
+- Never delete or overwrite retained faces when changing the active set. Map old IDs for display without rewriting database data.
+
+## Retained Mort1 face art direction
 
 - The original eight Mort1 cartoons in `public/avatars/memes/` are the authoritative Mortplash avatar style. Use these actual images as visual references for every new person and expression.
 - Match their bold dark outlines, simplified warm shading, exaggerated cartoon proportions, expressive features and chunky illustrated hair. Keep each colleague recognisable within this shared style.

@@ -4,6 +4,12 @@
 
 No unreleased changes.
 
+## 5.7.1 – 2026-12-05
+
+- Restored all ten original poo avatars as the active bank, with eight unique random choices and saved-selection pinning.
+- Kept all Mort1 and colleague face files unchanged, plus their catalogs for an easy future switch back. Old stored IDs map consistently into the active bank without database edits.
+- Exported the recovered original artwork as small transparent 256×256 WebP files and refreshed its cache revision. Retained the 5.7.0 hosting and synchronization improvements.
+
 ## 5.7.0 – 2026-12-05
 
 - Player and TV screens share Realtime invalidations with a 30-second safety check, 5-second disconnected fallback and capped failure backoff. Hidden tabs pause reads; returning online/visible refreshes state. Bursts are coalesced and requests do not overlap.
