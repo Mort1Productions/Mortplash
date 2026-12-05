@@ -16,11 +16,11 @@ function fixture({phase='results',n=6,lang='nb',winners=2}={}){
  const answers=players.slice(0,winners).map((p,i)=>({id:'a'+i,text:i?'Et svar med mange ord som fremdeles skal ha plass.':'Humlepung under sofaen.',lines:i?['En skrikende makuleringsmaskin.','Det var Renzo']:['Humlepung under sofaen.','En bitteliten hatt.'],playerId:p.id,nickname:p.nickname,avatarId:p.avatarId,slot:i,partnerName:'Hemmelig partner',votes:2,isBot:p.isBot,isOwn:false}));
  return {room:{code:'TEST',phase,round:phase==='write'?2:3,maxRounds:3,deadline:phase==='finished'?null:Date.now()+90000,resultsStartedAt:Date.now(),resultsRevealUntil:Date.now()+10000,remixMode:true,partyMode:true,flowMode:true,roundKind:phase==='write'?'partners':'duel',resultKind:'round',questionLanguage:lang,prompt:lang==='nb'?'Et elendig nytt slagord for Voldemort:':'A terrible new slogan for Voldemort:',theme:'t12',writeSeconds:90},players,answers,matchups:[],roundWinners:players.slice(0,winners).map(p=>({...p,score:200})),me:null,isHost:false,serverTime:Date.now(),canStart:true,stats:{players:n,bots:n-4,humans:4,answers:3,writers:n,votes:2},highscores:[{nickname:'Historiens beste',avatarId:6,score:4320,rounds:5,players:8,achievedAt:Date.now()},{nickname:'En annen rekord',avatarId:3,score:3210,rounds:3,players:12,achievedAt:Date.now()},{nickname:'Tredjeplassen',avatarId:2,score:2800,rounds:3,players:6,achievedAt:Date.now()}]};
 }
-async function open(s,{width=1280,height=720,lang='nb'}={}){
+async function open(s,{width=1280,height=720,lang='nb',realtime=false}={}){
  const c=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'});
  await c.addInitScript(lang=>{localStorage.setItem('mortplash-ui-language',lang);HTMLMediaElement.prototype.play=function(){return Promise.resolve();};},lang);
- await c.route('**/*',async route=>{const req=route.request(),url=new URL(req.url());if(url.origin===origin)return route.continue();if(url.pathname==='/functions/v1/mortplash-web'){
-  const a=req.postDataJSON()?.action,data=a==='session'?{loggedIn:false,rooms:[],capabilities:{wordBank:false}}:{...s,serverTime:Date.now()};return route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*'},body:JSON.stringify(data)});
+ await c.route('**/*',async route=>{const req=route.request(),url=new URL(req.url());if(realtime&&url.origin===origin&&url.pathname.includes('/assets/dist-'))return route.fulfill({contentType:'text/javascript',body:`export function createClient(){return {channel(){const c={on(_type,_filter,fn){window.__roomUpdated=fn;return c},subscribe(fn){window.__roomStatus=fn;fn('SUBSCRIBED');return c}};return c},removeChannel(){return Promise.resolve()}}}`});if(url.origin===origin)return route.continue();if(url.pathname==='/functions/v1/mortplash-web'){
+  const a=req.postDataJSON()?.action;if(a==='screen_state')await route.request().frame().evaluate(()=>{window.__stateReads=(window.__stateReads||0)+1;(window.__readTimes??=[]).push(performance.now());});const data=a==='session'?{loggedIn:false,rooms:[],capabilities:{wordBank:false}}:{...s,serverTime:Date.now()};return route.fulfill({status:200,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*'},body:JSON.stringify(data)});
  }return route.abort();});
  const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(origin+'/host?room=TEST#'+'a'.repeat(64));await p.locator('.royal-skip').click();await p.locator('.tv-status').waitFor({state:'attached'});return {c,p};
 }
@@ -31,6 +31,13 @@ async function statusDoesNotOverlap(p){
  for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];assert.ok(a.r<=b.x+1||b.r<=a.x+1||a.b<=b.y+1||b.b<=a.y+1,JSON.stringify({a,b}));}
 }
 try{
+ const live=await open(fixture({phase:'write'}),{realtime:true});
+ await live.p.waitForFunction(()=>typeof window.__roomStatus==='function');await live.p.waitForTimeout(600);
+ const reads=()=>live.p.evaluate(()=>window.__stateReads||0),quiet=await reads();
+ await live.p.waitForTimeout(5500);assert.equal(await reads(),quiet,'TV stops frequent reads while Realtime is connected');
+ await live.p.evaluate(()=>{for(let i=0;i<50;i++)window.__roomUpdated();});await live.p.waitForTimeout(600);assert.equal(await reads(),quiet+1,'Realtime burst causes one state read');
+ await live.p.evaluate(()=>window.__roomStatus('CHANNEL_ERROR'));const lost=await reads();await live.p.waitForTimeout(5500);assert.equal(await reads(),lost+1,'TV resumes fallback after disconnect '+JSON.stringify(await live.p.evaluate(()=>window.__readTimes)));await live.c.close();
+ if(!process.env.MORTPLASH_SYNC_ONLY){
  for(const lang of ['nb','en'])for(const width of [390,1280,1920]){
   const {c,p}=await open(fixture({lang}),{width,height:width===390?844:1080,lang});
   await p.goto(origin+'/');await p.locator('.main-menu-shell').waitFor();
@@ -64,6 +71,7 @@ try{
   const s=fixture({phase:'write',lang});const {c,p}=await open(s,{lang});await p.locator('.round-brand-intro').waitFor();assert.equal(await p.locator('.round-brand-intro button').count(),0);assert.equal(await p.locator('.round-auto-start,.round-brand-intro p').count(),0);await p.locator('.round-brand-intro').waitFor({state:'detached',timeout:4500});assert.ok(await p.locator('.party-tv-writing').isVisible());await c.close();
  }
  const empty=fixture({phase:'finished'});empty.highscores=[];empty.room.resultKind='question';const {c,p}=await open(empty);await p.locator('.highscore-empty').waitFor();assert.ok(await p.locator('.scoreboard').isVisible());await c.close();
- assert.deepEqual(errors,[]);console.log('PASS: centred menu/host logos and language controls at mobile/desktop widths, TV status separation, large inward-facing portraits clear of answers, 12 finalists plus top 3 at 720p/1080p, both languages, empty records, and round intro advances without descriptions, automatic-start text or a button.');
+ }
+ assert.deepEqual(errors,[]);if(process.env.MORTPLASH_SYNC_ONLY)console.log('PASS: TV Realtime connection removes frequent requests; broadcasts coalesce; disconnect restores fallback.');else console.log('PASS: centred menu/host logos and language controls at mobile/desktop widths, TV status separation, large inward-facing portraits clear of answers, 12 finalists plus top 3 at 720p/1080p, both languages, empty records, and round intro advances without descriptions, automatic-start text or a button.');
 }catch(e){console.error('TODO BROWSER:',e.message);process.exitCode=1;}
 finally{await browser.close();await new Promise(r=>server.close(r));}

@@ -23,3 +23,12 @@
 - Vary the meme expressions between people; some overlap is welcome. Different memes must still share the same Mort1 cartoon rendering style.
 - Deliver small, transparent 256×256 WebP floating heads. Preserve complete hair, ears and chin; each open eye has exactly one iris and pupil.
 - Preserve the original Mort1 drawings and existing avatar IDs. Do not treat an expression preference as permission to change the established art style.
+
+## Hosting and request budgets
+
+- Keep Cloudflare hosting asset-only on Free; serve images/audio/graphics as static assets, with no Worker proxy for gameplay and no run_worker_first catch-all.
+- Use Supabase Realtime invalidations for player and TV updates; fetch authorised state, never broadcast private answers or credentials. Keep a slow watchdog, disconnected fallback, hidden-tab pause and prompt deadline refreshes. Minigames need timely state reads to drive existing bot progression.
+- Coalesce broadcast bursts and prevent overlapping state reads. Back off on failures; do not add high-frequency background polling.
+- Preserve release sources/assets in GitHub; Cloudflare deployment retention is not a backup. Record version/changelog and verify recovery before replacing stable releases.
+- Keep logging limited; never log credentials, player tokens or private answers. Static-asset hosting has no gameplay Worker to instrument; Supabase API failures require Supabase logs.
+- Check Cloudflare request analytics and Supabase Edge Function usage separately before proposing a paid plan. Do not add API polling just to monitor usage.

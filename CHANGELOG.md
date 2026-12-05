@@ -4,6 +4,13 @@
 
 No unreleased changes.
 
+## 5.7.0 – 2026-12-05
+
+- Player and TV screens share Realtime invalidations with a 30-second safety check, 5-second disconnected fallback and capped failure backoff. Hidden tabs pause reads; returning online/visible refreshes state. Bursts are coalesced and requests do not overlap.
+- Kept 2-second minigame checks to drive existing server-side bot races, prompt deadline refreshes and explicit result-reveal transitions. Finished games check only once per minute.
+- Kept Cloudflare asset-only hosting and direct Supabase gameplay requests. Cache fingerprinted JS/CSS for one year; revalidate page routes and never cache version metadata.
+- Enabled limited Worker observability configuration without successful invocation logs; this asset-only site has no gameplay Worker logs. Documented separate Cloudflare/Supabase usage checks, Free-plan constraints and Git recovery in AGENTS.md.
+
 ## 5.6.4 – 2026-11-30
 
 - Redrew all twelve colleague portraits to match the approved Mort1 cartoon preview: bold outlines, chunky illustrated hair, simplified warm shading and exaggerated features.

@@ -1,5 +1,14 @@
 {
   "name": "mortplash",
   "compatibility_date": "2026-11-26",
-  "assets": {"directory": "./site", "not_found_handling": "single-page-application"}
+  "assets": {
+    "directory": "./site",
+    "not_found_handling": "single-page-application"
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "invocation_logs": false
+    }
+  }
 }

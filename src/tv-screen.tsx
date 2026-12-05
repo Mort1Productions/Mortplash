@@ -1,3 +1,4 @@
+import {useRoomSync} from './use-room-sync';
 import {useResultViewport} from './result-viewport';
 import {createPortal} from 'react-dom';
 import Game from './mortplash';
@@ -68,23 +69,24 @@ export default function TvScreen() {
     if(inflight.current || !token || !/^[A-Z]{4}$/.test(code))return;
     inflight.current=true;
     try {const state=await gameApi<State>('screen_state',{screenToken:token},code); if(mounted.current){setGame(state);setError('');setOffline(false);}}
-    catch(e){if(mounted.current){const err=e as Error & {status?:number}; if([401,404,410].includes(err.status??0))setError(translateError(err.message,language)); else setOffline(true);}}
+    catch(e){if(mounted.current){const err=e as Error & {status?:number}; if([401,404,410].includes(err.status??0))setError(translateError(err.message,language)); else setOffline(true);}return false;}
     finally{inflight.current=false;}
   }
   useEffect(()=>{
     mounted.current=true;
     if(location.hash)history.replaceState(null,'',location.pathname+location.search);
-    void refresh(); const id=setInterval(()=>{if(!document.hidden)void refresh();},2000);
-    const visible=()=>{if(!document.hidden)void refresh();}; document.addEventListener('visibilitychange',visible);
-    return ()=>{mounted.current=false;clearInterval(id);document.removeEventListener('visibilitychange',visible);};
+    return ()=>{mounted.current=false;};
   },[code,token]);
+  useRoomSync({code,enabled:!!token&&/^[A-Z]{4}$/.test(code),refresh,phase:latestGame?.room.phase});
   useEffect(()=>{const id=setInterval(()=>setNow(Date.now()),500);return ()=>clearInterval(id);},[]);
   useEffect(()=>{
-    if(!latestGame?.room.deadline)return;
-    const ms=latestGame.room.deadline-latestGame.serverTime;
+    if(!latestGame)return;
+    const due=(latestGame.room.phase==='results'?latestGame.room.resultsRevealUntil:null)||latestGame.room.deadline;
+    if(!due)return;
+    const ms=due-latestGame.serverTime;
     if(ms<0)return;
     const id=setTimeout(()=>void refresh(),ms+120);return()=>clearTimeout(id);
-  },[latestGame?.room.deadline]);
+  },[latestGame?.room.phase,latestGame?.room.deadline,latestGame?.room.resultsRevealUntil]);
   async function startGame(){setStarting(true);try{await gameApi('screen_start',{screenToken:token,expectedRound:0},code);await refresh();}catch(e){setError(translateError(e instanceof Error?e.message:'Could not connect.',language));}finally{setStarting(false);}}
   const offset=useRef(0);
   useEffect(()=>{if(latestGame)offset.current=latestGame.serverTime-Date.now();},[latestGame]);

@@ -1,3 +1,4 @@
+import {useRoomSync} from './use-room-sync';
 import {useResultViewport} from './result-viewport';
 import {MobileCountdown} from './mobile-countdown';
 import {navigate} from "./navigation";
@@ -62,34 +63,21 @@ export default function Game({ initialHost = false, embeddedHost = false }: { in
   async function refresh(c = code) {
     if (!c || inFlight.current) return; inFlight.current = true;
     try { const s = await api<State>(undefined, {}, c); setGame(s); setOffset(s.serverTime - Date.now()); setOffline(false); const roundKey=c+":"+s.room.round; if (lastRound.current !== roundKey) { lastRound.current=roundKey; setAnswer(""); } const voteKey=roundKey+":"+s.room.phase+":"+(s.matchup?.id || ""); if(lastVote.current!==voteKey){lastVote.current=voteKey;setSelected(null);} }
-    catch (e) { const err = e as Error & { status?: number }; if ([401, 404, 410].includes(err.status || 0)) { setView("entry"); setCode(""); setGame(null); setInput(c); if (err.status !== 401 || token(c)) setError(translateError(err.message,language)); } else setOffline(true); }
+    catch (e) { const err = e as Error & { status?: number }; if ([401, 404, 410].includes(err.status || 0)) { setView("entry"); setCode(""); setGame(null); setInput(c); if (err.status !== 401 || token(c)) setError(translateError(err.message,language)); } else setOffline(true); return false; }
     finally { inFlight.current = false; }
   }
   function open(c: string) { setError(""); setGame(null); setEditingAvatar(false); setCode(c); setView("room"); history.replaceState(null, "", (initialHost?"/host?room=":"/play?room=") + c); }
   useEffect(() => { try { setNickname(localStorage.getItem("mortplash-nickname") || ""); const stored = localStorage.getItem("mortplash-avatar"),saved=Number(stored); if (stored!==null&&Number.isSafeInteger(saved)&&saved>=0){const classic=getAvatar(saved).id;setAvatarId(classic);if(saved!==classic)localStorage.setItem("mortplash-avatar",String(classic));} } catch {} const c = new URLSearchParams(location.search).get("room")?.toUpperCase(); if (c && /^[A-Z]{4}$/.test(c)) { setInput(c); setCode(c); setView("room"); } api<Session>(undefined, {}, "").then(setSession).catch(() => {}).finally(() => setReady(true)); }, []);
-  useEffect(() => { if (view !== "room" || !code) return; refresh(code); const id = setInterval(() => { if (!document.hidden) refresh(code); }, 1200); const visible = () => { if (!document.hidden) refresh(code); }; document.addEventListener("visibilitychange", visible); return () => { clearInterval(id); document.removeEventListener("visibilitychange", visible); }; }, [code, view]);
+  useRoomSync({code,enabled:view==='room'&&!!code,refresh:()=>refresh(code),phase:game?.room.phase});
   useEffect(() => {
-    const { url, key } = session.realtime || {};
-    if (view !== "room" || !code || !url || !key) return;
-    let disposed = false;
-    let disconnect: (() => void) | undefined;
-    import("@supabase/supabase-js").then(({ createClient }) => {
-      if (disposed) return;
-      const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
-      const channel = client.channel("mortplash:" + code)
-        .on("broadcast", { event: "updated" }, () => { if (!document.hidden) refresh(code); })
-        .subscribe(status => { if (status === "SUBSCRIBED") refresh(code); });
-      disconnect = () => { void client.removeChannel(channel); };
-    }).catch(() => { /* Polling keeps the game available if Realtime is offline. */ });
-    return () => { disposed = true; disconnect?.(); };
-  }, [code, view, session.realtime?.url, session.realtime?.key]);
-  useEffect(() => {
-    if (view !== "room" || !code || !game?.room.deadline) return;
-    const remaining = game.room.deadline - Date.now() - offset;
+    if (view !== "room" || !code || !game) return;
+    const due=(game.room.phase==='results'?game.room.resultsRevealUntil:null)||game.room.deadline!;
+    if(!due)return;
+    const remaining = due - Date.now() - offset;
     if (remaining < 0) return;
     const id = setTimeout(() => refresh(code), remaining + 100);
     return () => clearTimeout(id);
-  }, [code, view, game?.room.deadline, offset]);
+  }, [code, view, game?.room.phase, game?.room.deadline, game?.room.resultsRevealUntil, offset]);
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(id); }, []);
   useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(""), 3500); return () => clearTimeout(id); }, [toast]);
   const tvOpening=useRef(false);
