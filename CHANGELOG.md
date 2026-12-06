@@ -4,6 +4,15 @@
 
 No unreleased changes.
 
+## 5.9.0 – 2026-12-06
+
+- Kept the opening clock offset when mounting the theme reel, preventing a freeze with older state snapshots. Fixed the theme reel jumping backwards at speed changes; use one continuous decelerating reel that lands on the server-selected theme.
+- Removed idle-lobby no-op writes and broadcasts from unchanged/activity-only room updates.
+- Return authorised state after common actions and reuse it for the following refresh. Cancel queued older invalidations when a newer read starts.
+- Added authenticated compact minigame reads, a server-side expiring coordinator lease with TV priority, and score-change invalidations. Keep scoring, bot plans, deadlines and full transition/reconnect state on the server.
+- Added content-versioned audio URLs and one-week media caching; reuse decoded audio by URL.
+- Sped up all eighteen avatar loops to 2.4–3.15 seconds while retaining three varied frames, reduced motion and hidden-tab pause.
+
 ## 5.8.0 – 2026-12-05
 
 - Added eight poo characters: astronaut, Viking, chef, ninja, disco, robot, vampire and bee. Eight unique random choices still retain the saved selection.

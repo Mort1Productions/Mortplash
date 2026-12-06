@@ -1,5 +1,17 @@
 # Mortplash – Oppgavebank
 
+## Implementert i v5.9.0 – klarsignal 2026-12-06
+
+- [x] Stopp lobbyens feedback-loop og aktivitet-only broadcasts.
+- [x] Gjenbruk autorisert handlingsrespons og slå sammen eldre ventende oppdateringer.
+- [x] Minispill: TV-prioritert koordinator med 4,5 sekunders serverlease; telefoner kan overta. Koordinator sjekker hvert 2. sekund; følgere har 5 sekunders reserve. Reelle scoreendringer gir rask invalidasjon og kompakt autorisert lesing.
+- [x] Behold lokal nedtelling/animasjon, servervalidering av score, sikkerhetsoppdatering, deadlines, reconnect, skjult-fane-pause og backoff.
+- [x] Versjoner lyd-URL etter filinnhold, cache media og gjenbruk dekodet lyd.
+- [x] Tematrekning: kontinuerlig hjulposisjon fjerner bakoverhopp ved fartsendring; lander på servervalgt tema.
+- [x] Avatarer: kortere 2,4–3,15 sekunders sløyfer, ulike bevegelser og tre frames.
+- [x] Isolerte tester og skriptet spillmåling; sammenligningen bruker fremskyndede frister og er ikke faktureringstall.
+- [ ] Etterkontroll av reell, tidsnormal spilløkt med samme enheter/spillere/boter for faktisk totaltrafikk og overgangsforsinkelse. Fysisk Chrome/iOS gjenstår også.
+
 ## Utført i v5.5.0
 
 - [x] TV-visning: Rundeteller og spillerantall har separate plasser i normal layout og overlapper ikke. Kontrollert på norsk og engelsk i 720p/1080p.

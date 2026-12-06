@@ -24,3 +24,10 @@
   Cache-Control: no-cache
 /*.html
   Cache-Control: no-cache
+
+/avatars/*
+  Cache-Control: public, max-age=604800
+/music/*
+  Cache-Control: public, max-age=604800
+/intro/sfx/*
+  Cache-Control: public, max-age=604800

@@ -11,7 +11,7 @@ type Voice={source:AudioBufferSourceNode;gain:GainNode;mode:MusicMode};
 // Decoded loops are reused between rounds. A generation token prevents a slow
 // download from starting yesterday's phase after the game has moved on.
 export class GameMusic {
-  private buffers=new Map<MusicMode,Promise<AudioBuffer>>();
+  private buffers=new Map<string,Promise<AudioBuffer>>();
   private requests=new Set<AbortController>();
   private voice:Voice|null=null;
   private desired:MusicMode|null=null;
@@ -42,14 +42,14 @@ export class GameMusic {
   }
   playFanfare(){this.setMode('fanfare');}
   private load(mode:MusicMode) {
-    const cached=this.buffers.get(mode);if(cached)return cached;
+    const cached=this.buffers.get(MUSIC_TRACKS[mode].url);if(cached)return cached;
     const controller=new AbortController();this.requests.add(controller);
     const pending=fetch(MUSIC_TRACKS[mode].url,{signal:controller.signal})
       .then(response=>{if(!response.ok)throw new Error('Music unavailable');return response.arrayBuffer();})
       .then(bytes=>this.audio.decodeAudioData(bytes))
-      .catch(error=>{this.buffers.delete(mode);throw error;})
+      .catch(error=>{this.buffers.delete(MUSIC_TRACKS[mode].url);throw error;})
       .finally(()=>this.requests.delete(controller));
-    this.buffers.set(mode,pending);return pending;
+    this.buffers.set(MUSIC_TRACKS[mode].url,pending);return pending;
   }
   private fadeOut(seconds:number) {
     const voice=this.voice;if(!voice)return;this.voice=null;

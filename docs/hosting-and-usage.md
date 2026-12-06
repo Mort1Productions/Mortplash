@@ -1,3 +1,17 @@
+# Traffic changes – 5.9.0
+
+The 5.7.0 notes below describe the previous policy. In 5.9.0 unchanged lobby reads do not write/broadcast. Room updates that only touch last_activity_at or coordinator lease fields do not broadcast. Common successful actions include their authorised state; the next explicit refresh consumes it without a second network request. A read starting after an invalidation cancels that queued older invalidation; later events still refresh normally.
+
+Minigame reads request compact scores over the authenticated existing API. A 4.5-second advisory lease selects one driver; a TV can preempt a phone. The driver checks every two seconds, followers retain five-second fallback checks. Score changes trigger empty invalidations, never trusted/public score payloads. Bots still progress from real server reads and keep their existing private precomputed plans. When the phase changes the API returns full state. Broadcast-driven reads keep score changes responsive. A missing driver is replaced after expiry on the next follower read (up to about five seconds plus request latency); this is a bounded recovery window, not zero-delay failover. Existing deadline refreshes remain.
+
+Audio references receive content-hash query revisions at build time. Audio and avatars have one-week browser caching; active avatar URLs already carry an art revision. A change to media bytes changes the audio URL. Decoded audio buffers are keyed by URL, avoiding duplicate lobby/writing loads. No Worker proxy or API response caching is introduced.
+
+Recovery: frontend 5.8.0 is Git commit 3dec1317f80477da38bc76c4c48384e31cd45ab1. A private local backup preserves the three live function definitions from before migration; it is excluded from GitHub. To roll back the database, restore those functions and remove the mortplash_mini_score_updated trigger. Lease columns are additive and harmless when unused. Older frontends still receive full state unless opting into miniOnly. Do not remove game data when rolling back.
+
+Verification: scripts/test-traffic.mjs tests idle lobby broadcasts, action response, TV priority, follower payload, expired-lease takeover, invalid access and deadline transition. scripts/benchmark-traffic.mjs compares an isolated accelerated three-round game, not real latency/billing. Full real-device usage savings remain unmeasured. A fixed-sampling accelerated three-round comparison (2 humans, 6 bots) reached finished in both versions with the same phase sequence: 85 sampled reads each, about 355 KB versus 353 KB response bodies and 132 versus 123 broadcasts. Fixed sampling deliberately does not model timer-driven request reductions, and should not be used as a billing estimate. In the focused five-player mini fixture, full/compact state was approximately 2,552/628 bytes.
+
+---
+
 # Hosting and request budgets – 5.7.0
 
 Mortplash stays on Cloudflare Free. Cloudflare serves static assets; gameplay calls go directly to Supabase. A paid Cloudflare plan does not increase Supabase Edge Function allowance.

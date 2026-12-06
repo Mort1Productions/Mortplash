@@ -16,7 +16,7 @@ export function GameStart({state}:{state:State}) {
  const left=Math.max(0,(state.room.deadline??0)-clock.now-clock.offset);
  // The last nine seconds retain the synchronized theme draw. Writing starts
  // only after the server finishes the entire cue, never behind this overlay.
- if(left<=THEME_DRAW_MS)return <ThemeSpin state={state}/>;
+ if(left<=THEME_DRAW_MS)return <ThemeSpin state={state} clockOffset={clock.offset}/>;
  const elapsed=GAME_START_MS-left,fade=left<THEME_DRAW_MS+1200;
  return createPortal(<section className={'game-start-screen'+(fade?' game-start-fading':'')} role="status" aria-label={t('Spillet starter','Game starting')}>
    <div className="game-start-lights" aria-hidden="true"/>

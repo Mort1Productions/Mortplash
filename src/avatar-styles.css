@@ -39,7 +39,7 @@ html[data-motion-paused] .ambient-gradient:before{animation-play-state:paused}
 .avatar-choice .player-avatar{width:100%!important;height:auto!important;aspect-ratio:1}
 
 /* Frame changes are discrete: no morphing, timers or extra network requests. */
-.player-avatar .avatar-frames{display:block;position:absolute;top:0;left:0;width:300%;height:100%;max-width:none;object-fit:fill;animation:avatar-idle var(--avatar-idle-duration,8s) steps(1,end) infinite;animation-delay:var(--avatar-idle-delay,0s)}
-@keyframes avatar-idle{0%,100%{transform:translateX(0)}62%{transform:translateX(-33.333333%)}76%{transform:translateX(-66.666667%)}}
+.player-avatar .avatar-frames{display:block;position:absolute;top:0;left:0;width:300%;height:100%;max-width:none;object-fit:fill;animation:avatar-idle var(--avatar-idle-duration,2.4s) steps(1,end) infinite;animation-delay:var(--avatar-idle-delay,0s)}
+@keyframes avatar-idle{0%,100%{transform:translateX(0)}40%{transform:translateX(-33.333333%)}70%{transform:translateX(-66.666667%)}}
 html[data-motion-paused] .avatar-frames{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.player-avatar .avatar-frames{animation:none;transform:none}}

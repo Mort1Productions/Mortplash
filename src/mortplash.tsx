@@ -68,7 +68,7 @@ export default function Game({ initialHost = false, embeddedHost = false }: { in
   }
   function open(c: string) { setError(""); setGame(null); setEditingAvatar(false); setCode(c); setView("room"); history.replaceState(null, "", (initialHost?"/host?room=":"/play?room=") + c); }
   useEffect(() => { try { setNickname(localStorage.getItem("mortplash-nickname") || ""); const stored = localStorage.getItem("mortplash-avatar"),saved=Number(stored); if (stored!==null&&Number.isSafeInteger(saved)&&saved>=0){const classic=getAvatar(saved).id;setAvatarId(classic);if(saved!==classic)localStorage.setItem("mortplash-avatar",String(classic));} } catch {} const c = new URLSearchParams(location.search).get("room")?.toUpperCase(); if (c && /^[A-Z]{4}$/.test(c)) { setInput(c); setCode(c); setView("room"); } api<Session>(undefined, {}, "").then(setSession).catch(() => {}).finally(() => setReady(true)); }, []);
-  useRoomSync({code,enabled:view==='room'&&!!code,refresh:()=>refresh(code),phase:game?.room.phase});
+  useRoomSync({code,enabled:view==='room'&&!!code,refresh:()=>refresh(code),phase:game?.room.phase,syncDriver:game?.syncDriver});
   useEffect(() => {
     if (view !== "room" || !code || !game) return;
     const due=(game.room.phase==='results'?game.room.resultsRevealUntil:null)||game.room.deadline!;

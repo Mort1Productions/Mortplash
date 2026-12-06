@@ -77,7 +77,7 @@ export default function TvScreen() {
     if(location.hash)history.replaceState(null,'',location.pathname+location.search);
     return ()=>{mounted.current=false;};
   },[code,token]);
-  useRoomSync({code,enabled:!!token&&/^[A-Z]{4}$/.test(code),refresh,phase:latestGame?.room.phase});
+  useRoomSync({code,enabled:!!token&&/^[A-Z]{4}$/.test(code),refresh,phase:latestGame?.room.phase,syncDriver:latestGame?.syncDriver});
   useEffect(()=>{const id=setInterval(()=>setNow(Date.now()),500);return ()=>clearInterval(id);},[]);
   useEffect(()=>{
     if(!latestGame)return;

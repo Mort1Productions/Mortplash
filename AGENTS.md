@@ -33,7 +33,7 @@
 ## Hosting and request budgets
 
 - Keep Cloudflare hosting asset-only on Free; serve images/audio/graphics as static assets, with no Worker proxy for gameplay and no run_worker_first catch-all.
-- Use Supabase Realtime invalidations for player and TV updates; fetch authorised state, never broadcast private answers or credentials. Keep a slow watchdog, disconnected fallback, hidden-tab pause and prompt deadline refreshes. Minigames need timely state reads to drive existing bot progression.
+- Use Supabase Realtime invalidations for player and TV updates; fetch authorised state, never broadcast private answers or credentials. Keep a slow watchdog, disconnected fallback, hidden-tab pause and prompt deadline refreshes. Minigames use authenticated compact reads, a short TV-prioritised server lease, two-second driver checks, score invalidations and five-second follower fallback. Preserve authoritative scoring and timely bot progression.
 - Coalesce broadcast bursts and prevent overlapping state reads. Back off on failures; do not add high-frequency background polling.
 - Preserve release sources/assets in GitHub; Cloudflare deployment retention is not a backup. Record version/changelog and verify recovery before replacing stable releases.
 - Keep logging limited; never log credentials, player tokens or private answers. Static-asset hosting has no gameplay Worker to instrument; Supabase API failures require Supabase logs.

@@ -27,7 +27,7 @@ const browser=await chromium.launch({executablePath:process.env.MORTPLASH_CHROMI
 const errors=[];let intercepted=0,voteCalls=0;
 function ok(r){assert.equal(r.status,200,JSON.stringify(r));return r.data;}
 async function context({hostToken='',token='',code='',tv=false,width=390,uiLanguage='en'}={}) {
-  const c=await browser.newContext({viewport:tv?{width:1920,height:1080}:{width,height:844},deviceScaleFactor:1,reducedMotion:'reduce'});
+  const c=await browser.newContext({viewport:tv?{width:1920,height:1080}:{width,height:844},deviceScaleFactor:1,reducedMotion:'no-preference'});
   await c.addInitScript(({hostToken,token,code,uiLanguage})=> {
     // Init scripts also run on an initial opaque about:blank document.
     try {if(hostToken)sessionStorage.setItem('mortplash-host-session',hostToken);
@@ -63,8 +63,23 @@ async function make(humanCount,name){const h=await host(name),code=ok(await call
 async function writers(room){const all=await Promise.all(room.players.map(async p=>({p,s:ok(await call({action:'state',code:room.code},p))})));return all.filter(x=>x.s.me.canAnswer).map(x=>x.p);}
 async function voteAll(room){const active=ok(await call({action:'state',code:room.code},room.h));for(const p of room.players){const own=ok(await call({action:'state',code:room.code},p));if(own.matchup?.canVote&&!own.me.vote)ok(await call({action:'vote',code:room.code,expectedRound:own.room.round,matchupId:own.matchup.id,answerId:active.answers[0].id},p));}}
 try{
- const h=await host('SpinBrowser'),code=ok(await call({action:'create',botCount:4},h)).code;const display=ok(await call({action:'screen_link',code},h));
- const hc=await context({hostToken:h.hostToken,uiLanguage:'nb'}),admin=await hc.newPage();await admin.goto(origin+'/?room='+code);await admin.getByRole('button',{name:'Start spillet',exact:true}).click();await admin.locator('.theme-spin').waitFor();await admin.screenshot({path:path.join(output,'theme-spin-mobile.png')});
- const tc=await context({tv:true,uiLanguage:'en'}),tv=await tc.newPage();await tv.goto(`${origin}/screen?room=${code}#${display.screenToken}`);await tv.locator('.theme-spin').waitFor();await tv.getByRole('img',{name:'THEME SPIN',exact:true}).waitFor();await tv.screenshot({path:path.join(output,'theme-spin-tv.png')});
- await admin.locator('.spin-landed').waitFor({timeout:10000});assert.equal(await admin.locator('.spin-plaque').innerText(),await tv.locator('.spin-plaque').innerText());await admin.screenshot({path:path.join(output,'theme-spin-landed.png')});await admin.locator('.theme-spin').waitFor({state:'detached',timeout:10000});await admin.locator('main[data-phase=write]').waitFor();assert.deepEqual(errors,[]);console.log('PASS: host starts draw, synchronized mobile/TV logos, English title, reveal and automatic writing transition without errors.');await hc.close();await tc.close();
+ const h=await host('SpinBrowser'),code=ok(await call({action:'create',botCount:4},h)).code;
+ const display=ok(await call({action:'screen_link',code},h));
+ const hc=await context({hostToken:h.hostToken,uiLanguage:'nb'}),admin=await hc.newPage();
+ const tc=await context({tv:true,uiLanguage:'en'}),tv=await tc.newPage();
+ for(const p of [admin,tv]){await p.goto(`${origin}/host?room=${code}#${display.screenToken}`);await p.locator('.royal-skip').click();await p.locator('.tv-player-list').waitFor();}
+ await admin.getByRole('button',{name:'Start spillet',exact:true}).click();
+ await Promise.all([admin,tv].map(p=>p.locator('.theme-spin').waitFor({timeout:16000})));
+ const positions=[];
+ for(let i=0;i<4;i++){positions.push(await admin.locator('.spin-cell').nth(1).getAttribute('style'));await admin.waitForTimeout(170);}
+ assert.ok(new Set(positions).size>1,'Reel actually moves between frames');
+
+ await tv.getByRole('img',{name:'THEME SPIN',exact:true}).waitFor();
+ await Promise.all([admin,tv].map(p=>p.locator('.spin-landed').waitFor({timeout:10000})));
+ assert.equal(await admin.locator('.spin-plaque').innerText(),await tv.locator('.spin-plaque').innerText());
+ assert.equal((await admin.locator('.spin-cell').nth(1).locator('svg').getAttribute('aria-label')).toLowerCase(),(await admin.locator('.spin-plaque').innerText()).toLowerCase());
+ await admin.emulateMedia({reducedMotion:'reduce'});assert.equal(await admin.locator('.spin-cell').nth(1).locator('svg').getAttribute('aria-label'),await tv.locator('.spin-cell').nth(1).locator('svg').getAttribute('aria-label'));
+ await admin.locator('.theme-spin').waitFor({state:'detached',timeout:10000});await admin.locator('main[data-phase=write]').waitFor();
+ assert.deepEqual(errors,[]);console.log('PASS: host starts draw, actual reel movement, synchronized mobile/TV landing, English title and automatic writing transition without errors.');
+ await hc.close();await tc.close();
 }catch(e){console.error(e.stack,errors);process.exitCode=1;}finally{await browser.close();await db.close();await new Promise(r=>server.close(r));}

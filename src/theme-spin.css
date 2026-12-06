@@ -9,3 +9,6 @@
 @keyframes reel-jolt{from{transform:translateY(-30%);opacity:.5}to{transform:translateY(0);opacity:1}}@keyframes reel-reveal{from{transform:scale(.7)}to{transform:scale(1)}}@keyframes spin-confetti{from{transform:translateY(-80px) rotate(0);opacity:1}to{transform:translateY(420px) rotate(540deg);opacity:0}}
 @media(max-width:600px){.spin-stage{width:100vw}.spin-title{width:90%;margin-bottom:6%}.spin-machine{width:100%;margin-left:0}.spin-stage p{margin-top:8%}.spin-plaque{font-size:clamp(12px,3.1vw,19px)}}
 @media(prefers-reduced-motion:reduce){.spin-selection,.spin-confetti i{animation:none!important}.spin-neighbour{filter:none}}
+
+/* One continuous reel; the old per-logo jolt reset at each speed change. */
+.spin-reel{position:absolute;top:20%;left:0;width:100%;height:60%}.spin-cell{position:absolute;inset:0;display:grid;place-items:center}.spin-cell .theme-logo{width:100%;height:100%;margin:0}

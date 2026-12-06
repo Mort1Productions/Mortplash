@@ -4,7 +4,7 @@ import { createHash, randomBytes } from 'node:crypto';
 const { PGlite } = await import(process.env.MORTPLASH_PGLITE_MODULE || '@electric-sql/pglite');
 const root = new URL('../', import.meta.url);
 export const hash = value => createHash('md5').update(value).digest('hex').repeat(2);
-export async function createLocalDb({flow=false,party=false,remix=false,studio=false}={}) {
+export async function createLocalDb({flow=false,party=false,remix=false,studio=false,traffic=true}={}) {
   const db = new PGlite();
   // PGlite omits pgcrypto and Supabase Realtime. These fixture-only substitutes
   // exercise game authorization and state transitions, not crypto or broadcasts.
@@ -39,6 +39,7 @@ export async function createLocalDb({flow=false,party=false,remix=false,studio=f
   if(studio)await db.exec(await readFile(new URL('backend/inactivity-update.sql',root),'utf8'));
   if(studio)await db.exec(await readFile(new URL('backend/minigame-bots-update.sql',root),'utf8'));
   if(studio)await db.exec(await readFile(new URL('backend/highscores-update.sql',root),'utf8'));
+  if(studio&&traffic)await db.exec(await readFile(new URL('backend/traffic-update.sql',root),'utf8'));
   const gateway = randomBytes(32).toString('hex');
   await db.query("insert into mortplash_private.settings(key,value) values('web_gateway_key',$1),('gateway_sha256',$2)", [gateway,hash(gateway)]);
   async function call(body, { hostToken='', token='',clientIp='local-test' }={}) {
