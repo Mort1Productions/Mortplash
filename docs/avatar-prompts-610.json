@@ -1,0 +1,62 @@
+[
+  {
+    "id": 18,
+    "key": "dragon",
+    "prompt": "Use case: stylized-concept. Production game avatar animation, ONE horizontal 3:1 sprite strip with exactly three equally sized square cells. Reference image is style reference only: match its cute rounded poo silhouette, bold dark-burgundy outlines, big expressive eyes, clean simple glossy cartoon shading. New character: a purple dragon poo with tiny horns, teal wings and a friendly tooth; wings lift then lower. Frame1 neutral friendly open-eyed pose, frame2 the first specified movement, frame3 the second specified movement. Three different poses of the SAME character, same body size, center and baseline. Tiny subtle motion, no morphing or costume changes. Complete character fits inside each square with transparent margins. True transparent background. No white backdrop, shadows, ground, panels, text, borders or unrelated sparkles. Each open eye has exactly one pupil. Keep details chunky and readable at 64px. Preserve all three complete silhouettes.",
+    "asset": "public/avatars/poo/idle/dragon.webp"
+  },
+  {
+    "id": 19,
+    "key": "knight",
+    "prompt": "Use case: stylized-concept. Production game avatar animation, ONE horizontal 3:1 sprite strip with exactly three equally sized square cells. Reference image is style reference only: match its cute rounded poo silhouette, bold dark-burgundy outlines, big expressive eyes, clean simple glossy cartoon shading. New character: a chocolate knight poo with a silver helmet and blue plume; helmet visor lifts halfway then lowers slightly. Frame1 neutral friendly open-eyed pose, frame2 the first specified movement, frame3 the second specified movement. Three different poses of the SAME character, same body size, center and baseline. Tiny subtle motion, no morphing or costume changes. Complete character fits inside each square with transparent margins. True transparent background. No white backdrop, shadows, ground, panels, text, borders or unrelated sparkles. Each open eye has exactly one pupil. Keep details chunky and readable at 64px. Preserve all three complete silhouettes.",
+    "asset": "public/avatars/poo/idle/knight.webp"
+  },
+  {
+    "id": 20,
+    "key": "doctor",
+    "prompt": "Use case: stylized-concept. Production game avatar animation, ONE horizontal 3:1 sprite strip with exactly three equally sized square cells. Reference image is style reference only: match its cute rounded poo silhouette, bold dark-burgundy outlines, big expressive eyes, clean simple glossy cartoon shading. New character: a chocolate doctor poo with a white head mirror and teal collar; eyebrows lift then give a reassuring smile. Frame1 neutral friendly open-eyed pose, frame2 the first specified movement, frame3 the second specified movement. Three different poses of the SAME character, same body size, center and baseline. Tiny subtle motion, no morphing or costume changes. Complete character fits inside each square with transparent margins. True transparent background. No white backdrop, shadows, ground, panels, text, borders or unrelated sparkles. Each open eye has exactly one pupil. Keep details chunky and readable at 64px. Preserve all three complete silhouettes.",
+    "asset": "public/avatars/poo/idle/doctor.webp"
+  },
+  {
+    "id": 21,
+    "key": "detective",
+    "prompt": "Use case: stylized-concept. Production game avatar animation, ONE horizontal 3:1 sprite strip with exactly three equally sized square cells. Reference image is style reference only: match its cute rounded poo silhouette, bold dark-burgundy outlines, big expressive eyes, clean simple glossy cartoon shading. New character: a chocolate detective poo with tan deerstalker hat and tiny magnifying glass beside its cheek; eyes glance left then right. Frame1 neutral friendly open-eyed pose, frame2 the first specified movement, frame3 the second specified movement. Three different poses of the SAME character, same body size, center and baseline. Tiny subtle motion, no morphing or costume changes. Complete character fits inside each square with transparent margins. True transparent background. No white backdrop, shadows, ground, panels, text, borders or unrelated sparkles. Each open eye has exactly one pupil. Keep details chunky and readable at 64px. Preserve all three complete silhouettes.",
+    "asset": "public/avatars/poo/idle/detective.webp"
+  },
+  {
+    "id": 22,
+    "key": "dj",
+    "prompt": "Use case: stylized-concept. Production game avatar animation, ONE horizontal 3:1 sprite strip with exactly three equally sized square cells. Reference image is style reference only: match its cute rounded poo silhouette, bold dark-burgundy outlines, big expressive eyes, clean simple glossy cartoon shading. New character: a chocolate DJ poo with turquoise headphones and purple cap; headphones and head tilt left then right. Frame1 neutral friendly open-eyed pose, frame2 the first specified movement, frame3 the second specified movement. Three different poses of the SAME character, same body size, center and baseline. Tiny subtle motion, no morphing or costume changes. Complete character fits inside each square with transparent margins. True transparent background. No white backdrop, shadows, ground, panels, text, borders or unrelated sparkles. Each open eye has exactly one pupil. Keep details chunky and readable at 64px. Preserve all three complete silhouettes.",
+    "asset": "public/avatars/poo/idle/dj.webp"
+  },
+  {
+    "id": 23,
+    "key": "octopus",
+    "prompt": "Use case: stylized-concept. Production game avatar animation, ONE horizontal 3:1 sprite strip with exactly three equally sized square cells. Reference image is style reference only: match its cute rounded poo silhouette, bold dark-burgundy outlines, big expressive eyes, clean simple glossy cartoon shading. New character: a coral pink octopus poo with little curled tentacles at its base; two tentacles curl then relax. Frame1 neutral friendly open-eyed pose, frame2 the first specified movement, frame3 the second specified movement. Three different poses of the SAME character, same body size, center and baseline. Tiny subtle motion, no morphing or costume changes. Complete character fits inside each square with transparent margins. True transparent background. No white backdrop, shadows, ground, panels, text, borders or unrelated sparkles. Each open eye has exactly one pupil. Keep details chunky and readable at 64px. Preserve all three complete silhouettes.",
+    "asset": "public/avatars/poo/idle/octopus.webp"
+  },
+  {
+    "id": 24,
+    "key": "samurai",
+    "prompt": "Use case: stylized-concept. Production game avatar animation, ONE horizontal 3:1 sprite strip with exactly three equally sized square cells. Reference image is style reference only: match its cute rounded poo silhouette, bold dark-burgundy outlines, big expressive eyes, clean simple glossy cartoon shading. New character: a chocolate samurai poo with a red kabuto helmet and gold crescent crest; gently nod then return. Frame1 neutral friendly open-eyed pose, frame2 the first specified movement, frame3 the second specified movement. Three different poses of the SAME character, same body size, center and baseline. Tiny subtle motion, no morphing or costume changes. Complete character fits inside each square with transparent margins. True transparent background. No white backdrop, shadows, ground, panels, text, borders or unrelated sparkles. Each open eye has exactly one pupil. Keep details chunky and readable at 64px. Preserve all three complete silhouettes.",
+    "asset": "public/avatars/poo/idle/samurai.webp"
+  },
+  {
+    "id": 25,
+    "key": "clown",
+    "prompt": "Use case: stylized-concept. Production game avatar animation, ONE horizontal 3:1 sprite strip with exactly three equally sized square cells. Reference image is style reference only: match its cute rounded poo silhouette, bold dark-burgundy outlines, big expressive eyes, clean simple glossy cartoon shading. New character: a chocolate clown poo with a small red nose, turquoise bowtie and tiny orange hat; cheeks puff then laugh. Frame1 neutral friendly open-eyed pose, frame2 the first specified movement, frame3 the second specified movement. Three different poses of the SAME character, same body size, center and baseline. Tiny subtle motion, no morphing or costume changes. Complete character fits inside each square with transparent margins. True transparent background. No white backdrop, shadows, ground, panels, text, borders or unrelated sparkles. Each open eye has exactly one pupil. Keep details chunky and readable at 64px. Preserve all three complete silhouettes.",
+    "asset": "public/avatars/poo/idle/clown.webp"
+  },
+  {
+    "id": 26,
+    "key": "rockstar",
+    "prompt": "Use case: stylized-concept. Production game avatar animation, ONE horizontal 3:1 sprite strip with exactly three equally sized square cells. Reference image is style reference only: match its cute rounded poo silhouette, bold dark-burgundy outlines, big expressive eyes, clean simple glossy cartoon shading. New character: a chocolate rockstar poo with a purple lightning face marking and electric-blue spiky crest; crest sways left then right. Frame1 neutral friendly open-eyed pose, frame2 the first specified movement, frame3 the second specified movement. Three different poses of the SAME character, same body size, center and baseline. Tiny subtle motion, no morphing or costume changes. Complete character fits inside each square with transparent margins. True transparent background. No white backdrop, shadows, ground, panels, text, borders or unrelated sparkles. Each open eye has exactly one pupil. Keep details chunky and readable at 64px. Preserve all three complete silhouettes.",
+    "asset": "public/avatars/poo/idle/rockstar.webp"
+  },
+  {
+    "id": 27,
+    "key": "snowman",
+    "prompt": "Use case: stylized-concept. Production game avatar animation, ONE horizontal 3:1 sprite strip with exactly three equally sized square cells. Reference image is style reference only: match its cute rounded poo silhouette, bold dark-burgundy outlines, big expressive eyes, clean simple glossy cartoon shading. New character: a creamy snow-white snowman poo with a small carrot nose, coal eyes, red scarf and black top hat; scarf flutters then settles. Frame1 neutral friendly open-eyed pose, frame2 the first specified movement, frame3 the second specified movement. Three different poses of the SAME character, same body size, center and baseline. Tiny subtle motion, no morphing or costume changes. Complete character fits inside each square with transparent margins. True transparent background. No white backdrop, shadows, ground, panels, text, borders or unrelated sparkles. Each open eye has exactly one pupil. Keep details chunky and readable at 64px. Preserve all three complete silhouettes.",
+    "asset": "public/avatars/poo/idle/snowman.webp"
+  }
+]

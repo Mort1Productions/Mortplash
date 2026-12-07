@@ -1,0 +1,128 @@
+[
+  {
+    "id": "t0",
+    "name": "Harry Potter",
+    "atlas": 0,
+    "cell": 0
+  },
+  {
+    "id": "t1",
+    "name": "Ringenes Herre",
+    "atlas": 0,
+    "cell": 1
+  },
+  {
+    "id": "t2",
+    "name": "Star Wars",
+    "atlas": 0,
+    "cell": 2
+  },
+  {
+    "id": "t3",
+    "name": "Dungeons & Dragons",
+    "atlas": 0,
+    "cell": 3
+  },
+  {
+    "id": "t4",
+    "name": "Gaming",
+    "atlas": 0,
+    "cell": 4
+  },
+  {
+    "id": "t5",
+    "name": "Pokémon",
+    "atlas": 0,
+    "cell": 5
+  },
+  {
+    "id": "t6",
+    "name": "Superhelter",
+    "atlas": 0,
+    "cell": 6
+  },
+  {
+    "id": "t7",
+    "name": "Science fiction",
+    "atlas": 1,
+    "cell": 0
+  },
+  {
+    "id": "t8",
+    "name": "Fantasy",
+    "atlas": 1,
+    "cell": 1
+  },
+  {
+    "id": "t9",
+    "name": "Skrekkfilm",
+    "atlas": 1,
+    "cell": 2
+  },
+  {
+    "id": "t10",
+    "name": "Halloween",
+    "atlas": 1,
+    "cell": 3
+  },
+  {
+    "id": "t11",
+    "name": "Jul",
+    "atlas": 1,
+    "cell": 4
+  },
+  {
+    "id": "t12",
+    "name": "Påske",
+    "atlas": 1,
+    "cell": 5
+  },
+  {
+    "id": "t13",
+    "name": "Skole",
+    "atlas": 1,
+    "cell": 6
+  },
+  {
+    "id": "t14",
+    "name": "Kontoret",
+    "atlas": 2,
+    "cell": 0
+  },
+  {
+    "id": "t15",
+    "name": "Norsk hverdag",
+    "atlas": 2,
+    "cell": 1
+  },
+  {
+    "id": "t16",
+    "name": "Vikingtid",
+    "atlas": 2,
+    "cell": 2
+  },
+  {
+    "id": "t17",
+    "name": "Konspirasjoner",
+    "atlas": 2,
+    "cell": 3
+  },
+  {
+    "id": "t18",
+    "name": "Internett & memer",
+    "atlas": 2,
+    "cell": 4
+  },
+  {
+    "id": "t19",
+    "name": "Mortplash-universet",
+    "atlas": 2,
+    "cell": 5
+  },
+  {
+    "id": "t20",
+    "name": "Danmark",
+    "atlas": 2,
+    "cell": 6
+  }
+]

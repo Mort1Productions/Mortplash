@@ -1,4 +1,4 @@
-import themes from './themes.json';
+import themes from './theme-metadata.json';
 import bounds from './logo-bounds.json';
 import {useLocale} from './locale';
 export function themeName(id?:string){return themes.find(t=>t.id===id)?.name??'';}

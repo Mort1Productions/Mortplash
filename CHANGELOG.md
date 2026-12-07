@@ -4,6 +4,14 @@
 
 No unreleased changes.
 
+## 6.1.0 – 2026-12-07
+
+- Added glossy menu cards with gold edges, staggered light sweeps, subtle beams, press feedback and animated dropdowns. Preserved centred logo, mobile/TV layouts, reduced motion and hidden-tab pause.
+- Added ten animated poo avatars (dragon, knight, doctor, detective, DJ, octopus, samurai, clown, rockstar, snowman), bringing the bank to 28. Eight unique random choices retain saved selection; all previous art is preserved.
+- Added 30 paired Norwegian/English prompts to each of 21 themes and 30 classic prompts: 660 new question pairs. Existing theme questions and moderated user content remain intact.
+- Removed the 20-question selection limit. Room-seeded theme ordering makes the full pool reachable, avoids repeats in a cycle and keeps translations aligned.
+- Split browser theme metadata from the full question bank, reducing the main JavaScript download despite the extra content.
+
 ## 5.9.0 – 2026-12-06
 
 - Kept the opening clock offset when mounting the theme reel, preventing a freeze with older state snapshots. Fixed the theme reel jumping backwards at speed changes; use one continuous decelerating reel that lands on the server-selected theme.

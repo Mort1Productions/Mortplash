@@ -1,0 +1,30 @@
+/* Showmanship stays on navigation; gameplay remains calm. All motion is local. */
+.main-menu-card{position:relative;isolation:isolate;overflow:hidden;border:2px solid #ffe5a575;background:linear-gradient(145deg,#384568,#19283e 58%,#23344e);box-shadow:inset 0 1px 1px #fff8,inset 0 -2px 3px #0006,0 6px 0 #080e20,0 16px 30px #0005;animation:menu-arrive .65s cubic-bezier(.2,.8,.25,1.15) backwards;transition:transform .18s,box-shadow .18s,border-color .18s}
+.main-menu-card:nth-child(2){animation-delay:.12s}
+.main-menu-card.menu-play{background:linear-gradient(145deg,#fff0ae 0%,#ffd47a 20%,#ffad48 58%,#ed7836);border-color:#fff0b7;box-shadow:inset 0 2px 1px #fff9,inset 0 -3px 3px #a4433988,0 6px 0 #873b29,0 16px 30px #0005}
+.main-menu-card::before{content:"";position:absolute;inset:-60% -25%;z-index:-1;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#fff6 47%,#fff9 50%,#fff2 54%,transparent 65%);transform:translateX(-100%) rotate(-8deg);animation:menu-sheen 7.5s ease-in-out infinite}
+.main-menu-card:nth-child(2)::before{animation-delay:2.4s;animation-duration:9s}
+.main-menu-card::after{content:"";position:absolute;inset:4px;border:1px solid #fff3;border-radius:15px;pointer-events:none}
+.main-menu-card>svg{filter:drop-shadow(0 2px 1px #0003);flex-shrink:0}
+.main-menu-card>svg:last-child{transition:transform .18s}
+.main-menu-card:focus-visible{outline:3px solid #9ff4e8;outline-offset:5px}
+@media(hover:hover){.main-menu-card:hover{transform:translateY(-4px);border-color:#fff5c8;box-shadow:inset 0 1px 2px #fff8,0 9px 0 #080e20,0 18px 35px #ffbf5326}.main-menu-card:hover>svg:last-child{transform:translateX(4px)}}
+.main-menu-card:active{transform:translateY(4px) scale(.99);box-shadow:inset 0 2px 4px #0003,0 1px 0 #602b25}
+.main-menu-shell::before,.main-menu-shell::after{content:"";position:absolute;pointer-events:none;z-index:-1;top:-30vh;width:32%;height:115vh;opacity:.22;transform-origin:50% 0;background:linear-gradient(#ffe8a100, #ffe8a122 55%,transparent);clip-path:polygon(43% 0,57% 0,100% 100%,0 100%);animation:menu-light 17s ease-in-out infinite alternate}
+.main-menu-shell::before{left:-15%;--beam-from:-22deg;--beam-to:20deg}.main-menu-shell::after{right:-15%;--beam-from:24deg;--beam-to:-18deg;animation-delay:-8s}
+:is(.entry-menu>div,.host-menu .tv-tools,.host-admin-dialog){border-color:#ffdd8d88;background:linear-gradient(145deg,#2a3450f7,#122139fa);box-shadow:inset 0 1px 0 #fff3,0 18px 40px #0008}
+:is(.entry-menu[open]>div,.host-menu[open] .tv-tools,.host-admin-dialog[open]){animation:menu-unfold .2s ease-out both;transform-origin:top right}
+:is(.entry-menu,.host-menu)>summary{border:1px solid #ffe4a866;box-shadow:inset 0 1px 0 #fff3,0 3px 8px #0004;background:linear-gradient(145deg,#364360,#162139);border-radius:12px;transition:background .16s,transform .16s}
+:is(.entry-menu,.host-menu)>summary:active{transform:scale(.95)}
+:is(.entry-menu,.host-menu)[open]>summary{border-color:#ffe08b;color:#ffe08b}
+:is(.main-menu-tools,.tv-tools,.entry-menu,.host-admin-dialog) :is(button,a,select):focus-visible{outline:2px solid #a9f4df;outline-offset:3px}
+.host-admin-dialog .button.primary,.join-card>.button{background:linear-gradient(155deg,#ffdd88,#ffb052 42%,#ff823d);box-shadow:inset 0 1px 0 #fff8,0 4px 0 #823d29;transition:transform .15s,box-shadow .15s}
+.host-admin-dialog .button.primary:active,.join-card>.button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 #fff5,0 1px 0 #823d29}
+@keyframes menu-arrive{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes menu-sheen{0%,72%{transform:translateX(-100%) rotate(-8deg)}92%,100%{transform:translateX(100%) rotate(-8deg)}}
+@keyframes menu-unfold{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes menu-light{from{transform:rotate(var(--beam-from))}to{transform:rotate(var(--beam-to))}}
+html[data-motion-paused] .main-menu-card,html[data-motion-paused] .main-menu-card::before,html[data-motion-paused] .main-menu-shell::before,html[data-motion-paused] .main-menu-shell::after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.main-menu-card,.main-menu-card::before,.main-menu-shell::before,.main-menu-shell::after,.entry-menu[open]>div,.host-menu[open] .tv-tools,.host-admin-dialog[open]{animation:none!important}.main-menu-card::before{display:none}.main-menu-card,.main-menu-card>svg:last-child,.entry-menu>summary,.host-menu>summary,.join-card>.button{transition:none}}
+
+.main-menu{overflow:hidden}

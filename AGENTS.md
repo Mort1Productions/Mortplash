@@ -17,7 +17,7 @@
 
 ## Active avatar set
 
-- The original ten poo characters plus eight new characters are active (18 total), each with a slow three-frame idle sprite. Respect reduced motion and hidden-tab pause. Show eight random choices and pin saved selection.
+- The original eighteen poo characters plus ten new characters are active (28 total), each with a slow three-frame idle sprite. Respect reduced motion and hidden-tab pause. Show eight random choices and pin saved selection.
 - Keep all colleague/Mort1 face files intact in `public/avatars/colleagues/` and `public/avatars/memes/`. Their original catalogs are retained in `src/face-avatar-catalog.ts` and `src/face-avatar-files.ts` for switching back.
 - Never delete or overwrite retained faces when changing the active set. Map old IDs for display without rewriting database data.
 
@@ -38,3 +38,9 @@
 - Preserve release sources/assets in GitHub; Cloudflare deployment retention is not a backup. Record version/changelog and verify recovery before replacing stable releases.
 - Keep logging limited; never log credentials, player tokens or private answers. Static-asset hosting has no gameplay Worker to instrument; Supabase API failures require Supabase logs.
 - Check Cloudflare request analytics and Supabase Edge Function usage separately before proposing a paid plan. Do not add API polling just to monitor usage.
+
+## Theme and menu content
+
+- Keep question banks in `src/themes.json` and `src/content-additions-610.json`; browser navigation imports only `theme-metadata.json` to avoid downloading all questions. Maintain paired Norwegian/English ordering.
+- New prompts must append without overwriting existing or user-edited data; migrations must be repeatable. Theme selection uses a room-seeded ordering so every question is reachable and translations stay paired.
+- Keep shiny menu motion local and restrained during gameplay; support reduced motion and hidden-tab pause.

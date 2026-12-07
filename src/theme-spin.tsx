@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useState} from 'react';
 import {createPortal} from 'react-dom';
-import themes from './themes.json';
+import themes from './theme-metadata.json';
 import {ThemeBadge} from './theme-picker';
 import {useLocale} from './locale';
 import type {State} from './game-types';

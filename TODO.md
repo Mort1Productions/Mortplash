@@ -1,5 +1,11 @@
 # Mortplash – Oppgavebank
 
+## Utført i v6.1.0
+
+- [x] Blankere og mer animerte menyer, med redusert bevegelse og skjult-fane-pause.
+- [x] Ti nye animerte bæsj-avatarer, 28 totalt, fortsatt åtte tilfeldige valg.
+- [x] Tretti nye spørsmål per tema og i vanlig bank, 660 nye par på norsk/engelsk. Hele temabanken kan nå trekkes; eksisterende innhold beholdes.
+
 ## Implementert i v5.9.0 – klarsignal 2026-12-06
 
 - [x] Stopp lobbyens feedback-loop og aktivitet-only broadcasts.

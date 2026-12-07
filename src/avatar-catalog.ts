@@ -18,6 +18,16 @@ export const avatarOptions:readonly AvatarOption[]=[
  {id:15,key:'robot',name:'Robot',nb:'Roboten',family:'poo'},
  {id:16,key:'vampire',name:'Vampire',nb:'Vampyren',family:'poo'},
  {id:17,key:'bee',name:'Bee',nb:'Bien',family:'poo'},
+ {id:18,key:'dragon',name:'Dragon',nb:'Dragen',family:'poo'},
+ {id:19,key:'knight',name:'Knight',nb:'Ridderen',family:'poo'},
+ {id:20,key:'doctor',name:'Doctor',nb:'Legen',family:'poo'},
+ {id:21,key:'detective',name:'Detective',nb:'Detektiven',family:'poo'},
+ {id:22,key:'dj',name:'DJ',nb:'DJ-en',family:'poo'},
+ {id:23,key:'octopus',name:'Octopus',nb:'Blekkspruten',family:'poo'},
+ {id:24,key:'samurai',name:'Samurai',nb:'Samuraien',family:'poo'},
+ {id:25,key:'clown',name:'Clown',nb:'Klovnen',family:'poo'},
+ {id:26,key:'rockstar',name:'Rockstar',nb:'Rockestjernen',family:'poo'},
+ {id:27,key:'snowman',name:'Snowman',nb:'Snømannen',family:'poo'},
 ];
 export const isAvatarId=(value:unknown):value is number=>typeof value==='number'&&Number.isInteger(value)&&value>=0&&value<avatarOptions.length;
 export function getAvatar(id?:number|null,slot=0):AvatarOption{
