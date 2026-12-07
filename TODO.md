@@ -1,5 +1,16 @@
 # Mortplash – Oppgavebank
 
+## Implementert i v6.1.2 – etter gjennomgang
+
+- [x] Eierens bekreftede avbryting fungerer også under runde-/minispillresultater; vanlig resultatpause og highscore-beskyttelse beholdes.
+- [x] Botfremdrift planlegges ved neste botgruppe, også med frisk Realtime.
+- [x] Ett tomt oppdateringssignal per botgruppe som endrer svar/stemmer; ingen signaler ved uendret status.
+- [x] Hengende API-kall og responsinnhold har 15 sekunders tidsfrist; ingen automatisk gjentaking av svar/stemmer.
+- [x] Eierens avbrytknapp er tilgjengelig over oppstart og tematrekning; delt TV-lenke har ingen slik tilgang.
+- [x] Controller-/studio-tester oppdatert til gjeldende regler; nye tester dekker de bekreftede feilene.
+
+Opprinnelig bevis og avgrensning: `docs/audit-6.1.1.md`.
+
 ## Utført i v6.1.1
 
 - [x] Temalogoer klippes eksplisitt til eget motiv; nabologoer vises ikke i hjulets brede felt.

@@ -4,6 +4,13 @@
 
 No unreleased changes.
 
+## 6.1.2 – 2026-12-07
+
+- Allow the owner to cancel in every active phase, including locked results, with immediate stopped presentation and explicit abort exclusion from highscores. Add an owner-only stop control above the opening/theme draw.
+- Return the next pending bot batch time and schedule a single status read even with healthy Realtime; preserve coalescing, hidden-tab pause, backoff and minigame leases. Bot answer/vote batches emit one empty invalidation only when rows change.
+- Bound API connection/body waits to 15 seconds without automatic mutation retries. Maintain Norwegian/English timeout feedback.
+- Update controller/studio fixtures for current inactivity/start rules; add phase cancellation, timeout/recovery and real-time healthy-channel bot regression tests.
+
 ## 6.1.1 – 2026-12-07
 
 - Explicitly clip each theme atlas image to its own artwork bounds so neighbouring logos cannot leak into the reel or other wide logo slots. Increase local reel clock updates to 30 Hz and pause them when hidden. Hide frozen confetti under reduced motion.

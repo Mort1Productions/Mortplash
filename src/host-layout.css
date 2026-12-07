@@ -25,3 +25,6 @@ html[data-round-viewport] .round-meta{margin-right:0}
 .tv-display[data-phase=write] .tv-status .tv-big-timer,.tv-display[data-phase=vote] .tv-status .tv-big-timer{flex-basis:76px;width:76px;height:76px}
 .tv-display[data-phase=write] .tv-big-timer>strong,.tv-display[data-phase=vote] .tv-big-timer>strong{font-size:26px}
 .tv-display[data-phase=write] .tv-big-timer>small,.tv-display[data-phase=vote] .tv-big-timer>small{font-size:8px}
+
+/* Owner-only emergency control remains above both opening overlays. */
+.host-start-stop{position:fixed;z-index:190;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));padding:10px 16px;border-radius:24px;border:1px solid #ffe3a788;background:#152139ee;color:#fff0c7;font:inherit;cursor:pointer}.host-start-stop:focus-visible{outline:2px solid #a9f4df;outline-offset:3px}.host-start-stop:disabled{opacity:.6}

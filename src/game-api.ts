@@ -1,3 +1,4 @@
+import {requestJson} from './request-json';
 import { supabaseUrl, publishableKey, apiEndpoint } from "./config";
 
 const HOST_SESSION = "mortplash-host-session";
@@ -25,12 +26,11 @@ export async function gameApi<T = { token?: string; code: string; nickname?: str
   const previous=roomStates.get(stateKey);
   if(stateRead){window.dispatchEvent(new CustomEvent('mortplash-read-start',{detail:{code:room}}));}
   if(stateRead&&actionStates.has(stateKey)){const state=actionStates.get(stateKey);actionStates.delete(stateKey);roomStates.set(stateKey,state);return state as T;}
-  const response = await fetch(apiEndpoint, {
+  const {response,json} = await requestJson(apiEndpoint, {
     method: "POST", cache: "no-store", credentials: "omit",
     headers: { "Content-Type": "application/json", apikey: publishableKey, ...(player ? { Authorization: "Bearer " + player } : {}), ...(host ? { "x-mortplash-host": host } : {}) },
     body: JSON.stringify({ action: action || (room ? "state" : "session"), code: room, ...data, flowVersion: 4, ...(stateRead&&previous?.room?.phase==='mini'?{miniOnly:true,syncClient}:{}), ...((player||action==='join')?{highscoreKey:highscoreKey()}:{} ) }),
   });
-  const json = await response.json() as T & { error?: string; hostToken?: string; realtime?: { url: string; key: string }; room?: { prompt?: string | null; questionText?: string | null } };
   if (!response.ok) throw Object.assign(new Error(json.error || "Please try again shortly."), { status: response.status });
   // The gateway still resolves legacy English IDs; localized text comes from
   // the database so that the existing gateway can be retained unchanged.

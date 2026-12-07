@@ -10,10 +10,11 @@ try{
  assert.equal(ok(await call({action:'state',code},h)).room.phase,'finished');
  await db.exec('select mortplash_private.cleanup_finished_rooms()');
  assert.equal((await db.query('select count(*)::int n from mortplash_private.rooms where code=$1',[code])).rows[0].n,1);
- await db.query('update mortplash_private.rooms set finished_at=finished_at-3600001 where code=$1',[code]);
+ await db.query('update mortplash_private.rooms set last_activity_at=last_activity_at-1800001 where code=$1',[code]);
  await db.exec('select mortplash_private.cleanup_finished_rooms()');
  assert.equal((await db.query('select count(*)::int n from mortplash_private.rooms where code=$1',[code])).rows[0].n,0);
  const next=ok(await call({action:'create',botCount:4},h)).code;ok(await call({action:'start',code:next},h));
+ await db.query('select mortplash_private.remix_begin($1,1)',[next]);
  const bank=(await db.query('select remix_data from mortplash_private.rooms where code=$1',[next])).rows[0].remix_data;
  assert.ok(JSON.stringify(bank).includes('evighetskatt'));
  assert.ok(ok(await call({action:'word_admin'},h)).words.some(w=>w.content==='evighetskatt')); 

@@ -15,12 +15,12 @@ export function useRoundPresentation(game:State|null) {
   const [now,setNow]=useState(Date.now());
   function adopt(previous:Presentation,next:State|null):Presentation {
     const time=Date.now(),key=resultKey(next);
-    if(previous.key && previous.state?.room.code===next?.room.code && key!==previous.key && time<previous.startedAt+ROUND_REVEAL_MS)return previous;
+    if(!next?.room.aborted && previous.key && previous.state?.room.code===next?.room.code && key!==previous.key && time<previous.startedAt+ROUND_REVEAL_MS)return previous;
     return {state:next,key,startedAt:key===previous.key ? previous.startedAt : time,receivedAt:time};
   }
   // Adopt normal input immediately, so controlled lobby fields do not briefly
   // revert to an old snapshot. Only an unfinished result reveal is buffered.
-  const canAdopt=!view.key || view.state?.room.code!==game?.room.code || resultKey(game)===view.key || Date.now()>=view.startedAt+ROUND_REVEAL_MS;
+  const canAdopt=game?.room.aborted || !view.key || view.state?.room.code!==game?.room.code || resultKey(game)===view.key || Date.now()>=view.startedAt+ROUND_REVEAL_MS;
   if(view.state!==game && canAdopt)setView(adopt(view,game));
   useEffect(()=>{
     if(!view.key)return;

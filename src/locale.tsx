@@ -59,6 +59,7 @@ const errors:Record<string,string>={
   'The cat is resting. Answer first and wait for writing time.':'Katten hviler. Svar først, og kos med katten mens andre skriver.',
 
   'Round results are shown for at least 10 seconds.':'Runderesultatet vises i minst 10 sekunder.',
+  'The connection timed out. Please try again.':'Tilkoblingen tok for lang tid. Prøv igjen.',
   'Could not connect.':'Kunne ikke koble til.',
   'Please try again shortly.':'Prøv igjen om litt.',
   'Pick an avatar before joining.':'Velg en figur før du blir med.',
