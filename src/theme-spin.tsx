@@ -16,7 +16,7 @@ export function ThemeSpin({state,clockOffset}:{state:State;clockOffset?:number})
  useEffect(()=>{const m=matchMedia('(prefers-reduced-motion: reduce)'),change=()=>setReduced(m.matches);m.addEventListener('change',change);return()=>m.removeEventListener('change',change);},[]);
  const position=themeReelPosition(elapsed,themes.length,selected),whole=Math.floor(position),fraction=position-whole;
  const index=(landed||reduced)?selected:whole%themes.length;
- useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),60);return()=>clearInterval(timer);},[]);
+ useEffect(()=>{const timer=setInterval(()=>{if(!document.hidden)setNow(Date.now());},1000/30);return()=>clearInterval(timer);},[]);
  useEffect(()=>{if(!document.hidden)window.dispatchEvent(new CustomEvent('mortplash-mini',{detail:{kind:landed?'spinReveal':'spinTick'}}));},[index,landed]);
  return createPortal(<section className={'theme-spin '+(landed?'spin-landed':'spin-rolling')} role="status" aria-label={t('Tema-trekning','Theme spin')}>
  <div className="spin-stage"><div className="spin-title" style={{backgroundPosition:language==='nb'?'center top':'center bottom'}} role="img" aria-label={t('TEMA-TREKNING','THEME SPIN')}/>

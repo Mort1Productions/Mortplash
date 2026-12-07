@@ -1,5 +1,11 @@
 # Mortplash – Oppgavebank
 
+## Utført i v6.1.1
+
+- [x] Temalogoer klippes eksplisitt til eget motiv; nabologoer vises ikke i hjulets brede felt.
+- [x] Blank stil og animerte høylys dekker også vertsinnlogging, romoppretting og romlisten.
+- [x] Rundelogoer vurdert: Duell skiller seg mest ut med mørke menneskesilhuetter. Ny illustrasjon og rydding av små bildefragmenter er forslag, ikke utførte grafikkendringer.
+
 ## Utført i v6.1.0
 
 - [x] Blankere og mer animerte menyer, med redusert bevegelse og skjult-fane-pause.

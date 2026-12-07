@@ -29,7 +29,7 @@ try{
   if(lang==='nb'&&[390,1280].includes(width))await p.screenshot({path:`qa/shiny-menu-${width}.png`,animations:'disabled'});
   await p.locator('a[href="/play"]').click();await p.locator('.royal-skip').click();await p.locator('.join-card').waitFor();
   await p.locator('.entry-menu summary').click();assert.ok(await p.getByLabel('Språk / Language').isVisible());
-  await c.close();
+  await p.goto(origin+'/host?view=admin');await p.locator('.royal-skip').click();await p.locator('.host-screen .button.primary').waitFor();assert.equal(await p.locator('.host-screen .button.primary').evaluate(e=>getComputedStyle(e,'::before').display),'none');if(lang==='nb'&&width===390)await p.screenshot({path:'qa/shiny-host-login.png',animations:'disabled'});await p.emulateMedia({reducedMotion:'no-preference'});assert.equal(await p.locator('.host-screen .button.primary').evaluate(e=>getComputedStyle(e,'::before').animationName),'menu-sheen');await c.close();
  }
  assert.deepEqual(errors,[]);console.log('PASS: glossy menus in both languages at phone/desktop/TV widths; logo centred, hover/paused/reduced motion, /play navigation and language menu');
 }catch(e){console.error(e.stack);process.exitCode=1;}finally{await browser.close();await new Promise(r=>server.close(r));}

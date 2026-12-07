@@ -4,6 +4,12 @@
 
 No unreleased changes.
 
+## 6.1.1 – 2026-12-07
+
+- Explicitly clip each theme atlas image to its own artwork bounds so neighbouring logos cannot leak into the reel or other wide logo slots. Increase local reel clock updates to 30 Hz and pause them when hidden. Hide frozen confetti under reduced motion.
+- Extend glossy panels, animated primary-button highlights and selected/focused controls to standalone host login, room creation and recent rooms; retain readable input colours and reduced-motion support.
+- Reviewed round-logo consistency. Illustration redesigns and cleaning tiny atlas-edge fragments remain suggestions; existing artwork is preserved.
+
 ## 6.1.0 – 2026-12-07
 
 - Added glossy menu cards with gold edges, staggered light sweeps, subtle beams, press feedback and animated dropdowns. Preserved centred logo, mobile/TV layouts, reduced motion and hidden-tab pause.

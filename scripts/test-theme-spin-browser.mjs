@@ -70,6 +70,7 @@ try{
  for(const p of [admin,tv]){await p.goto(`${origin}/host?room=${code}#${display.screenToken}`);await p.locator('.royal-skip').click();await p.locator('.tv-player-list').waitFor();}
  await admin.getByRole('button',{name:'Start spillet',exact:true}).click();
  await Promise.all([admin,tv].map(p=>p.locator('.theme-spin').waitFor({timeout:16000})));
+ assert.ok(await admin.locator('.spin-cell svg image').evaluateAll(es=>es.every(e=>e.getAttribute('clip-path')?.startsWith('url(#theme-'))),'Atlas images explicitly clipped to their own logo');
  const positions=[];
  for(let i=0;i<4;i++){positions.push(await admin.locator('.spin-cell').nth(1).getAttribute('style'));await admin.waitForTimeout(170);}
  assert.ok(new Set(positions).size>1,'Reel actually moves between frames');
@@ -78,7 +79,8 @@ try{
  await Promise.all([admin,tv].map(p=>p.locator('.spin-landed').waitFor({timeout:10000})));
  assert.equal(await admin.locator('.spin-plaque').innerText(),await tv.locator('.spin-plaque').innerText());
  assert.equal((await admin.locator('.spin-cell').nth(1).locator('svg').getAttribute('aria-label')).toLowerCase(),(await admin.locator('.spin-plaque').innerText()).toLowerCase());
- await admin.emulateMedia({reducedMotion:'reduce'});assert.equal(await admin.locator('.spin-cell').nth(1).locator('svg').getAttribute('aria-label'),await tv.locator('.spin-cell').nth(1).locator('svg').getAttribute('aria-label'));
+ assert.equal(await admin.locator('.spin-cell').nth(1).locator('svg').getAttribute('aria-label'),await tv.locator('.spin-cell').nth(1).locator('svg').getAttribute('aria-label'));
+ await admin.emulateMedia({reducedMotion:'reduce'});assert.equal(await admin.locator('.spin-confetti').evaluate(e=>getComputedStyle(e).display),'none');
  await admin.locator('.theme-spin').waitFor({state:'detached',timeout:10000});await admin.locator('main[data-phase=write]').waitFor();
  assert.deepEqual(errors,[]);console.log('PASS: host starts draw, actual reel movement, synchronized mobile/TV landing, English title and automatic writing transition without errors.');
  await hc.close();await tc.close();
