@@ -43,3 +43,6 @@ html[data-motion-paused] .ambient-gradient:before{animation-play-state:paused}
 @keyframes avatar-idle{0%,100%{transform:translateX(0)}40%{transform:translateX(-33.333333%)}70%{transform:translateX(-66.666667%)}}
 html[data-motion-paused] .avatar-frames{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.player-avatar .avatar-frames{animation:none;transform:none}}
+
+/* Premium identity uses the same compact badge as bots, with warm gold. */
+.bot-label.premium-label{color:#ffe29a!important;background:#74500e66!important;border:1px solid #e5b75d80!important;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:3px;width:max-content;max-width:100%;font-weight:800}.player-avatar[data-premium]{outline:1.5px solid #eac45d;outline-offset:1px;border-radius:50%;filter:drop-shadow(0 0 4px #d5a33388)}

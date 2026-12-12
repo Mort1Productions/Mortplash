@@ -1,6 +1,6 @@
-export type Player = { id: string; slot: number; avatarId?: number; nickname: string; isBot?: boolean; isAutoBot?:boolean; isVip?:boolean; catPoints?:number; miniPoints?:number; resultGain?:number; score: number };
+export type Player = { id: string; slot: number; avatarId?: number; nickname: string; isBot?: boolean; isPremium?:boolean; isAutoBot?:boolean; isVip?:boolean; catPoints?:number; miniPoints?:number; resultGain?:number; score: number };
 export type Task = { id:string; index:number; prompt:string; answerCount:number; submitted:boolean; lines:string[]|null;secret?:string|null };
-export type Answer = { lines?:string[]; id: string; text: string; isOwn: boolean; matchupId?: string; playerId?: string; slot?: number; avatarId?: number; nickname?: string; isBot?: boolean; partnerName?:string;partnerId?:string; secret?:string; votes?: number };
+export type Answer = { lines?:string[]; id: string; text: string; isOwn: boolean; matchupId?: string; playerId?: string; slot?: number; avatarId?: number; nickname?: string; isBot?: boolean; isPremium?:boolean; partnerName?:string;partnerId?:string; secret?:string; votes?: number };
 export type Matchup = { id: string; index: number; count: number; size: number; isContestant: boolean; canVote: boolean };
 export type MatchupSummary = { id: string; index: number; size: number; prompt: string; skipped: boolean };
 export type State = {

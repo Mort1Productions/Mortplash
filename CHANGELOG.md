@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.7.0 – 2026-12-12
+
+- Hidden premium activation during joining: clean display name, gold identity badge and avatar accent.
+- Award a server-authoritative 5% bonus rounded per question and completed minigame; preserve the raw 300-point minigame finish threshold and record adjusted highscores.
+- Verify premium joining, all six special rounds and the 315-point reward for a perfect minigame with rollback-only API tests.
+
 ## 6.6.1 – 2026-12-12
 
 - Explode awarded score numbers into outward-spinning coins in the final second of question, round and minigame result reveals; retain total scores.
