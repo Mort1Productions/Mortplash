@@ -2,7 +2,7 @@
   "name": "mortplash",
   "compatibility_date": "2026-11-26",
   "assets": {
-    "directory": "./site",
+    "directory": "./dist/client",
     "not_found_handling": "single-page-application"
   },
   "observability": {
