@@ -8,7 +8,7 @@ export function useRoundViewport(active:boolean){
   const root=document.documentElement,shell=document.querySelector<HTMLElement>('.mort-app .mobile-shell');
   if(!shell)return;
   root.setAttribute('data-round-viewport','');
-  const savedScroll=window.scrollY;window.scrollTo(0,0);
+  window.scrollTo(0,0);
 
   const fit=()=>{
    const v=window.visualViewport,height=v?.height??innerHeight,width=v?.width??innerWidth;
@@ -24,6 +24,6 @@ export function useRoundViewport(active:boolean){
   const resize=new ResizeObserver(fit);resize.observe(shell);
   const content=new MutationObserver(fit);content.observe(shell,{childList:true,subtree:true,characterData:true});
   window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);window.visualViewport?.addEventListener('scroll',fit);fit();
-  return()=>{resize.disconnect();content.disconnect();window.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('scroll',fit);root.removeAttribute('data-round-viewport');root.removeAttribute('data-keyboard-compact');for(const key of ['height','width','top','left'])root.style.removeProperty('--visual-'+key);window.scrollTo(0,savedScroll);shell.style.removeProperty('--controller-scale');shell.style.removeProperty('--controller-top');};
+  return()=>{resize.disconnect();content.disconnect();window.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('scroll',fit);root.removeAttribute('data-round-viewport');root.removeAttribute('data-keyboard-compact');for(const key of ['height','width','top','left'])root.style.removeProperty('--visual-'+key);window.scrollTo(0,0);shell.style.removeProperty('--controller-scale');shell.style.removeProperty('--controller-top');};
  },[active]);
 }

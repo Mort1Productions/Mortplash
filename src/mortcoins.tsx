@@ -18,7 +18,7 @@ export function Mortcoin({className=''}:{className?:string}){
 }
 
 // One shared canvas for every award, independent of React rerenders.
-type Flight={anchor:HTMLSpanElement;start:number;count:number;final:boolean;compact:boolean};
+type Flight={anchor:HTMLSpanElement;start:number;count:number;final:boolean;compact:boolean;explode?:boolean};
 const flights=new Set<Flight>();
 let canvas:HTMLCanvasElement|null=null,raf=0;
 function coin(ctx:CanvasRenderingContext2D,x:number,y:number,r:number,angle:number){
@@ -43,14 +43,23 @@ function coin(ctx:CanvasRenderingContext2D,x:number,y:number,r:number,angle:numb
 function stop(){if(raf)cancelAnimationFrame(raf);raf=0;canvas?.remove();canvas=null;}
 function draw(){
  raf=0;if(!flights.size||!canvas){stop();return;}
- const d=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;
+ const d=Math.min(devicePixelRatio||1,2),rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height;
  if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);}
  const ctx=canvas.getContext('2d');if(!ctx){stop();return;}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
  const now=Date.now();
  for(const f of flights){
-  const elapsed=now-f.start;if(elapsed>COIN_REWARD_MS+500||!f.anchor.isConnected){flights.delete(f);continue;}
-  const box=f.anchor.parentElement?.getBoundingClientRect();if(!box||!box.width||document.hidden)continue;
-  const x=box.left+box.width/2,y=box.top+box.height/2,lite=f.compact||w<701;
+  const elapsed=now-f.start;if(elapsed>(f.explode?1000:COIN_REWARD_MS+500)||!f.anchor.isConnected){flights.delete(f);continue;}
+  const box=(f.explode?f.anchor.parentElement?.querySelector('.counting-number')??f.anchor.parentElement:f.anchor.parentElement)?.getBoundingClientRect();if(!box||!box.width||document.hidden)continue;
+  const x=box.left+box.width/2-rect.left,y=box.top+box.height/2-rect.top,lite=f.compact||w<701;
+  if(f.explode){
+   for(let i=0;i<f.count;i++){
+    const t=(elapsed-(i%5)*12)/900;if(t<0||t>1)continue;
+    const a=i*2.39996,dist=(lite?75:165)+(i%7)*(lite?13:32),travel=1-Math.pow(1-t,2);
+    ctx.globalAlpha=Math.min(1,(1-t)*4);
+    coin(ctx,x+Math.cos(a)*dist*travel,y+Math.sin(a)*dist*travel+100*t*t,(lite?7:12)+(i%3)*3,i*1.17+t*Math.PI*(2+i%3));
+   }
+   continue;
+  }
   for(let i=0;i<f.count;i++){
    const arrival=coinArrival(i,f.count)*COIN_REWARD_MS,duration=Math.min(1250,arrival),t=(elapsed-arrival+duration)/duration;
    if(t<0||t>1)continue;
@@ -73,5 +82,25 @@ export function CoinBurst({points,startedAt,final=false,compact=false}:{points:n
   if(!raf)raf=requestAnimationFrame(draw);
   return()=>{flights.delete(f);if(!flights.size)stop();};
  },[points,start,final,compact]);
+ return <span ref={anchor} className="mortcoin-anchor" aria-hidden="true"/>;
+}
+
+/** A separate outward burst, tied to the reveal deadline rather than the score count-up. */
+export function CoinExplosion({points,endsAt,compact=false}:{points:number;endsAt?:number;compact?:boolean}){
+ const anchor=useRef<HTMLSpanElement>(null);
+ useLayoutEffect(()=>{
+  if(!endsAt||points<=0||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const start=endsAt-1000;let flight:Flight|undefined;let number:Element|null|undefined;
+  const launch=()=>{
+   if(!anchor.current||Date.now()>=endsAt||document.hidden)return;
+   number=anchor.current.parentElement?.querySelector('.counting-number');number?.classList.add('coin-number-explode');
+   flight={anchor:anchor.current,start,count:compact||innerWidth<701?16:64,final:false,compact,explode:true};flights.add(flight);
+   if(!canvas){canvas=document.createElement('canvas');canvas.className='mortcoin-flight-layer';canvas.setAttribute('aria-hidden','true');document.body.appendChild(canvas);}
+   if(!raf)raf=requestAnimationFrame(draw);
+  };
+  const timer=setTimeout(launch,Math.max(0,start-Date.now()));
+  const restore=setTimeout(()=>number?.classList.remove('coin-number-explode'),Math.max(0,endsAt-Date.now())+50);
+  return()=>{clearTimeout(timer);clearTimeout(restore);number?.classList.remove('coin-number-explode');if(flight)flights.delete(flight);if(!flights.size)stop();};
+ },[points,endsAt,compact]);
  return <span ref={anchor} className="mortcoin-anchor" aria-hidden="true"/>;
 }

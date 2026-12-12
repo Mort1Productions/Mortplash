@@ -6,35 +6,36 @@ import {COIN_REWARD_MS,coinCount,coinProgress} from './mortcoin-timing';
 export const ROUND_REVEAL_MS=10_000;
 export const COUNT_UP_MS=COIN_REWARD_MS;
 const resultKey=(state:State|null)=>state&&['results','mini_results'].includes(state.room.phase) ? `${state.room.code}:${state.room.round}:${state.room.phase}:${state.room.flowMode?`${state.room.resultKind}:${state.room.questionNumber}`:'classic'}` : '';
-type Presentation={state:State|null;key:string;startedAt:number;receivedAt:number};
+type Presentation={state:State|null;key:string;startedAt:number;receivedAt:number;endsAt:number};
 
 // Keep a full ten-second reveal on each device, including a TV whose poll is
 // later than the host's. Polls update the snapshot without restarting its clock.
 export function useRoundPresentation(game:State|null) {
   const latest=useRef(game);latest.current=game;
-  const [view,setView]=useState<Presentation>({state:null,key:'',startedAt:0,receivedAt:0});
+  const [view,setView]=useState<Presentation>({state:null,key:'',startedAt:0,receivedAt:0,endsAt:0});
   const [now,setNow]=useState(Date.now());
   function adopt(previous:Presentation,next:State|null):Presentation {
     const time=Date.now(),key=resultKey(next);
-    if(!next?.room.aborted && previous.key && previous.state?.room.code===next?.room.code && key!==previous.key && time<previous.startedAt+ROUND_REVEAL_MS)return previous;
-    return {state:next,key,startedAt:key===previous.key ? previous.startedAt : time,receivedAt:time};
+    if(!next?.room.aborted && previous.key && previous.state?.room.code===next?.room.code && key!==previous.key && time<previous.endsAt)return previous;
+    const startedAt=key===previous.key ? previous.startedAt : time;
+    const endsAt=key ? (key===previous.key?previous.endsAt:Math.max(startedAt+ROUND_REVEAL_MS,next?.room.resultsRevealUntil!=null&&next.serverTime!=null?time+next.room.resultsRevealUntil-next.serverTime:0)) : 0;
+    return {state:next,key,startedAt,receivedAt:time,endsAt};
   }
   // Adopt normal input immediately, so controlled lobby fields do not briefly
   // revert to an old snapshot. Only an unfinished result reveal is buffered.
-  const canAdopt=game?.room.aborted || !view.key || view.state?.room.code!==game?.room.code || resultKey(game)===view.key || Date.now()>=view.startedAt+ROUND_REVEAL_MS;
+  const canAdopt=game?.room.aborted || !view.key || view.state?.room.code!==game?.room.code || resultKey(game)===view.key || Date.now()>=view.endsAt;
   if(view.state!==game && canAdopt)setView(adopt(view,game));
   useEffect(()=>{
     if(!view.key)return;
     setNow(Date.now());
-    const end=Math.max(view.startedAt+ROUND_REVEAL_MS,(view.state?.room.resultsRevealUntil??0)-(view.state?.serverTime??0)+view.receivedAt);
+    const end=view.endsAt;
     const ticker=setInterval(()=>{const time=Date.now();setNow(time);if(time>=end)clearInterval(ticker);},100);
     const release=setTimeout(()=>setView(previous=>adopt(previous,latest.current)),Math.max(0,end-Date.now())+10);
     return ()=>{clearInterval(ticker);clearTimeout(release);};
   },[view.key,view.startedAt]);
   const currentTime=Math.max(now,view.startedAt);
-  const serverNow=currentTime+(view.state?.serverTime??0)-view.receivedAt;
-  const remaining=view.key ? Math.max(0,view.startedAt+ROUND_REVEAL_MS-currentTime,(view.state?.room.resultsRevealUntil??0)-serverNow) : 0;
-  return {state:view.state,startedAt:view.startedAt,remaining,locked:remaining>0,seconds:Math.ceil(remaining/1000)};
+  const remaining=view.key ? Math.max(0,view.endsAt-currentTime) : 0;
+  return {state:view.state,startedAt:view.startedAt,endsAt:view.endsAt,remaining,locked:remaining>0,seconds:Math.ceil(remaining/1000)};
 }
 
 export function CountUp({from=0,to,startedAt}:{from?:number;to:number;startedAt?:number}) {

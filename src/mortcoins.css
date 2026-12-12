@@ -20,3 +20,10 @@
 
 canvas.mortcoin-flight-layer{width:100%;height:100%;display:block;max-width:none;max-height:none}
 @media(prefers-reduced-motion:reduce){canvas.mortcoin-flight-layer{display:none}}
+
+/* The overlay has no intrinsic layout dimensions and cannot extend the document. */
+canvas.mortcoin-flight-layer{position:fixed;inset:0;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;border:0;contain:strict;overflow:clip;pointer-events:none}
+.score-round-gain{position:relative}
+.coin-number-explode{animation:coin-number-break 1s ease-out both!important}
+@keyframes coin-number-break{0%{opacity:1}15%{opacity:1;filter:brightness(1.8)}45%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.coin-number-explode{animation:none!important}}

@@ -3,7 +3,7 @@ import {Cat,Heart,Hand,Trophy,Flag} from 'lucide-react';
 import {Avatar} from './avatars';
 import {RoundTitle} from './round-title';
 import {CountUp} from './round-presentation';
-import {Mortcoin,CoinBurst} from './mortcoins';
+import {Mortcoin,CoinBurst,CoinExplosion} from './mortcoins';
 import type {State} from './game-types';
 import type {MiniKind} from './shared-mini';
 
@@ -18,7 +18,7 @@ function RaceProp({kind,points}:{kind:MiniKind;points:number}){
  </svg>;
 }
 
-export function MiniRaceTv({state,startedAt}:{state:State;startedAt?:number}){
+export function MiniRaceTv({state,startedAt,endsAt}:{state:State;startedAt?:number;endsAt?:number}){
  const mini=state.mini!,nb=false,ended=state.room.phase==='mini_results';
  const [now,setNow]=useState(Date.now()),[reactions,setReactions]=useState<Record<string,{points:number;step:number;perfect:boolean}>>({});
  const previous=useRef(new Map(mini.scores.map(s=>[s.id,{points:s.points,step:s.step}])));
@@ -38,7 +38,7 @@ export function MiniRaceTv({state,startedAt}:{state:State;startedAt?:number}){
  const winners=players.filter(p=>max>0&&mini.scores.find(s=>s.id===p.id)?.points===max);
  return <section className={'mini-race-show race-'+mini.kind+(ended?' race-ended':'')} data-minigame={mini.kind} aria-label={nb?'Minispill – konkurransevisning':'Minigame – live race'}>
   <header className="race-show-header"><div className="race-show-title"><RoundTitle kind={mini.kind} nb={nb}/></div><div className={'race-show-clock '+(seconds<=10&&!ended?'urgent':'')} aria-label={ended?(nb?'Resultat':'Result'):(nb?'Tid igjen':'Time remaining')} style={{'--clock-progress':`${Math.min(100,seconds/45*100)}%`} as CSSProperties}>{ended?<Flag size={28}/>:<><strong>{untilStart||seconds}</strong><small>{untilStart?(nb?'klar':'ready'):'s'}</small></>}</div></header>
-  {ended&&<div className="race-winner" role="status"><Trophy aria-hidden="true"/><div className="race-winner-people">{winners.map(p=><div key={p.id}><Avatar id={p.avatarId} slot={p.slot} size={80}/><strong>{p.nickname}</strong></div>)}</div><span>{max>0?(winners.length>1?(nb?'DELT SEIER!':'JOINT WINNERS!'):(nb?'VINNER!':'WINNER!')):(nb?'TIDEN ER UTE!':'TIME’S UP!')}</span><b><span className="mortcoin-counter"><Mortcoin/>+<CountUp to={max} startedAt={startedAt}/><CoinBurst points={max} startedAt={startedAt}/></span></b></div>}
+  {ended&&<div className="race-winner" role="status"><Trophy aria-hidden="true"/><div className="race-winner-people">{winners.map(p=><div key={p.id}><Avatar id={p.avatarId} slot={p.slot} size={80}/><strong>{p.nickname}</strong></div>)}</div><span>{max>0?(winners.length>1?(nb?'DELT SEIER!':'JOINT WINNERS!'):(nb?'VINNER!':'WINNER!')):(nb?'TIDEN ER UTE!':'TIME’S UP!')}</span><b><span className="mortcoin-counter"><Mortcoin/>+<CountUp to={max} startedAt={startedAt}/><CoinBurst points={max} startedAt={startedAt}/><CoinExplosion points={max} endsAt={endsAt}/></span></b></div>}
   <div className={'race-lanes '+(players.length>6?'race-lanes-dense':'')} data-count={players.length}>
    {players.map(p=>{const points=mini.scores.find(s=>s.id===p.id)?.points??0,reaction=reactions[p.id],leading=max>0&&points===max;return <div key={p.id} className={'race-lane'+(leading?' race-leading':'')} data-player={p.id} data-points={points}>
     <div className="race-player-name"><span>{p.nickname}</span>{leading&&<Trophy size={16} aria-label={nb?'I ledelsen':'Leading'}/>}</div>

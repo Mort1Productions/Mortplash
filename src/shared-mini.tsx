@@ -6,11 +6,11 @@ import {MiniScene} from './party-minigames';
 import {RoundTitle,ROUND_TITLES} from './round-title';
 import {Avatar} from './avatars';
 import {CountUp} from './round-presentation';
-import {Mortcoin,CoinBurst} from './mortcoins';
+import {Mortcoin,CoinBurst,CoinExplosion} from './mortcoins';
 import {MiniRaceTv} from './mini-race-tv';
 export type MiniKind='panser'|'cat'|'hand'|'milk'|'shorts';
-export function SharedMini(props:{state:State;tv?:boolean;startedAt?:number}){return props.tv?<MiniRaceTv state={props.state} startedAt={props.startedAt}/>:<MiniController {...props}/>;}
-function MiniController({state,tv=false,startedAt}:{state:State;tv?:boolean;startedAt?:number}){
+export function SharedMini(props:{state:State;tv?:boolean;startedAt?:number;endsAt?:number}){return props.tv?<MiniRaceTv state={props.state} startedAt={props.startedAt} endsAt={props.endsAt}/>:<MiniController {...props}/>;}
+function MiniController({state,tv=false,startedAt,endsAt}:{state:State;tv?:boolean;startedAt?:number;endsAt?:number}){
  const nb=false,mini=state.mini!,kind=mini.kind,own=mini.scores.find(s=>s.id===state.me?.id),ended=state.room.phase==='mini_results';
  const [score,setScore]=useState(own?.points??0),[step,setStep]=useState(own?.step??0),[streak,setStreak]=useState(own?.streak??0),[frame,setFrame]=useState({position:0,elapsed:0}),[hit,setHit]=useState(0),[feedback,setFeedback]=useState(''),[pending,setPending]=useState(false),[pouring,setPouring]=useState(false),[now,setNow]=useState(Date.now());
  const position=frame.position,displayed=useRef(frame);
@@ -34,7 +34,7 @@ function MiniController({state,tv=false,startedAt}:{state:State;tv?:boolean;star
  return <section className={`shared-mini mini-${kind} ${tv?'mini-tv':''} ${ended?'mini-finished':''}`} data-minigame={kind} data-step={step}>
  <header><RoundTitle kind={ended?(max===300?'max':'time'):tv?kind:'bonus'} nb={nb} small={!tv||ended}/><strong className={'race-clock '+(seconds<=10?'urgent':'')}>{ended?'★':ready?Math.ceil((mini.start-now-offset.current)/1000):seconds}<small>{ended?(nb?'RESULTAT':'RESULT'):ready?(nb?'KLAR?':'READY?'):'s'}</small></strong></header>
  {!ended&&!tv&&<RoundTitle kind={kind} nb={nb}/>}
- {ended?<div className="mini-podium"><RoundTitle kind={winners.length>1?'tie':'winner'} nb={nb}/><div className="winner-avatars">{winners.map(p=><div key={p.id}><Avatar id={p.avatarId} slot={p.slot} size={tv?136:100}/><h2>{p.nickname}</h2></div>)}</div><div className="mini-big-points"><span className="mortcoin-counter"><Mortcoin/>+<CountUp to={max} startedAt={startedAt}/><CoinBurst points={max} startedAt={startedAt}/></span></div><p>{nb?'Alle beholder poengene de tjente.':'Everyone keeps the points they earned.'}</p></div>:<>
+ {ended?<div className="mini-podium"><RoundTitle kind={winners.length>1?'tie':'winner'} nb={nb}/><div className="winner-avatars">{winners.map(p=><div key={p.id}><Avatar id={p.avatarId} slot={p.slot} size={tv?136:100}/><h2>{p.nickname}</h2></div>)}</div><div className="mini-big-points"><span className="mortcoin-counter"><Mortcoin/>+<CountUp to={max} startedAt={startedAt}/><CoinBurst points={max} startedAt={startedAt}/><CoinExplosion points={max} endsAt={endsAt}/></span></div><p>{nb?'Alle beholder poengene de tjente.':'Everyone keeps the points they earned.'}</p></div>:<>
  <div className={'mini-scene shared-mini-scene '+(hit?'mini-reacted':'')} style={{'--target':target+'%','--mini-tick':hit,'--precision':position+'%'} as CSSProperties}>
  <MiniScene kind={kind} hit={hit} progress={position} target={target} variant={step}/>
  {kind==='cat'&&!tv&&<div className="cat-pet-zones">{[0,1,2].map(z=><button key={z} className={z===zone?'requested':''} disabled={pending||score>=300||ended||ready} onClick={()=>void attempt(z)}>{z===0?(nb?'ØRER':'EARS'):z===1?(nb?'HAKE':'CHIN'):(nb?'RYGG':'BACK')}{z===zone?' ♥':''}</button>)}</div>}
