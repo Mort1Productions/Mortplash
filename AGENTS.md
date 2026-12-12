@@ -47,3 +47,6 @@
 
 ## Deploy command
 When the owner says Deploy, implement all approved outstanding changes, run available checks, merge and publish, verify the live version, and explicitly report any remaining blockers. A commit or pull request alone is not deployment.
+
+## Presentation language
+All interface labels, menus, instructions, results, error messages, artwork and announcer cues must remain English regardless of question language. Norwegian and English content selection remains independent. Retain legacy Norwegian translations and artwork for future use. Test both question languages on TV and mobile.
