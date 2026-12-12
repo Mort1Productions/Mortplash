@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.3.1 – 2026-12-12
+
+- Reduce announcer frequency: no spoken voting, question results, ties or timeout cues. Retain major-event announcements and all recordings.
+- Softer varied everyday effects and score celebrations scaled by award size.
+
 ## 6.3.0 – 2026-12-12
 
 - Activate recorded Retro Gameshow A announcements on TV, with non-overlapping playback and music ducking.
