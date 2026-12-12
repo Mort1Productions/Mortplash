@@ -2,12 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Music2, Music4, Volume2, VolumeX } from 'lucide-react';
 import { useLocale } from './locale';
 import type { State } from './game-types';
-import {setLobbyMusic,retryLobbyMusic,lobbyMusicPlaying} from './lobby-music';
+import {setLobbyMusic,retryLobbyMusic,lobbyMusicPlaying,setLobbyDuck} from './lobby-music';
 import {setStartMusic,retryStartMusic,startMusicPlaying} from './start-music';
 import {claimBackgroundMusic,releaseBackgroundMusic} from './background-music-owner';
 import { GameMusic } from './game-music';
 import {playShowCue,showEvent} from './show-audio';
 import {playScoreReward} from './score-reward';
+import {Announcer} from './announcer';
 import {COUNT_UP_MS} from './round-presentation';
 
 type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
@@ -22,6 +23,7 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
   const [visible,setVisible]=useState(!document.hidden),[musicFailed,setMusicFailed]=useState(false),[retry,setRetry]=useState(0);
   const context = useRef<AudioContext | null>(null);
   const music=useRef<GameMusic|null>(null),suspendTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),mounted=useRef(true);
+  const announcer=useRef<Announcer|null>(null);
   const showPlayed=useRef(new Set<string>()), previous=useRef<{code:string;phase:string;round:number;players:number;answers:number;votes:number}|null>(null);
   const played = useRef(new Set<string>()),musicOwner=useRef(Symbol('game-audio'));
   const arm = useCallback(async () => {
@@ -31,7 +33,7 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
       if (!Constructor) { setUnavailable(true); return; }
       clearTimeout(suspendTimer.current);
       if(!context.current){context.current=new Constructor();context.current.onstatechange=()=>{if(mounted.current)setArmed(context.current?.state==='running');};music.current=new GameMusic(context.current,()=>{if(mounted.current)setMusicFailed(true);});}
-      await context.current.resume(); if(mounted.current)setArmed(context.current.state === 'running');
+      await context.current.resume();if(tv&&!announcer.current)announcer.current=new Announcer(context.current,active=>{setLobbyDuck(active);music.current?.setDuck(active);}); if(mounted.current)setArmed(context.current.state === 'running');
     } catch { if(mounted.current)setUnavailable(true); }
   }, []);
   useEffect(() => {
@@ -93,7 +95,7 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
   useEffect(()=>{
     if(!tv||silent||!state||!enabled||!armed||!visible||context.current?.state!=='running')return;
     const audio=context.current,r=state.room,event=showEvent(state),seen=showPlayed.current;
-    if(event&&!seen.has(event.key)){seen.add(event.key);if(r.phase!=='finished'||!musicEnabled)playShowCue(audio,event.cue);}
+    if(event&&!seen.has(event.key)){seen.add(event.key);if(r.phase!=='finished'||!musicEnabled)playShowCue(audio,event.cue);if(event.clip)announcer.current?.play(event.clip);}
     const before=previous.current,after={code:r.code,phase:r.phase,round:r.round,players:state.stats.players,answers:state.stats.answers,votes:state.stats.votes};
     previous.current=after;
     if(before&&before.code===after.code&&before.phase===after.phase&&before.round===after.round){
@@ -102,9 +104,10 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
     }
     if(!r.deadline||!['write','vote','mini','setup','shortlist'].includes(r.phase))return;
     const offset=state.serverTime-Date.now(),timerKey=r.code+':'+r.round+':'+r.phase+':'+r.deadline;
-    const tick=()=>{if(document.hidden||audio.state!=='running')return;const seconds=Math.ceil((r.deadline!-Date.now()-offset)/1000);if(seconds<0||seconds>5)return;const k=timerKey+':'+seconds;if(seen.has(k))return;seen.add(k);playShowCue(audio,seconds===0?'timeout':'tick');};
+    const tick=()=>{if(document.hidden||audio.state!=='running')return;const seconds=Math.ceil((r.deadline!-Date.now()-offset)/1000);if(seconds<0||seconds>5)return;const k=timerKey+':'+seconds;if(seen.has(k))return;seen.add(k);playShowCue(audio,seconds===0?'timeout':'tick');if(seconds===0)announcer.current?.play('timeout');};
     tick();const timer=setInterval(tick,150);return()=>clearInterval(timer);
   },[tv,silent,state,enabled,armed,visible,musicEnabled]);
+  useEffect(()=>{if(!enabled||!visible||silent||!state||state.room.aborted)announcer.current?.stop();},[enabled,visible,silent,state?.room.code,state?.room.aborted]);
   const rewardKey=state?.room.phase==='results'&&!state.room.aborted&&((state.roundWinners??[]).some(p=>p.score>0)||state.players.some(p=>(p.resultGain??0)>0)||state.answers.some(a=>(a.votes??0)>0))?`${state.room.code}:${state.room.round}:${state.room.resultKind}:${state.room.questionNumber??''}`:'';
   useEffect(()=>{
     if(!tv||silent||!enabled||!armed||!visible||!rewardKey||!startedAt||!context.current)return;
@@ -121,7 +124,7 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
     };
     window.addEventListener('mortplash-mini',play);return()=>window.removeEventListener('mortplash-mini',play);
   },[enabled,armed]);
-  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;clearTimeout(suspendTimer.current);music.current?.dispose();music.current=null;if(context.current)context.current.onstatechange=null;void context.current?.close().catch(()=>{});context.current=null;};},[]);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;announcer.current?.dispose();announcer.current=null;clearTimeout(suspendTimer.current);music.current?.dispose();music.current=null;if(context.current)context.current.onstatechange=null;void context.current?.close().catch(()=>{});context.current=null;};},[]);
   return { enabled, armed:armed||backgroundPlaying, unavailable, toggle, musicEnabled, musicFailed, toggleMusic };
 }
 export function SoundControl({ sound }: { sound: ReturnType<typeof useGameSound> }) {
