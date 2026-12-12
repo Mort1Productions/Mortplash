@@ -13,3 +13,7 @@
 @media(prefers-reduced-motion:reduce){.mortcoin-burst{display:none}}
 
 .mortcoin-burst{clip-path:inset(-140px -65px -30px);contain:layout paint;overflow:visible}.winner-points .mortcoin-burst{contain:none}.mini-big-points .mortcoin-counter,.race-winner .mortcoin-counter{font-size:inherit}@media(max-width:700px){.mortcoin-burst{clip-path:inset(-75px -24px -15px)}}
+
+.mortcoin-anchor{position:absolute;width:0;height:0;pointer-events:none}.mortcoin-flight-layer{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden}.mortcoin-flight-layer .mortcoin-particle{filter:drop-shadow(0 0 8px #ffce55aa)}@media(prefers-reduced-motion:reduce){.mortcoin-flight-layer{display:none}}
+
+.question-coin-awards{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 12px;margin-top:8px}.question-coin-award{display:flex;align-items:center;gap:5px;font-size:clamp(11px,1.5vw,18px);max-width:100%}.question-coin-award>span:not(.mortcoin-counter){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:12ch}.question-coin-award .mortcoin-counter{font-size:1em}.question-coin-award .player-avatar{width:25px;height:25px;flex:none}
