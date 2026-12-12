@@ -6,10 +6,10 @@ import { Check } from "lucide-react";
 import {getAvatar,isAvatarId,pickAvatarOptions} from './avatar-catalog';
 export {avatarOptions,getAvatar,isAvatarId} from './avatar-catalog';
 export function avatarName(id: number | undefined,slot: number,language: UiLanguage){const a=getAvatar(id,slot);return language==="nb"?a.nb:a.name;}
-export function Avatar({ id, slot = 0, size = 64 }: { id?: number | null; slot?: number; size?: number }) {
+export function Avatar({ id, slot = 0, size = 64, premium=false }: { id?: number | null; slot?: number; size?: number;premium?:boolean }) {
   const avatar = getAvatar(id, slot);
   const hue=['#ffb94f','#73dcf4','#f6d462','#fc967d','#c7a1ff','#6fe6cf','#ff89c3','#e7b471','#aff087','#82aaff'][avatar.id%10];
-  return <span className="mascot player-avatar" data-avatar-id={avatar.id} aria-hidden="true" style={{width:size,height:size}}><svg className="avatar-sparkles" viewBox="0 0 100 100" fill={hue} style={{color:hue}}>{[[13,25],[86,29],[12,68],[88,71],[49,8],[50,89]].map(([px,py],i)=><g key={i} className="avatar-spark" style={{animationDelay:`${i*.5+(avatar.id%10)*.13}s`}} transform={`translate(${px} ${py})`}><path d="M0-4L1-1L4 0L1 1L0 4L-1 1L-4 0L-1-1Z"/></g>)}</svg><AvatarPortrait id={avatar.id}/></span>;
+  return <span className="mascot player-avatar" data-avatar-id={avatar.id} data-premium={premium||undefined} aria-hidden="true" style={{width:size,height:size}}><svg className="avatar-sparkles" viewBox="0 0 100 100" fill={hue} style={{color:hue}}>{[[13,25],[86,29],[12,68],[88,71],[49,8],[50,89]].map(([px,py],i)=><g key={i} className="avatar-spark" style={{animationDelay:`${i*.5+(avatar.id%10)*.13}s`}} transform={`translate(${px} ${py})`}><path d="M0-4L1-1L4 0L1 1L0 4L-1 1L-4 0L-1-1Z"/></g>)}</svg><AvatarPortrait id={avatar.id}/></span>;
 
 }
 export function AvatarPicker({ value, onChange, disabled = false }: { value: number | null; onChange: (id: number) => void; disabled?: boolean }) {
