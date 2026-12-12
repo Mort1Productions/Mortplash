@@ -26,7 +26,7 @@ export function CoinBurst({points,startedAt,final=false,compact=false}:{points:n
  useEffect(()=>{const m=matchMedia('(max-width:700px)'),r=matchMedia('(prefers-reduced-motion: reduce)'),update=()=>{setMobile(m.matches);setReduced(r.matches);},vis=()=>setVisible(!document.hidden);m.addEventListener('change',update);r.addEventListener('change',update);document.addEventListener('visibilitychange',vis);return()=>{m.removeEventListener('change',update);r.removeEventListener('change',update);document.removeEventListener('visibilitychange',vis);};},[]);
  useEffect(()=>{const left=COIN_REWARD_MS+500-(Date.now()-start);setActive(left>0);if(left<=0)return;const timer=setTimeout(()=>setActive(false),left);return()=>clearTimeout(timer);},[start]);
  if(!active||!visible||reduced||points<=0)return null;
- const total=coinCount(points),lite=mobile||compact,count=lite?Math.min(6,total):final?Math.min(36,total+8):total;
+ const total=coinCount(points),lite=mobile||compact,count=lite?Math.min(6,total):total;
  const elapsed=Math.max(0,Date.now()-start);
  return <div className={'mortcoin-burst'+(final?' mortcoin-finale':'')+(lite?' mortcoin-lite':'')} aria-hidden="true">
  {Array.from({length:count},(_,i)=>{
