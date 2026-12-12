@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { State } from './game-types';
 import { useLocale } from './locale';
+import {COIN_REWARD_MS,coinCount,coinProgress} from './mortcoin-timing';
 
 export const ROUND_REVEAL_MS=10_000;
-export const COUNT_UP_MS=3_200;
+export const COUNT_UP_MS=COIN_REWARD_MS;
 const resultKey=(state:State|null)=>state&&['results','mini_results'].includes(state.room.phase) ? `${state.room.code}:${state.room.round}:${state.room.phase}:${state.room.flowMode?`${state.room.resultKind}:${state.room.questionNumber}`:'classic'}` : '';
 type Presentation={state:State|null;key:string;startedAt:number;receivedAt:number};
 
@@ -44,9 +45,11 @@ export function CountUp({from=0,to,startedAt}:{from?:number;to:number;startedAt?
     let frame=0;
     const tick=()=>{
       const progress=Math.min(1,Math.max(0,(Date.now()-startedAt)/COUNT_UP_MS));
-      setValue(Math.round(from+(to-from)*(1-Math.pow(1-progress,3))));
+      const steps=coinCount(Math.abs(to-from));
+      const awarded=coinProgress(progress,steps);
+      setValue(Math.round(from+(to-from)*awarded));
       const landing=Math.max(0,Math.min(1,(Date.now()-startedAt-COUNT_UP_MS)/450));
-      const bounce=progress<1?Math.pow(Math.max(0,Math.sin(progress*Math.PI*38)),3)*.085:Math.sin(landing*Math.PI)*.23;
+      const bounce=progress<1?Math.pow(Math.max(0,Math.sin(Math.max(0,(progress-.24)/.76)*Math.PI*steps*2)),3)*.085:Math.sin(landing*Math.PI)*.23;
       setMotion({scale:from===to?1:1+bounce,glow:from===to?0:progress<1?.25:Math.sin(landing*Math.PI)});
       if(progress<1||landing<1)frame=requestAnimationFrame(tick);
     };
