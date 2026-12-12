@@ -7,9 +7,11 @@ import {setStartMusic,retryStartMusic,startMusicPlaying} from './start-music';
 import {claimBackgroundMusic,releaseBackgroundMusic} from './background-music-owner';
 import { GameMusic } from './game-music';
 import {playShowCue,showEvent} from './show-audio';
+import {playScoreReward} from './score-reward';
+import {COUNT_UP_MS} from './round-presentation';
 
 type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
-export function useGameSound(state: State | null,{tv=false,preGame=false,silent=false}:{tv?:boolean;preGame?:boolean;silent?:boolean}={}) {
+export function useGameSound(state: State | null,{tv=false,preGame=false,silent=false,startedAt=0}:{tv?:boolean;preGame?:boolean;silent?:boolean;startedAt?:number}={}) {
   const [enabled, setEnabled] = useState(() => { try { return !silent&&localStorage.getItem('mortplash-sound') !== 'off'; } catch { return !silent; } });
   const [armed, setArmed] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
@@ -70,6 +72,7 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
     const audio = context.current;
     const victory = phase==='finished';
     if(victory){
+      if(state.room.aborted)return;
       const fanKey='mortplash-fanfare:'+state.room.code;
       let heard=false;try{heard=sessionStorage.getItem(fanKey)==='played';}catch{}
       if(musicEnabled&&!heard){music.current?.playFanfare();try{sessionStorage.setItem(fanKey,'played');}catch{}}
@@ -102,6 +105,11 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
     const tick=()=>{if(document.hidden||audio.state!=='running')return;const seconds=Math.ceil((r.deadline!-Date.now()-offset)/1000);if(seconds<0||seconds>5)return;const k=timerKey+':'+seconds;if(seen.has(k))return;seen.add(k);playShowCue(audio,seconds===0?'timeout':'tick');};
     tick();const timer=setInterval(tick,150);return()=>clearInterval(timer);
   },[tv,silent,state,enabled,armed,visible,musicEnabled]);
+  const rewardKey=state?.room.phase==='results'&&!state.room.aborted&&((state.roundWinners??[]).some(p=>p.score>0)||state.players.some(p=>(p.resultGain??0)>0)||state.answers.some(a=>(a.votes??0)>0))?`${state.room.code}:${state.room.round}:${state.room.resultKind}:${state.room.questionNumber??''}`:'';
+  useEffect(()=>{
+    if(!tv||silent||!enabled||!armed||!visible||!rewardKey||!startedAt||!context.current)return;
+    return playScoreReward(context.current,startedAt,COUNT_UP_MS);
+  },[tv,silent,enabled,armed,visible,rewardKey,startedAt]);
   useEffect(()=>{
     const play=(event:Event)=>{
       const audio=context.current;if(silent||!enabled||!armed||!audio||audio.state!=='running'||document.hidden)return;
