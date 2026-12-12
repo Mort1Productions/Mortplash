@@ -50,3 +50,5 @@ When the owner says Deploy, implement all approved outstanding changes, run avai
 
 ## Presentation language
 All interface labels, menus, instructions, results, error messages, artwork and announcer cues must remain English regardless of question language. Norwegian and English content selection remains independent. Retain legacy Norwegian translations and artwork for future use. Test both question languages on TV and mobile.
+
+Exception approved by owner: always display the original 21 illustrated theme logos, including their original Norwegian lettering. Surrounding UI remains English.
