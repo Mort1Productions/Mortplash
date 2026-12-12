@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.6.0 – 2026-12-12
+
+- Smooth two-sided gold coin rotation with M and star, rendered in a shared viewport canvas.
+- Remove redundant Mortcoins labels from results, leaderboard and highscores.
+- Preserve existing score timing, sound and reduced-motion support.
+
 ## 6.5.1 – 2026-12-12
 
 - Restore all original illustrated theme logos, including Norwegian lettering.
