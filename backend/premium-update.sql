@@ -5,6 +5,7 @@ returns integer language sql immutable strict set search_path='' as $award$
  select case when _premium then round(_points::numeric*1.05)::integer else _points::integer end
 $award$;
 revoke all on function mortplash_private.premium_award(bigint,boolean) from public,anon,authenticated;
+grant execute on function mortplash_private.premium_award(bigint,boolean) to service_role;
 do $migration$
 declare d text; old_part text; new_part text;
 begin
