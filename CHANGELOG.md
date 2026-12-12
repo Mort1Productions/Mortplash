@@ -4,6 +4,10 @@
 
 No unreleased changes.
 
+## 6.2.1 – 2026-12-12
+
+- Add synchronized TV score reward effects with bass impacts, ascending arcade chimes, brass-style landing stings and bouncing, glowing score numbers. Preserve ten-second result presentation and skip victory fanfare on aborted games.
+
 ## 6.2.0 – 2026-12-12
 
 - Add TV gameshow cues for round introductions, voting, reveals, minigames, joins, progress and countdowns. Retain original music and final fanfare. Recorded announcer clips are not included yet.
