@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.5.1 – 2026-12-12
+
+- Restore all original illustrated theme logos, including Norwegian lettering.
+- Move flying Mortcoins into a viewport overlay to avoid clipping by result panels; add per-player award destinations.
+
 ## 6.5.0 – 2026-12-12
 
 - Introduce Mortcoins as a visual representation of existing points, with gold vector artwork, flying coins, stepped score counters and metallic award sounds.
