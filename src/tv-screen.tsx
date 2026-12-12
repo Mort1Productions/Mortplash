@@ -65,7 +65,7 @@ export default function TvScreen() {
   const [starting,setStarting]=useState(false),[stopping,setStopping]=useState(false);
   async function stopGame(){if(stopping||!confirm(t('Avslutte spillet og vise poengene?','End the game and show the scores?')))return;setStopping(true);try{await gameApi('finish',{},code);await refresh();}catch(e){setError(translateError(e instanceof Error?e.message:'Could not connect.',language));}finally{setStopping(false);}}
   const inflight=useRef(false),mounted=useRef(true);
-  const sound=useGameSound(game,{tv:true});
+  const sound=useGameSound(game,{tv:true,startedAt:presentation.startedAt});
   async function refresh() {
     if(inflight.current || !token || !/^[A-Z]{4}$/.test(code))return;
     inflight.current=true;
