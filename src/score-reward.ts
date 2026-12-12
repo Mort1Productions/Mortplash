@@ -1,0 +1,34 @@
+// One reward sequence per presentation, never one per scoreboard row.
+export function playScoreReward(audio:AudioContext,startedAt:number,duration:number):()=>void {
+ const elapsed=Math.max(0,Date.now()-startedAt);
+ if(elapsed>=duration||audio.state!=='running')return ()=>{};
+ const origin=audio.currentTime-elapsed/1000;
+ const bus=audio.createGain(), limiter=audio.createDynamicsCompressor();
+ bus.gain.value=.65;limiter.threshold.value=-16;limiter.ratio.value=8;bus.connect(limiter);limiter.connect(audio.destination);
+ const nodes=new Set<OscillatorNode>();let stopped=false;
+ function note(f:number,offset:number,length:number,volume:number,type:OscillatorType='triangle',endHz?:number){
+  const t=origin+offset;if(t<audio.currentTime)return;
+  const osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();
+  osc.type=type;osc.frequency.setValueAtTime(f,t);if(endHz)osc.frequency.exponentialRampToValueAtTime(endHz,t+length);
+  filter.type='lowpass';filter.frequency.value=type==='sawtooth'?1550:4000;
+  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(volume,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+length);
+  osc.connect(filter);filter.connect(gain);gain.connect(bus);nodes.add(osc);
+  osc.onended=()=>{nodes.delete(osc);osc.disconnect();filter.disconnect();gain.disconnect();};
+  osc.start(t);osc.stop(t+length+.02);
+ }
+ const seconds=duration/1000;
+ note(95,.025,.35,.28,'sine',42);
+ [196,247,294,392].forEach(f=>note(f,.035,.24,.065,'sawtooth'));
+ const scale=[0,2,4,7,9,12,14,16,19,21,24];
+ for(let i=0;i<19;i++){
+  const t=(i+.5)*seconds/19;
+  const f=261.63*Math.pow(2,scale[Math.floor(i*scale.length/19)]/12);
+  note(f,t,.12,.10+i*.003);note(f*2,t,.07,.025,'sine');
+ }
+ note(115,seconds,.38,.25,'sine',48);
+ [261.63,329.63,392,523.25,659.25,783.99].forEach((f,i)=>note(f,seconds+i*.025,.48,.072,'sawtooth'));
+ [523.25,659.25,783.99,1046.5].forEach((f,i)=>note(f,seconds+.04+i*.08,.29,.095));
+ const timer=setTimeout(cleanup,Math.max(0,duration-elapsed)+1000);
+ function cleanup(){if(stopped)return;stopped=true;clearTimeout(timer);for(const osc of nodes){try{osc.stop();}catch{}}bus.disconnect();limiter.disconnect();}
+ return cleanup;
+}
