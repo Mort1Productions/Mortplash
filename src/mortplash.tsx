@@ -12,7 +12,7 @@ import { gameApi } from "./game-api";
 import { Avatar, AvatarPicker, avatarName, getAvatar, isAvatarId } from "./avatars";
 import { ArrowRight, ArrowLeft, Check, ChevronRight, Clock3, Copy, Eye, EyeOff, LockKeyhole, LogOut, Plus, Send, Share2, Users } from "lucide-react";
 
-import { LanguageSwitch, translateError, useLocale } from "./locale";
+import { translateError, useLocale } from "./locale";
 import { BotCountPicker, BotLabel } from "./bot-controls";
 import type { State } from "./game-types";
 import { SoundControl, useGameSound } from "./game-sound";
@@ -106,8 +106,8 @@ export default function Game({ initialHost = false, embeddedHost = false }: { in
   const compactPlayer=view==='room'&&!!g&&!['lobby','theme_roll'].includes(g.room.phase);
   const voteTotal = g?.stats.eligibleVoters ?? g?.stats.players ?? 0;
   return <main className={"mort-app"+(initialHost?' host-controller':'')+(view==='entry'&&!initialHost?' player-entry':'')} data-round={view === 'room' ? g?.room.round || 0 : 0} data-phase={view==='room' ? g?.room.phase : undefined} data-result-kind={g?.room.resultKind} data-question={g?.room.questionOrdinal??0} style={questionTheme(view==='room'?g:null)}>{initialHost&&!embeddedHost&&g?.room.phase==='theme_roll'&&<GameStart state={g}/>}<StudioBackdrop state={view==='room'?g:null} lights={initialHost&&!embeddedHost}/><div className="ambient-gradient" aria-hidden="true"/><div className="mobile-shell">
-    <header className="topbar"><Logo small/>{view==='entry'&&!initialHost&&<details className="entry-menu"><summary aria-label={t('Språk og versjon','Language and version')}>{language==='nb'?'NO':'EN'}</summary><div><LanguageSwitch/><Version/></div></details>}{view==='entry'&&initialHost ? <a className="host-link" href="/host" onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate('/host');}}><LockKeyhole size={14}/>{t('Vert','Host')}</a> : <a className="icon-link" href="/" onClick={e=>{e.preventDefault();navigate('/');}} aria-label={t('Til forsiden','Back to home')}><ArrowLeft size={21}/></a>}</header>
-    {view!=='entry'||initialHost?<Version/>:null}{initialHost?<PlayerTools compact={compactPlayer}><LanguageSwitch/>{!embeddedHost&&<SoundControl sound={sound}/>}{session.capabilities?.wordBank!==false&&<WordHub state={g} host={session.loggedIn} username={session.username}/>}{g?.isHost&&<ScreenShare key={code} code={code}/>}</PlayerTools>:!g&&view!=='entry'?<div className="game-tools"><LanguageSwitch/></div>:null}
+    <header className="topbar"><Logo small/>{view==='entry'&&!initialHost&&<Version/>}{view==='entry'&&initialHost ? <a className="host-link" href="/host" onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate('/host');}}><LockKeyhole size={14}/>{t('Vert','Host')}</a> : <a className="icon-link" href="/" onClick={e=>{e.preventDefault();navigate('/');}} aria-label={t('Til forsiden','Back to home')}><ArrowLeft size={21}/></a>}</header>
+    {view!=='entry'||initialHost?<Version/>:null}{initialHost?<PlayerTools compact={compactPlayer}>{!embeddedHost&&<SoundControl sound={sound}/>}{session.capabilities?.wordBank!==false&&<WordHub state={g} host={session.loggedIn} username={session.username}/>}{g?.isHost&&<ScreenShare key={code} code={code}/>}</PlayerTools>:!g&&view!=='entry'?<div className="game-tools"><LanguageSwitch/></div>:null}
     {error && <div className="notice error" role="alert">{error}<button aria-label={t('Lukk melding','Dismiss message')} onClick={()=>setError('')}>×</button></div>}
     {offline && <div className="notice" role="status">{t('Kobler til på nytt …','Reconnecting …')}</div>}
     {view==='entry' && <section className="entry-screen"><form className="panel join-card" onSubmit={join}>
