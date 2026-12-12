@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.4.0 – 2026-12-12
+
+- Make interface language consistently English on all devices, including stored language preferences.
+- Remove interface language selection while retaining Norwegian and English question and word-bank choices.
+- Fix round labels, minigame and special-round instructions, and red milk lettering.
+- Preserve original Norwegian translations and artwork.
+
 ## 6.3.1 – 2026-12-12
 
 - Reduce announcer frequency: no spoken voting, question results, ties or timeout cues. Retain major-event announcements and all recordings.

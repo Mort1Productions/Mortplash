@@ -9,7 +9,7 @@ export function questionTheme(state:State|null):CSSProperties|undefined {
   const [start,end,glow]=colors[((state.room.questionOrdinal??1)-1)%colors.length];
   return {'--round-start':start,'--round-end':end,'--round-glow':glow} as CSSProperties;
 }
-export function nextStage(state:State,nb=true){
+export function nextStage(state:State,nb=false){
   const last=state.room.questionNumber===state.room.questionCount;
   if(state.room.resultKind==='question')return last?(nb?'Runderesultat':'Round results'):(nb?'Neste spørsmål':'Next question');
   if(state.room.remixMode&&state.room.round===1&&state.room.resultKind==='round')return nb?'BONUSRUNDE':'BONUS ROUND';

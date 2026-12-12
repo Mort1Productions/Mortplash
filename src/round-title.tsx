@@ -20,7 +20,7 @@ export const ROUND_TITLES:Record<string,[string,string,string,string]>={
  shorts:['SHORT SHORTS','SHORT SHORTS','Klipp på streken. Kortere er ikke alltid bedre.','Cut on the line. Shorter is not always better.'],
  bonus:['BONUSRUNDE','BONUS ROUND','',''],max:['MAKSPOENG!','MAX SCORE!','',''],time:['TIDEN ER UTE!',"TIME’S UP!",'',''],winner:['RUNDEVINNER','ROUND WINNER','',''],tie:['UAVGJORT!',"IT’S A TIE!",'',''],champion:['SPILLETS VINNER','GAME WINNER','','']
 };
-export function RoundTitle({kind='duel',nb=true,small=false}:{kind?:string;nb?:boolean;small?:boolean}){
+export function RoundTitle({kind='duel',nb=false,small=false}:{kind?:string;nb?:boolean;small?:boolean}){
  const row=ROUND_TITLES[kind]??ROUND_TITLES.duel;
  const sprite=atlas[(kind+':en') as keyof typeof atlas]??atlas['duel:en'];
  const key=(kind+':en') as keyof typeof bounds.rounds;
@@ -28,9 +28,9 @@ export function RoundTitle({kind='duel',nb=true,small=false}:{kind?:string;nb?:b
  return <div className={`round-title artwork-logo title-${kind} ${small?'title-small':''}`} data-title={kind} style={{'--logo-ratio':w/h} as CSSProperties}><svg viewBox={`${x} ${y} ${w} ${h}`} width={w} height={h} role="img" aria-label={row[1]} focusable="false"><defs><clipPath id={id}><rect x={x} y={y} width={w} height={h}/></clipPath></defs><image clipPath={`url(#${id})`} href={'/round-logos/'+sprite.atlas+'.webp'} width={sprite.width} height={sprite.height}/></svg></div>;
 
 }
-export function RoundLabel({kind='duel',nb=true}:{kind?:string;nb?:boolean}){const icons:Record<string,typeof Swords>={duel:Swords,all:Users,rewrite:PenLine,partners:Link,smuggle:PackageSearch,comeback:Undo2,reverse:MessageCircle,finale:Layers};const Icon=icons[kind]??Swords;return <span className="round-label"><Icon size={18} aria-hidden="true"/><span>{(ROUND_TITLES[kind]??ROUND_TITLES.duel)[nb?0:1]}</span></span>;}
+export function RoundLabel({kind='duel',nb=true}:{kind?:string;nb?:boolean}){const icons:Record<string,typeof Swords>={duel:Swords,all:Users,rewrite:PenLine,partners:Link,smuggle:PackageSearch,comeback:Undo2,reverse:MessageCircle,finale:Layers};const Icon=icons[kind]??Swords;return <span className="round-label"><Icon size={18} aria-hidden="true"/><span>{(ROUND_TITLES[kind]??ROUND_TITLES.duel)[1]}</span></span>;}
 export function RoundBrand({state,presentationOnly=false}:{state:State;presentationOnly?:boolean}){
- const kind=state.room.roundKind??(state.room.finalRound?'finale':'duel'),nb=state.room.questionLanguage!=='en';
+ const kind=state.room.roundKind??(state.room.finalRound?'finale':'duel'),nb=false;
  const [intro,setIntro]=useState(true);
  useEffect(()=>{setIntro(true);const id=setTimeout(()=>setIntro(false),3000);return()=>clearTimeout(id);},[state.room.code,state.room.round,kind]);
  if(!state.room.remixMode||state.room.phase==='lobby')return null;
