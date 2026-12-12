@@ -1,0 +1,13 @@
+.mortcoin{display:inline-block;width:1em;height:1em;vertical-align:-.13em;flex:none;overflow:visible}
+.mortcoin-counter{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.17em;font-variant-numeric:tabular-nums;color:#ffdf75;text-shadow:0 2px 0 #9a5a10,0 0 14px #f7b83b55;isolation:isolate}
+.mortcoin-counter>.mortcoin{width:.88em;height:.88em;filter:drop-shadow(0 2px 2px #3c2308)}
+.winner-points>.mortcoin-counter{font-size:inherit}
+.winner-points{position:relative}
+.mortcoin-burst{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:visible}
+.mortcoin-particle{position:absolute;left:50%;top:50%;width:var(--coin-size);height:var(--coin-size);opacity:0;animation:mortcoin-flight var(--coin-duration) var(--coin-delay) both cubic-bezier(.25,.65,.35,1);will-change:transform,opacity}
+.mortcoin-particle>.mortcoin{width:100%;height:100%;filter:drop-shadow(0 0 5px #ffcd5780)}
+@keyframes mortcoin-flight{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}12%{opacity:1}48%{transform:translate(calc(-50% + var(--coin-x)),calc(-50% + var(--coin-y))) rotate(var(--coin-turn)) scale(1.12);opacity:1}88%{opacity:1}100%{transform:translate(-50%,-50%) scale(.16);opacity:0}}
+.mortcoin-finale .mortcoin-particle{filter:drop-shadow(0 0 9px #ffce55aa)}
+.score-row .mortcoin-counter{white-space:nowrap}
+@media(max-width:700px){.mortcoin-counter{gap:.12em}.mortcoin-particle>.mortcoin{filter:none}}
+@media(prefers-reduced-motion:reduce){.mortcoin-burst{display:none}}
