@@ -108,10 +108,10 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
     tick();const timer=setInterval(tick,150);return()=>clearInterval(timer);
   },[tv,silent,state,enabled,armed,visible,musicEnabled]);
   useEffect(()=>{if(!enabled||!visible||silent||!state||state.room.aborted)announcer.current?.stop();},[enabled,visible,silent,state?.room.code,state?.room.aborted]);
-  const rewardKey=state?.room.phase==='results'&&!state.room.aborted&&((state.roundWinners??[]).some(p=>p.score>0)||state.players.some(p=>(p.resultGain??0)>0)||state.answers.some(a=>(a.votes??0)>0))?`${state.room.code}:${state.room.round}:${state.room.resultKind}:${state.room.questionNumber??''}`:'';
+  const rewardKey=(state?.room.phase==='results'||state?.room.phase==='mini_results')&&!state.room.aborted&&((state.roundWinners??[]).some(p=>p.score>0)||state.players.some(p=>(p.resultGain??0)>0)||state.answers.some(a=>(a.votes??0)>0)||(state.mini?.scores??[]).some(p=>p.points>0))?`${state.room.code}:${state.room.round}:${state.room.phase}:${state.room.resultKind}:${state.room.questionNumber??''}`:'';
   useEffect(()=>{
     if(!tv||silent||!enabled||!armed||!visible||!rewardKey||!startedAt||!context.current)return;
-    const gain=Math.max(0,...(state?.roundWinners??[]).map(p=>p.score),...(state?.players??[]).map(p=>p.resultGain??0),...(state?.answers??[]).map(a=>(a.votes??0)*100));
+    const gain=Math.max(0,...(state?.roundWinners??[]).map(p=>p.score),...(state?.players??[]).map(p=>p.resultGain??0),...(state?.answers??[]).map(a=>(a.votes??0)*100),...(state?.mini?.scores??[]).map(p=>p.points));
     return playScoreReward(context.current,startedAt,COUNT_UP_MS,gain);
   },[tv,silent,enabled,armed,visible,rewardKey,startedAt]);
   useEffect(()=>{

@@ -6,6 +6,7 @@ import type { Answer, State } from './game-types';
 import { AnswerText } from './party-ui';
 import {RoundTitle} from './round-title';
 import { CountUp } from './round-presentation';
+import {Mortcoin,CoinBurst} from './mortcoins';
 
 export function RoundIntro({ round }: { round: number }) {
   const {t}=useLocale();return <div className="round-intro" key={round} aria-hidden="true"><strong>{t("RUNDE","ROUND")} {round}</strong></div>;
@@ -45,7 +46,7 @@ export function WinnerCelebration({ state, startedAt }: { state: State; startedA
       const matchup=state.matchups?.find(m=>m.id===answer?.matchupId);
       return <figure className="winning-answer" key={p.id}><figcaption><Avatar id={p.avatarId} slot={p.slot} size={45}/><strong>{p.nickname}{answer?.partnerName?' + '+answer.partnerName:''}</strong>{p.isBot&&<BotLabel/>}</figcaption><blockquote>{answer?<AnswerText answer={answer}/>:state.room.roundKind==='comeback'?t('COMEBACK-BONUS!','COMEBACK BONUS!'):'—'}</blockquote>{answer?.secret&&<p className="revealed-secret">{t('Hemmelige ord: ','Secret word: ')}<b>{answer.secret}</b></p>}{matchup&&!state.room.flowMode && <p className="winning-question">{matchup.prompt}</p>}</figure>;
     })}</div>}
-    <div className="winner-points">{final ? '' : '+'}<CountUp to={winners[0].score} startedAt={final ? undefined : startedAt}/><span>{final ? t('POENG TOTALT','TOTAL POINTS') : question?t('POENG FOR SVARET','POINTS FOR THIS ANSWER'):t('POENG DENNE RUNDEN','POINTS THIS ROUND')}</span></div>
+    <div className="winner-points"><div className="mortcoin-counter"><Mortcoin/>{final ? '' : '+'}<CountUp to={winners[0].score} startedAt={final ? undefined : startedAt}/><CoinBurst key={`${state.room.code}:${state.room.round}:${state.room.resultKind}:${state.room.questionNumber}:${final}`} points={winners[0].score} startedAt={final?undefined:startedAt} final={final}/></div><span>{final ? 'TOTAL MORTCOINS' : question?'MORTCOINS FOR THIS ANSWER':'MORTCOINS THIS ROUND'}</span></div>
   </section>;
 }
 
@@ -70,7 +71,7 @@ export function Scoreboard({ state, startedAt }: { state: State; startedAt?: num
   const winners=state.room.phase==='results' ? getWinners(state) : [];
   return <div className="scoreboard" data-dense={leaders.length>6||undefined}><h2>{state.room.phase==='finished' ? t('Sluttresultat','Final scores') : t('Poengtavle','Leaderboard')}</h2>{leaders.map(p=>{
     const earned=state.room.phase==='results' ? p.resultGain??state.answers.filter(a=>a.playerId===p.id || a.partnerId===p.id || (!a.playerId && a.nickname===p.nickname)).reduce((sum,a)=>sum+(a.votes??0)*100,0) : 0;
-    return <div key={p.id} data-round-winner={winners.some(w=>w.id===p.id)||undefined} className={'score-row '+(p.id===state.me?.id ? 'score-mine' : '')}><span className="rank">{leaders.findIndex(other=>other.score===p.score)+1}</span><Avatar id={p.avatarId} slot={p.slot} size={51}/><span className="score-label">{p.nickname}{p.isBot&&<BotLabel/>}{p.id===state.me?.id && <small>{t("Deg","You")}</small>}{p.score>0 && p.score===leaders[0]?.score && <Trophy size={16}/>}</span><strong><CountUp from={p.score-earned} to={p.score} startedAt={state.room.phase==='results' ? startedAt : undefined}/><small>{t("poeng","points")}</small>{earned>0&&<span className="score-round-gain">+<CountUp to={earned} startedAt={startedAt}/></span>}</strong></div>;
+    return <div key={p.id} data-round-winner={winners.some(w=>w.id===p.id)||undefined} className={'score-row '+(p.id===state.me?.id ? 'score-mine' : '')}><span className="rank">{leaders.findIndex(other=>other.score===p.score)+1}</span><Avatar id={p.avatarId} slot={p.slot} size={51}/><span className="score-label">{p.nickname}{p.isBot&&<BotLabel/>}{p.id===state.me?.id && <small>{t("Deg","You")}</small>}{p.score>0 && p.score===leaders[0]?.score && <Trophy size={16}/>}</span><strong><span className="mortcoin-counter"><Mortcoin/><CountUp from={p.score-earned} to={p.score} startedAt={state.room.phase==='results' ? startedAt : undefined}/></span><small>Mortcoins</small>{earned>0&&<span className="score-round-gain">+<CountUp to={earned} startedAt={startedAt}/></span>}</strong></div>;
   })}</div>;
 }
 
@@ -83,7 +84,7 @@ export function Highscores({state}:{state:State}) {
     {state.highscores?.length?state.highscores.slice(0,3).map((p,i)=><div className="highscore-row" key={i}>
       <span className="highscore-rank">{i+1}</span><Avatar id={p.avatarId} size={48}/>
       <span className="highscore-player"><strong>{p.nickname}</strong><small>{p.rounds} {t('runder','rounds')} · {p.players} {t('spillere','players')}</small></span>
-      <strong className="highscore-points">{p.score}<small>{t('poeng','points')}</small></strong>
+      <strong className="highscore-points"><span className="mortcoin-counter"><Mortcoin/>{p.score}</span><small>Mortcoins</small></strong>
     </div>):<p className="highscore-empty">{t('Den første rekorden venter på en spiller!','The first record is waiting for a player!')}</p>}
   </section>;
 }

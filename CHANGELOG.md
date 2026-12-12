@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.5.0 – 2026-12-12
+
+- Introduce Mortcoins as a visual representation of existing points, with gold vector artwork, flying coins, stepped score counters and metallic award sounds.
+- Add coins to results, leaderboards, highscores and minigame scores. Reduce effects on mobile and respect reduced motion.
+- Verify all 21 theme IDs, paired question banks, artwork coordinates and calculated reel stops.
+
 ## 6.4.0 – 2026-12-12
 
 - Make interface language consistently English on all devices, including stored language preferences.
