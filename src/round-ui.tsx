@@ -6,7 +6,7 @@ import type { Answer, State } from './game-types';
 import { AnswerText } from './party-ui';
 import {RoundTitle} from './round-title';
 import { CountUp } from './round-presentation';
-import {Mortcoin,CoinBurst} from './mortcoins';
+import {Mortcoin,CoinBurst,CoinExplosion} from './mortcoins';
 
 export function RoundIntro({ round }: { round: number }) {
   const {t}=useLocale();return <div className="round-intro" key={round} aria-hidden="true"><strong>{t("RUNDE","ROUND")} {round}</strong></div>;
@@ -32,7 +32,7 @@ export function getWinners(state: State) {
   }) : [];
 }
 
-export function WinnerCelebration({ state, startedAt }: { state: State; startedAt?: number }) {
+export function WinnerCelebration({ state, startedAt, endsAt }: { state: State; startedAt?: number; endsAt?:number }) {
   const {t}=useLocale();const winners=getWinners(state), final=state.room.phase==='finished',question=state.room.resultKind==='question';
   if (!winners.length) return <div className="no-winner"><Trophy size={28}/><h2>{final ? t('Spillet er ferdig','Game finished') : t('Ingen stemmer denne runden','No votes this round')}</h2></div>;
   return <section className="winner-celebration" key={`${state.room.code}-${state.room.round}-${final}-${state.room.resultKind}-${state.room.questionNumber}`} aria-label={final ? t('Spillets vinnere','Game winners') : t('Rundevinnere','Round winners')}>
@@ -46,7 +46,7 @@ export function WinnerCelebration({ state, startedAt }: { state: State; startedA
       const matchup=state.matchups?.find(m=>m.id===answer?.matchupId);
       return <figure className="winning-answer" key={p.id}><figcaption><Avatar id={p.avatarId} slot={p.slot} size={45}/><strong>{p.nickname}{answer?.partnerName?' + '+answer.partnerName:''}</strong>{p.isBot&&<BotLabel/>}</figcaption><blockquote>{answer?<AnswerText answer={answer}/>:state.room.roundKind==='comeback'?t('COMEBACK-BONUS!','COMEBACK BONUS!'):'—'}</blockquote>{answer?.secret&&<p className="revealed-secret">{t('Hemmelige ord: ','Secret word: ')}<b>{answer.secret}</b></p>}{matchup&&!state.room.flowMode && <p className="winning-question">{matchup.prompt}</p>}</figure>;
     })}</div>}
-    <div className="winner-points"><div className="mortcoin-counter"><Mortcoin/>{final ? '' : '+'}<CountUp to={winners[0].score} startedAt={final ? undefined : startedAt}/><CoinBurst key={`${state.room.code}:${state.room.round}:${state.room.resultKind}:${state.room.questionNumber}:${final}`} points={winners[0].score} startedAt={final?undefined:startedAt} final={final}/></div></div>{question&&!final&&<div className="question-coin-awards">{state.players.filter(p=>!winners.some(w=>w.id===p.id)).map(p=>{const earned=p.resultGain??state.answers.filter(a=>a.playerId===p.id||a.partnerId===p.id||(!a.playerId&&a.nickname===p.nickname)).reduce((sum,a)=>sum+(a.votes??0)*100,0);return earned>0?<div key={p.id} className="question-coin-award"><Avatar id={p.avatarId} slot={p.slot} size={28}/><span>{p.nickname}</span><span className="mortcoin-counter"><Mortcoin/>+<CountUp to={earned} startedAt={startedAt}/><CoinBurst key={`${state.room.round}:${state.room.questionNumber}:${p.id}`} points={earned} startedAt={startedAt} compact/></span></div>:null;})}</div>}
+    <div className="winner-points"><div className="mortcoin-counter"><Mortcoin/>{final ? '' : '+'}<CountUp to={winners[0].score} startedAt={final ? undefined : startedAt}/><CoinBurst key={`${state.room.code}:${state.room.round}:${state.room.resultKind}:${state.room.questionNumber}:${final}`} points={winners[0].score} startedAt={final?undefined:startedAt} final={final}/>{!final&&<CoinExplosion points={winners[0].score} endsAt={endsAt}/>}</div></div>{question&&!final&&<div className="question-coin-awards">{state.players.filter(p=>!winners.some(w=>w.id===p.id)).map(p=>{const earned=p.resultGain??state.answers.filter(a=>a.playerId===p.id||a.partnerId===p.id||(!a.playerId&&a.nickname===p.nickname)).reduce((sum,a)=>sum+(a.votes??0)*100,0);return earned>0?<div key={p.id} className="question-coin-award"><Avatar id={p.avatarId} slot={p.slot} size={28}/><span>{p.nickname}</span><span className="mortcoin-counter"><Mortcoin/>+<CountUp to={earned} startedAt={startedAt}/><CoinBurst key={`${state.room.round}:${state.room.questionNumber}:${p.id}`} points={earned} startedAt={startedAt} compact/><CoinExplosion points={earned} endsAt={endsAt} compact/></span></div>:null;})}</div>}
   </section>;
 }
 
@@ -66,12 +66,12 @@ export function RoundResults({ state }: { state: State }) {
   })}</div>;
 }
 
-export function Scoreboard({ state, startedAt }: { state: State; startedAt?: number }) {
+export function Scoreboard({ state, startedAt, endsAt }: { state: State; startedAt?: number; endsAt?:number }) {
   const {t}=useLocale();const leaders=[...state.players].sort((a,b)=>b.score-a.score || a.slot-b.slot);
   const winners=state.room.phase==='results' ? getWinners(state) : [];
   return <div className="scoreboard" data-dense={leaders.length>6||undefined}><h2>{state.room.phase==='finished' ? t('Sluttresultat','Final scores') : t('Poengtavle','Leaderboard')}</h2>{leaders.map(p=>{
     const earned=state.room.phase==='results' ? p.resultGain??state.answers.filter(a=>a.playerId===p.id || a.partnerId===p.id || (!a.playerId && a.nickname===p.nickname)).reduce((sum,a)=>sum+(a.votes??0)*100,0) : 0;
-    return <div key={p.id} data-round-winner={winners.some(w=>w.id===p.id)||undefined} className={'score-row '+(p.id===state.me?.id ? 'score-mine' : '')}><span className="rank">{leaders.findIndex(other=>other.score===p.score)+1}</span><Avatar id={p.avatarId} slot={p.slot} size={51}/><span className="score-label">{p.nickname}{p.isBot&&<BotLabel/>}{p.id===state.me?.id && <small>{t("Deg","You")}</small>}{p.score>0 && p.score===leaders[0]?.score && <Trophy size={16}/>}</span><strong><span className="mortcoin-counter"><Mortcoin/><CountUp from={p.score-earned} to={p.score} startedAt={state.room.phase==='results' ? startedAt : undefined}/>{earned>0&&<CoinBurst key={`${state.room.code}:${state.room.round}:${state.room.resultKind}:${state.room.questionNumber}:${p.id}`} points={earned} startedAt={startedAt} compact/>}</span>{earned>0&&<span className="score-round-gain">+<CountUp to={earned} startedAt={startedAt}/></span>}</strong></div>;
+    return <div key={p.id} data-round-winner={winners.some(w=>w.id===p.id)||undefined} className={'score-row '+(p.id===state.me?.id ? 'score-mine' : '')}><span className="rank">{leaders.findIndex(other=>other.score===p.score)+1}</span><Avatar id={p.avatarId} slot={p.slot} size={51}/><span className="score-label">{p.nickname}{p.isBot&&<BotLabel/>}{p.id===state.me?.id && <small>{t("Deg","You")}</small>}{p.score>0 && p.score===leaders[0]?.score && <Trophy size={16}/>}</span><strong><span className="mortcoin-counter"><Mortcoin/><CountUp from={p.score-earned} to={p.score} startedAt={state.room.phase==='results' ? startedAt : undefined}/>{earned>0&&<CoinBurst key={`${state.room.code}:${state.room.round}:${state.room.resultKind}:${state.room.questionNumber}:${p.id}`} points={earned} startedAt={startedAt} compact/>}</span>{earned>0&&<span className="score-round-gain">+<CountUp to={earned} startedAt={startedAt}/><CoinExplosion points={earned} endsAt={endsAt} compact/></span>}</strong></div>;
   })}</div>;
 }
 
