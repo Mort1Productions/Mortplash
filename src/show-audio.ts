@@ -4,8 +4,9 @@ type Cue='intro'|'vote'|'reveal'|'round'|'mini'|'max'|'join'|'progress'|'tick'|'
 const patterns:Record<Cue,number[]>={intro:[110,165,220,330,440],vote:[330,495,660],reveal:[130,260,520,780],round:[196,294,392,587],mini:[220,440,330,660],max:[392,523,659,784],join:[440,660],progress:[660,880],tick:[880],timeout:[160,110],win:[262,392,523,659,784],tie:[330,330,440]};
 export function playShowCue(audio:AudioContext,cue:Cue){
  const now=audio.currentTime+.015, bus=audio.createGain(), compressor=audio.createDynamicsCompressor();
- bus.gain.value=.38;bus.connect(compressor);compressor.connect(audio.destination);
- const notes=patterns[cue],large=['intro','reveal','round','mini','max','win','timeout'].includes(cue);
+ bus.gain.value=['progress','tick','join'].includes(cue)?.16:.38;bus.connect(compressor);compressor.connect(audio.destination);
+ const variation=['vote','reveal','progress','join'].includes(cue)?[.9439,1,1.0595][Math.floor(Math.random()*3)]:1;
+ const notes=patterns[cue].map(f=>f*variation),large=['intro','round','mini','max','win'].includes(cue);
  let remaining=notes.length;
  notes.forEach((frequency,i)=>{
   const osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();
@@ -25,8 +26,8 @@ export function showEvent(s:State):ShowEvent|null{
  const r=s.room,base=r.code+':'+r.round,match=s.matchup?.id??r.questionNumber??'';
  switch(r.phase){
  case 'setup':case 'write':return {key:base+':round',cue:'intro',clip:rounds[r.roundKind??(r.finalRound?'finale':'duel')]};
- case 'vote':return {key:base+':vote:'+match,cue:'vote',clip:'vote'};
- case 'results':return {key:base+':results:'+r.resultKind+':'+match,cue:r.resultKind==='round'?'round':'reveal',clip:(s.roundWinners?.length??0)>1?'tie':'results'};
+ case 'vote':return {key:base+':vote:'+match,cue:'vote'};
+ case 'results':return {key:base+':results:'+r.resultKind+':'+match,cue:(s.roundWinners?.length??0)>1?'tie':r.resultKind==='round'?'round':'reveal',clip:r.resultKind==='round'&&(s.roundWinners?.length??0)===1?'results':undefined};
  case 'mini':return {key:base+':mini:'+s.mini?.start,cue:'mini',clip:s.mini?.kind};
  case 'mini_results':return {key:base+':mini-results:'+s.mini?.start,cue:s.mini?.winner?'max':'reveal',clip:s.mini?.winner?'total-domination':undefined};
  case 'finished':return r.aborted?null:{key:base+':finished',cue:'win',clip:'game-winner'};
