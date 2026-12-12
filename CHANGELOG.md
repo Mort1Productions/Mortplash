@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.3.0 – 2026-12-12
+
+- Activate recorded Retro Gameshow A announcements on TV, with non-overlapping playback and music ducking.
+- Use English round/result artwork and English theme names independently of question language; keep original assets.
+- Includes 6.2.1 score celebration effects. Round Three audio is not included in this asset transfer.
+
 ## Unreleased
 
 No unreleased changes.
