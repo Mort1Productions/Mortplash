@@ -11,3 +11,5 @@
 .score-row .mortcoin-counter{white-space:nowrap}
 @media(max-width:700px){.mortcoin-counter{gap:.12em}.mortcoin-particle>.mortcoin{filter:none}}
 @media(prefers-reduced-motion:reduce){.mortcoin-burst{display:none}}
+
+.mortcoin-burst{clip-path:inset(-140px -65px -30px);contain:layout paint;overflow:visible}.winner-points .mortcoin-burst{contain:none}.mini-big-points .mortcoin-counter,.race-winner .mortcoin-counter{font-size:inherit}@media(max-width:700px){.mortcoin-burst{clip-path:inset(-75px -24px -15px)}}
