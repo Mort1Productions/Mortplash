@@ -1,15 +1,16 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, type ReactNode } from 'react';
 
 export type UiLanguage = 'nb' | 'en';
 type Locale = { language: UiLanguage; setLanguage:(language:UiLanguage)=>void; t:(norwegian:string,english:string)=>string };
-const LocaleContext=createContext<Locale>({language:'nb',setLanguage:()=>{},t:no=>no});
+const LocaleContext=createContext<Locale>({language:'en',setLanguage:()=>{},t:(_no,en)=>en});
 export function LocaleProvider({children}:{children:ReactNode}) {
-  const [language,setLanguage]=useState<UiLanguage>(()=>{try{return localStorage.getItem('mortplash-ui-language')==='en'?'en':'nb';}catch{return 'nb';}});
+  const language:UiLanguage='en';
+  const setLanguage=(_language:UiLanguage)=>{};
   useEffect(()=>{document.documentElement.lang=language;try{localStorage.setItem('mortplash-ui-language',language);}catch{}},[language]);
-  return <LocaleContext.Provider value={{language,setLanguage,t:(no,en)=>language==='nb'?no:en}}>{children}</LocaleContext.Provider>;
+  return <LocaleContext.Provider value={{language,setLanguage,t:(_no,en)=>en}}>{children}</LocaleContext.Provider>;
 }
 export const useLocale=()=>useContext(LocaleContext);
-export function LanguageSwitch(){const {language,setLanguage}=useLocale();return <select className="ui-language" aria-label="Språk / Language" value={language} onChange={e=>setLanguage(e.target.value as UiLanguage)}><option value="nb">Norsk</option><option value="en">English</option></select>;}
+export function LanguageSwitch(){return null;}
 
 const errors:Record<string,string>={
  'Choose a nickname, category, language and a suggestion of up to 80 characters.':'Velg et navn, kategori, språk og et forslag på opptil 80 tegn.',
@@ -109,5 +110,5 @@ const errors:Record<string,string>={
 export function translateError(message:string,language:UiLanguage){
  const no='Husk det hemmelige ordet: ',en='Include your secret word: ';
  if(message.startsWith(no)||message.startsWith(en))return (language==='nb'?no:en)+message.slice(message.startsWith(no)?no.length:en.length);
- return language==='en'?message.replace(/\bBots\b|\bbots\b/g,'Mortbots').replace(/\bbot\b/g,'Mortbot'):errors[message]??'Noe gikk galt. Prøv igjen.';
+ return language==='en'?(Object.entries(errors).find(([,no])=>no===message)?.[0]??message).replace(/\bBots\b|\bbots\b/g,'Mortbots').replace(/\bbot\b/g,'Mortbot'):errors[message]??'Noe gikk galt. Prøv igjen.';
 }
