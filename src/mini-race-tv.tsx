@@ -18,7 +18,7 @@ function RaceProp({kind,points}:{kind:MiniKind;points:number}){
 }
 
 export function MiniRaceTv({state,startedAt}:{state:State;startedAt?:number}){
- const mini=state.mini!,nb=state.room.questionLanguage!=='en',ended=state.room.phase==='mini_results';
+ const mini=state.mini!,nb=false,ended=state.room.phase==='mini_results';
  const [now,setNow]=useState(Date.now()),[reactions,setReactions]=useState<Record<string,{points:number;step:number;perfect:boolean}>>({});
  const previous=useRef(new Map(mini.scores.map(s=>[s.id,{points:s.points,step:s.step}])));
  const offset=useRef(state.serverTime-Date.now());
