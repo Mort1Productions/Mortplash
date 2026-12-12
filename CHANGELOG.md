@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.7.1 – 2026-12-12
+
+- Fix the blank purple player screen during room loading by removing an obsolete reference to the removed language switch.
+- Preserve premium nickname activation, avatar badges and server-side scoring.
+
+
 ## 6.7.0 – 2026-12-12
 
 - Hidden premium activation during joining: clean display name, gold identity badge and avatar accent.
