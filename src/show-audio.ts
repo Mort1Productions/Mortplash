@@ -1,0 +1,35 @@
+import type { State } from './game-types';
+
+type Cue='intro'|'vote'|'reveal'|'round'|'mini'|'max'|'join'|'progress'|'tick'|'timeout'|'win'|'tie';
+const patterns:Record<Cue,number[]>={intro:[110,165,220,330,440],vote:[330,495,660],reveal:[130,260,520,780],round:[196,294,392,587],mini:[220,440,330,660],max:[392,523,659,784],join:[440,660],progress:[660,880],tick:[880],timeout:[160,110],win:[262,392,523,659,784],tie:[330,330,440]};
+export function playShowCue(audio:AudioContext,cue:Cue){
+ const now=audio.currentTime+.015, bus=audio.createGain(), compressor=audio.createDynamicsCompressor();
+ bus.gain.value=.38;bus.connect(compressor);compressor.connect(audio.destination);
+ const notes=patterns[cue],large=['intro','reveal','round','mini','max','win','timeout'].includes(cue);
+ let remaining=notes.length;
+ notes.forEach((frequency,i)=>{
+  const osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();
+  const at=now+i*(large?.095:.055),duration=large?.24:.11;
+  osc.type=large?'triangle':'sine';osc.frequency.setValueAtTime(frequency,at);
+  if(cue==='timeout')osc.frequency.exponentialRampToValueAtTime(frequency*.65,at+duration);
+  filter.type='lowpass';filter.frequency.value=large?1800:3000;
+  gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(large?.16:.09,at+.014);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+  osc.connect(filter);filter.connect(gain);gain.connect(bus);osc.start(at);osc.stop(at+duration+.02);
+  osc.onended=()=>{osc.disconnect();filter.disconnect();gain.disconnect();if(--remaining===0){bus.disconnect();compressor.disconnect();}};
+ });
+}
+const rounds:Record<string,string>={duel:'duel',all:'all-against-all',rewrite:'rewrite',partners:'secret-partners',smuggle:'word-smuggling',comeback:'comeback',reverse:'answers-first',finale:'triple-finale'};
+export const ANNOUNCER_CLIPS=['duel','all-against-all','rewrite','secret-partners','word-smuggling','comeback','answers-first','triple-finale','panser','cat','hand','milk','shorts','vote','round-winner','tie','game-winner','max-score'] as const;
+export type ShowEvent={key:string;cue:Cue;clip?:string};
+export function showEvent(s:State):ShowEvent|null{
+ const r=s.room,base=r.code+':'+r.round,match=s.matchup?.id??r.questionNumber??'';
+ switch(r.phase){
+ case 'setup':case 'write':return {key:base+':round',cue:'intro',clip:rounds[r.roundKind??(r.finalRound?'finale':'duel')]};
+ case 'vote':return {key:base+':vote:'+match,cue:'vote',clip:'vote'};
+ case 'results':return {key:base+':results:'+r.resultKind+':'+match,cue:r.resultKind==='round'?'round':'reveal',clip:r.resultKind==='round'?(s.roundWinners?.length===1?'round-winner':s.roundWinners?.length?'tie':undefined):undefined};
+ case 'mini':return {key:base+':mini:'+s.mini?.start,cue:'mini',clip:s.mini?.kind};
+ case 'mini_results':return {key:base+':mini-results:'+s.mini?.start,cue:s.mini?.winner?'max':'reveal',clip:s.mini?.winner?'max-score':undefined};
+ case 'finished':return r.aborted?null:{key:base+':finished',cue:'win',clip:'game-winner'};
+ default:return null;
+ }
+}

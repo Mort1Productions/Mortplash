@@ -6,6 +6,7 @@ import {setLobbyMusic,retryLobbyMusic,lobbyMusicPlaying} from './lobby-music';
 import {setStartMusic,retryStartMusic,startMusicPlaying} from './start-music';
 import {claimBackgroundMusic,releaseBackgroundMusic} from './background-music-owner';
 import { GameMusic } from './game-music';
+import {playShowCue,showEvent} from './show-audio';
 
 type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
 export function useGameSound(state: State | null,{tv=false,preGame=false,silent=false}:{tv?:boolean;preGame?:boolean;silent?:boolean}={}) {
@@ -19,6 +20,7 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
   const [visible,setVisible]=useState(!document.hidden),[musicFailed,setMusicFailed]=useState(false),[retry,setRetry]=useState(0);
   const context = useRef<AudioContext | null>(null);
   const music=useRef<GameMusic|null>(null),suspendTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),mounted=useRef(true);
+  const showPlayed=useRef(new Set<string>()), previous=useRef<{code:string;phase:string;round:number;players:number;answers:number;votes:number}|null>(null);
   const played = useRef(new Set<string>()),musicOwner=useRef(Symbol('game-audio'));
   const arm = useCallback(async () => {
     if(silent)return;
@@ -59,7 +61,7 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
   useEffect(()=>{if(silent)return;const owner=musicOwner.current;claimBackgroundMusic(owner);return()=>{queueMicrotask(()=>{if(!mounted.current)releaseBackgroundMusic(owner);});};},[]);
   useEffect(()=>{music.current?.setMode(enabled&&armed&&visible&&musicEnabled&&!sharedLobby?musicMode:null);},[musicMode,state?.room.phase,state?.room.code,enabled,armed,visible,musicEnabled,retry]);
   useEffect(() => {
-    if (!state || !enabled || !armed || context.current?.state !== 'running' || document.hidden) return;
+    if (silent || !state || !enabled || !armed || context.current?.state !== 'running' || document.hidden) return;
     const phase = state.room.phase;
     if (!['write', 'vote', 'results', 'finished','mini_results'].includes(phase)) return;
     const key = `${state.room.code}:${state.room.round}:${phase}:${state.matchup?.id ?? ''}:${state.room.resultKind??''}:${state.room.questionNumber??''}`;
@@ -73,6 +75,7 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
       if(musicEnabled&&!heard){music.current?.playFanfare();try{sessionStorage.setItem(fanKey,'played');}catch{}}
       return;
     }
+    if(tv)return; // TV uses the richer phase-aware cue engine below.
     const notes = ['results','mini_results'].includes(phase)?[880,1108.7]:phase==='write'?[261.63,392,523.25]:[659.25,783.99];
     const start = audio.currentTime + .02;
     notes.forEach((frequency, i) => {
@@ -85,8 +88,23 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
     });
   }, [state?.room.code, state?.room.round, state?.room.phase, state?.matchup?.id, state?.room.resultKind,state?.room.questionNumber, enabled, armed]);
   useEffect(()=>{
+    if(!tv||silent||!state||!enabled||!armed||!visible||context.current?.state!=='running')return;
+    const audio=context.current,r=state.room,event=showEvent(state),seen=showPlayed.current;
+    if(event&&!seen.has(event.key)){seen.add(event.key);if(r.phase!=='finished'||!musicEnabled)playShowCue(audio,event.cue);}
+    const before=previous.current,after={code:r.code,phase:r.phase,round:r.round,players:state.stats.players,answers:state.stats.answers,votes:state.stats.votes};
+    previous.current=after;
+    if(before&&before.code===after.code&&before.phase===after.phase&&before.round===after.round){
+      if(r.phase==='lobby'&&after.players>before.players)playShowCue(audio,'join');
+      if(r.phase==='write'&&after.answers>before.answers||r.phase==='vote'&&after.votes>before.votes)playShowCue(audio,'progress');
+    }
+    if(!r.deadline||!['write','vote','mini','setup','shortlist'].includes(r.phase))return;
+    const offset=state.serverTime-Date.now(),timerKey=r.code+':'+r.round+':'+r.phase+':'+r.deadline;
+    const tick=()=>{if(document.hidden||audio.state!=='running')return;const seconds=Math.ceil((r.deadline!-Date.now()-offset)/1000);if(seconds<0||seconds>5)return;const k=timerKey+':'+seconds;if(seen.has(k))return;seen.add(k);playShowCue(audio,seconds===0?'timeout':'tick');};
+    tick();const timer=setInterval(tick,150);return()=>clearInterval(timer);
+  },[tv,silent,state,enabled,armed,visible,musicEnabled]);
+  useEffect(()=>{
     const play=(event:Event)=>{
-      const audio=context.current;if(!enabled||!armed||!audio||audio.state!=='running'||document.hidden)return;
+      const audio=context.current;if(silent||!enabled||!armed||!audio||audio.state!=='running'||document.hidden)return;
       const kind=(event as CustomEvent<{kind:string}>).detail.kind;
       const low=kind==='panser',oscillator=audio.createOscillator(),gain=audio.createGain(),start=audio.currentTime;
       oscillator.type=low?'triangle':'sine';oscillator.frequency.setValueAtTime(low?145:kind==='spinTick'?180:kind==='spinReveal'?1046:kind==='cat'?420:660,start);oscillator.frequency.exponentialRampToValueAtTime(low?45:kind==='cat'?250:900,start+.16);

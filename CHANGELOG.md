@@ -4,6 +4,11 @@
 
 No unreleased changes.
 
+## 6.2.0 – 2026-12-12
+
+- Add TV gameshow cues for round introductions, voting, reveals, minigames, joins, progress and countdowns. Retain original music and final fanfare. Recorded announcer clips are not included yet.
+- Deploy the freshly built client rather than the historical prebuilt site directory.
+
 ## 6.1.2 – 2026-12-07
 
 - Allow the owner to cancel in every active phase, including locked results, with immediate stopped presentation and explicit abort exclusion from highscores. Add an owner-only stop control above the opening/theme draw.
