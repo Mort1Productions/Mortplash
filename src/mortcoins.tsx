@@ -1,7 +1,7 @@
-import {useId,useState,useRef,useLayoutEffect,type CSSProperties} from 'react';
+import {useId,useState,useRef,useLayoutEffect} from 'react';
 import {COIN_REWARD_MS,coinCount,coinArrival} from './mortcoin-timing';
 import './mortcoins.css';
-import {createPortal} from 'react-dom';
+
 
 export function Mortcoin({className=''}:{className?:string}){
  const id=useId().replace(/:/g,'');
@@ -17,35 +17,61 @@ export function Mortcoin({className=''}:{className?:string}){
  </svg>;
 }
 
+// One shared canvas for every award, independent of React rerenders.
+type Flight={anchor:HTMLSpanElement;start:number;count:number;final:boolean;compact:boolean};
+const flights=new Set<Flight>();
+let canvas:HTMLCanvasElement|null=null,raf=0;
+function coin(ctx:CanvasRenderingContext2D,x:number,y:number,r:number,angle:number){
+ const c=Math.cos(angle),s=Math.sin(angle),w=Math.max(.015,Math.abs(c)),depth=r*.26,offset=(c>=0?1:-1)*s*depth/2;
+ ctx.save();ctx.translate(x,y);
+ // Physical extrusion, fixed centre and smoothly changing visible face.
+ for(let i=0;i<=5;i++){
+  ctx.beginPath();ctx.ellipse(-Math.abs(s)*depth/2+i*Math.abs(s)*depth/5,0,r*w,r,0,0,Math.PI*2);
+  ctx.fillStyle=i%2?'#c4810d':'#9b5408';ctx.fill();
+ }
+ ctx.translate(offset,0);ctx.scale(w,1);
+ const g=ctx.createLinearGradient(-r,-r,r,r);g.addColorStop(0,'#fff9c5');g.addColorStop(.25,'#ffe16b');g.addColorStop(.48,'#fff4b0');g.addColorStop(.7,'#e8a01b');g.addColorStop(1,'#a95b08');
+ ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#ffef9b';ctx.lineWidth=r*.055;ctx.stroke();
+ const f=ctx.createRadialGradient(-r*.32,-r*.38,0,0,0,r*.85);f.addColorStop(0,'#fff2a4');f.addColorStop(.65,'#f5bd35');f.addColorStop(1,'#c17a0e');
+ ctx.beginPath();ctx.arc(0,0,r*.78,0,Math.PI*2);ctx.fillStyle=f;ctx.fill();ctx.strokeStyle='#a76b0e';ctx.lineWidth=r*.055;ctx.stroke();
+ ctx.beginPath();
+ if(c>=0){const pts=[[-.52,.46],[-.52,-.46],[-.28,-.46],[0,-.04],[.28,-.46],[.52,-.46],[.52,.46],[.28,.46],[.28,-.05],[0,.34],[-.28,-.05],[-.28,.46]];pts.forEach(([a,b],i)=>i?ctx.lineTo(a*r,b*r):ctx.moveTo(a*r,b*r));}
+ else{for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=r*(i%2?.25:.55);i?ctx.lineTo(Math.cos(a)*q,Math.sin(a)*q):ctx.moveTo(Math.cos(a)*q,Math.sin(a)*q);}}
+ ctx.closePath();ctx.fillStyle='#ffe98d';ctx.strokeStyle='#a96508';ctx.lineWidth=r*.055;ctx.stroke();ctx.fill();
+ ctx.beginPath();ctx.arc(0,0,r*.91,3.75,5.05);ctx.strokeStyle='#fffde0';ctx.lineWidth=r*.07;ctx.lineCap='round';ctx.stroke();ctx.restore();
+}
+function stop(){if(raf)cancelAnimationFrame(raf);raf=0;canvas?.remove();canvas=null;}
+function draw(){
+ raf=0;if(!flights.size||!canvas){stop();return;}
+ const d=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;
+ if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);}
+ const ctx=canvas.getContext('2d');if(!ctx){stop();return;}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+ const now=Date.now();
+ for(const f of flights){
+  const elapsed=now-f.start;if(elapsed>COIN_REWARD_MS+500||!f.anchor.isConnected){flights.delete(f);continue;}
+  const box=f.anchor.parentElement?.getBoundingClientRect();if(!box||!box.width||document.hidden)continue;
+  const x=box.left+box.width/2,y=box.top+box.height/2,lite=f.compact||w<701;
+  for(let i=0;i<f.count;i++){
+   const arrival=coinArrival(i,f.count)*COIN_REWARD_MS,duration=Math.min(1250,arrival),t=(elapsed-arrival+duration)/duration;
+   if(t<0||t>1)continue;
+   const a=i*2.39996,dist=(lite?55:125)+(i%5)*(lite?8:28);
+   const dx=Math.max(22,Math.min(w-22,x+Math.cos(a)*dist))-x;
+   const dy=Math.max(22,Math.min(h-22,f.final?y-180-(i%5)*25:y-Math.abs(Math.sin(a)*dist)-40))-y;
+   const arc=Math.sin(Math.PI*t);ctx.globalAlpha=Math.min(1,t*8,(1-t)*8);
+   coin(ctx,x+dx*arc,y+dy*arc,((lite?12:21)+(i%3)*3)*(.25+.85*arc),i*1.17+t*Math.PI*2);
+  }
+ }
+ ctx.globalAlpha=1;if(flights.size)raf=requestAnimationFrame(draw);else stop();
+}
 export function CoinBurst({points,startedAt,final=false,compact=false}:{points:number;startedAt?:number;final?:boolean;compact?:boolean}){
  const anchor=useRef<HTMLSpanElement>(null);
- const [epoch]=useState(()=>Date.now());
- const start=startedAt||epoch;
- const [active,setActive]=useState(true);
- const [target,setTarget]=useState<{x:number;y:number;w:number;h:number}|null>(null);
+ const [epoch]=useState(()=>Date.now());const start=startedAt||epoch;
  useLayoutEffect(()=>{
-  const left=COIN_REWARD_MS+500-(Date.now()-start);
-  setActive(left>0);
-  if(left<=0||points<=0)return;
-  let frame=0;
-  const measure=()=>{const box=anchor.current?.parentElement?.getBoundingClientRect();
-   if(box&&box.width>0&&box.height>0&&!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setTarget(old=>{const x=box.left+box.width/2,y=box.top+box.height/2,w=innerWidth,h=innerHeight;return old&&old.x===x&&old.y===y&&old.w===w&&old.h===h?old:{x,y,w,h};});
-   else setTarget(null);
-   frame=requestAnimationFrame(measure);
-  };
-  measure();const timeout=setTimeout(()=>{cancelAnimationFrame(frame);setActive(false);},left);
-  return()=>{cancelAnimationFrame(frame);clearTimeout(timeout);};
- },[start,points]);
- const lite=compact||(target?.w??innerWidth)<701;
- const count=lite?Math.min(6,coinCount(points)):coinCount(points);
- const elapsed=Math.max(0,Date.now()-start);
- return <><span ref={anchor} className="mortcoin-anchor" aria-hidden="true"/>{active&&target&&points>0&&createPortal(<div className={'mortcoin-flight-layer'+(final?' mortcoin-finale':'')} aria-hidden="true">
- {Array.from({length:count},(_,i)=>{
- const arrival=coinArrival(i,count)*COIN_REWARD_MS,duration=Math.min(1250,arrival),delay=arrival-duration-elapsed;
- const angle=i*2.39996,dist=(lite?55:125)+(i%5)*(lite?8:28);
- const x=Math.max(22,Math.min(target.w-22,target.x+Math.cos(angle)*dist))-target.x;
- const y=Math.max(22,Math.min(target.h-22,final?target.y-180-(i%5)*25:target.y-Math.abs(Math.sin(angle)*dist)-40))-target.y;
- return <span key={i} className="mortcoin-particle" style={{left:target.x,top:target.y,'--coin-x':x+'px','--coin-y':y+'px','--coin-turn':(i%2?1:-1)*(180+i%4*90)+'deg','--coin-duration':duration+'ms','--coin-delay':delay+'ms','--coin-size':(lite?24:42)+(i%3)*6+'px'} as CSSProperties}><Mortcoin/></span>;
- })}
- </div>,document.body)}</>;
+  if(!anchor.current||points<=0||Date.now()-start>COIN_REWARD_MS+500||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const f:Flight={anchor:anchor.current,start,count:compact||innerWidth<701?Math.min(6,coinCount(points)):coinCount(points),final,compact};flights.add(f);
+  if(!canvas){canvas=document.createElement('canvas');canvas.className='mortcoin-flight-layer';canvas.setAttribute('aria-hidden','true');document.body.appendChild(canvas);}
+  if(!raf)raf=requestAnimationFrame(draw);
+  return()=>{flights.delete(f);if(!flights.size)stop();};
+ },[points,start,final,compact]);
+ return <span ref={anchor} className="mortcoin-anchor" aria-hidden="true"/>;
 }
