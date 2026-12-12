@@ -3,7 +3,7 @@ import type { State } from './game-types';
 import { useLocale } from './locale';
 
 export const ROUND_REVEAL_MS=10_000;
-const COUNT_UP_MS=3_200;
+export const COUNT_UP_MS=3_200;
 const resultKey=(state:State|null)=>state&&['results','mini_results'].includes(state.room.phase) ? `${state.room.code}:${state.room.round}:${state.room.phase}:${state.room.flowMode?`${state.room.resultKind}:${state.room.questionNumber}`:'classic'}` : '';
 type Presentation={state:State|null;key:string;startedAt:number;receivedAt:number};
 
@@ -38,17 +38,21 @@ export function useRoundPresentation(game:State|null) {
 
 export function CountUp({from=0,to,startedAt}:{from?:number;to:number;startedAt?:number}) {
   const [value,setValue]=useState(startedAt ? from : to);
+  const [motion,setMotion]=useState({scale:1,glow:0});
   useEffect(()=>{
-    if(!startedAt || matchMedia('(prefers-reduced-motion: reduce)').matches){setValue(to);return;}
+    if(!startedAt || matchMedia('(prefers-reduced-motion: reduce)').matches){setValue(to);setMotion({scale:1,glow:0});return;}
     let frame=0;
     const tick=()=>{
       const progress=Math.min(1,Math.max(0,(Date.now()-startedAt)/COUNT_UP_MS));
       setValue(Math.round(from+(to-from)*(1-Math.pow(1-progress,3))));
-      if(progress<1)frame=requestAnimationFrame(tick);
+      const landing=Math.max(0,Math.min(1,(Date.now()-startedAt-COUNT_UP_MS)/450));
+      const bounce=progress<1?Math.pow(Math.max(0,Math.sin(progress*Math.PI*38)),3)*.085:Math.sin(landing*Math.PI)*.23;
+      setMotion({scale:from===to?1:1+bounce,glow:from===to?0:progress<1?.25:Math.sin(landing*Math.PI)});
+      if(progress<1||landing<1)frame=requestAnimationFrame(tick);
     };
     tick();return ()=>cancelAnimationFrame(frame);
   },[from,to,startedAt]);
-  return <b className="counting-number" data-from={from} data-final={to} aria-label={String(to)}>{value}</b>;
+  return <b className="counting-number" data-from={from} data-final={to} aria-label={String(to)} style={{display:"inline-block",fontVariantNumeric:"tabular-nums",transform:`scale(${motion.scale})`,textShadow:motion.glow?`0 0 ${Math.round(motion.glow*22)}px rgba(255,215,80,${motion.glow})`:undefined}}>{value}</b>;
 }
 
 export function RevealCountdown({seconds,label}:{seconds:number;label?:string;automatic?:boolean}) {
