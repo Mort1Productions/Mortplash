@@ -13,7 +13,7 @@ import { Avatar } from './avatars';
 import type { State } from './game-types';
 import { Highscores, MatchupBadge, RoundResults, Scoreboard, WinnerCelebration } from './round-ui';
 import { SoundControl, useGameSound } from './game-sound';
-import { LanguageSwitch, translateError, useLocale } from './locale';
+import { translateError, useLocale } from './locale';
 import { questionTheme, nextStage, TvTimer } from './question-scene';
 import { BotLabel } from './bot-controls';
 import { questionLanguageName } from './question-language';
