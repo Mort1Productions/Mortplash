@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.6.1 – 2026-12-12
+
+- Explode awarded score numbers into outward-spinning coins in the final second of question, round and minigame result reveals; retain total scores.
+- Use one stable reveal deadline for countdown, transition and effects.
+- Align locked mobile backgrounds with the visible game viewport, contain the canvas overlay, and avoid restoring obsolete scroll offsets between phases.
+
 ## 6.6.0 – 2026-12-12
 
 - Smooth two-sided gold coin rotation with M and star, rendered in a shared viewport canvas.
