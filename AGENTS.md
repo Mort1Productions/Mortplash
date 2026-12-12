@@ -44,3 +44,6 @@
 - Keep question banks in `src/themes.json` and `src/content-additions-610.json`; browser navigation imports only `theme-metadata.json` to avoid downloading all questions. Maintain paired Norwegian/English ordering.
 - New prompts must append without overwriting existing or user-edited data; migrations must be repeatable. Theme selection uses a room-seeded ordering so every question is reachable and translations stay paired.
 - Keep shiny menu motion local and restrained during gameplay; support reduced motion and hidden-tab pause.
+
+## Deploy command
+When the owner says Deploy, implement all approved outstanding changes, run available checks, merge and publish, verify the live version, and explicitly report any remaining blockers. A commit or pull request alone is not deployment.

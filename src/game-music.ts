@@ -17,6 +17,8 @@ export class GameMusic {
   private desired:MusicMode|null=null;
   private generation=0;
   private disposed=false;
+  private duck=1;
+  setDuck(active:boolean){this.duck=active?.25:1;if(this.voice){const g=this.voice.gain.gain,t=this.audio.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(MUSIC_TRACKS[this.voice.mode].volume*this.duck,t,.09);}}
   constructor(private audio:AudioContext,private onError:()=>void){}
   setMode(mode:MusicMode|null) {
     if(this.disposed || this.desired===mode)return;
@@ -31,7 +33,7 @@ export class GameMusic {
       source.buffer=buffer;source.loop=mode!=='fanfare';source.loopStart=0;source.loopEnd=buffer.duration;
       const start=this.audio.currentTime+.02;
       gain.gain.setValueAtTime(0,start);
-      gain.gain.linearRampToValueAtTime(MUSIC_TRACKS[mode].volume,start+(mode==='fanfare'?.12:mode==='writing'?1.8:1.4));
+      gain.gain.linearRampToValueAtTime(MUSIC_TRACKS[mode].volume*this.duck,start+(mode==='fanfare'?.12:mode==='writing'?1.8:1.4));
       source.connect(gain);gain.connect(this.audio.destination);
       const voice={source,gain,mode};this.voice=voice;
       source.onended=()=>{source.disconnect();gain.disconnect();if(this.voice===voice){this.voice=null;if(mode==='fanfare')this.desired=null;}};
