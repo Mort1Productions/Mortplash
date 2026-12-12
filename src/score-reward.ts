@@ -1,3 +1,4 @@
+import {coinCount,coinArrival} from './mortcoin-timing';
 // One reward sequence per presentation, never one per scoreboard row.
 export function playScoreReward(audio:AudioContext,startedAt:number,duration:number,points=750):()=>void {
  const elapsed=Math.max(0,Date.now()-startedAt);
@@ -21,10 +22,11 @@ export function playScoreReward(audio:AudioContext,startedAt:number,duration:num
  note(95,.025,.35,.28,'sine',42);
  (points>=500?[196,247,294,392]:[196,294]).forEach(f=>note(f,.035,.24,.065,'sawtooth'));
  const scale=[0,2,4,7,9,12,14,16,19,21,24];
- for(let i=0;i<19;i++){
-  const t=(i+.5)*seconds/19;
-  const f=261.63*Math.pow(2,scale[Math.floor(i*scale.length/19)]/12);
-  note(f,t,.12,.10+i*.003);note(f*2,t,.07,.025,'sine');
+ const count=coinCount(points);
+ for(let i=0;i<count;i++){
+  const t=coinArrival(i,count)*seconds;
+  const f=261.63*Math.pow(2,scale[Math.floor(i*scale.length/count)]/12);
+  note(f,t,.12,.10+i*.002);note(f*2.01,t,.075,.035,'sine');note(f*3.14,t,.045,.018,'sine');
  }
  note(115,seconds,.38,.25,'sine',48);
  (points>=500?[261.63,329.63,392,523.25,659.25,783.99]:[261.63,392,523.25]).forEach((f,i)=>note(f,seconds+i*.025,.48,.072,'sawtooth'));
