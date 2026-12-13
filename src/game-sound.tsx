@@ -35,6 +35,7 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
       if(!audio){setUnavailable(true);return;}
       clearTimeout(suspendTimer.current);
       if(context.current!==audio){
+        if(context.current&&stateListener.current)context.current.removeEventListener('statechange',stateListener.current);announcer.current?.dispose();announcer.current=null;
         context.current=audio;
         const change=()=>{if(mounted.current)setArmed(audio.state==='running');};
         stateListener.current=change;audio.addEventListener('statechange',change);
@@ -61,7 +62,7 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
     if (!value) {announcer.current?.stop();setShowMusic(null);suspendTimer.current=setTimeout(()=>{void context.current?.suspend().catch(()=>{});},500);}
   }
   async function toggleMusic(){
-    const value=musicFailed||!musicEnabled||!enabled||!armed;
+    const value=musicFailed||!musicEnabled||!enabled;
     setMusicChoice(value?'on':'off');setMusicFailed(false);setRetry(n=>n+1);
     try{localStorage.setItem(musicKey,value?'on':'off');}catch{}
     if(value){setEnabled(true);void arm();applyMusic();retryLobbyMusic(true);try{localStorage.setItem('mortplash-sound','on');}catch{}}
@@ -134,7 +135,7 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
     const tick=()=>{if(document.hidden||audio.state!=='running'||announcer.current?.active)return;const seconds=Math.ceil((r.deadline!-Date.now()-offset)/1000);if(seconds<0||seconds>5)return;const k=timerKey+':'+seconds;if(seen.has(k))return;seen.add(k);playShowCue(audio,seconds===0?'timeout':'tick');};
     tick();const timer=setInterval(tick,150);return()=>clearInterval(timer);
   },[tv,silent,state,enabled,armed,visible,musicEnabled,voiceRetry]);
-  useEffect(()=>{if(!enabled||!visible||silent||!state||state.room.aborted){if(voicePending.current){voiceAttempts.current.delete(voicePending.current);voicePending.current='';}announcer.current?.stop();}},[enabled,visible,silent,state?.room.code,state?.room.aborted]);
+  useEffect(()=>{if(!enabled||!visible||!armed||silent||!state||state.room.aborted){if(voicePending.current){voiceAttempts.current.delete(voicePending.current);voicePending.current='';}announcer.current?.stop();}},[enabled,visible,armed,silent,state?.room.code,state?.room.aborted]);
   useEffect(()=>{
     if(!tv||silent||!enabled||!armed||!visible||!endsAt||!state||state.room.aborted||!['results','mini_results'].includes(state.room.phase)||!state.players.some(p=>(p.resultGain??0)>0))return;
     const timer=setTimeout(()=>{if(context.current?.state==='running'&&!document.hidden&&Date.now()<endsAt&&!exploded.current.has(endsAt)){exploded.current.add(endsAt);playCoinExplosion(context.current,announcer.current?.active?.35:1);}},Math.max(0,endsAt-1000-Date.now()));
