@@ -7,7 +7,5 @@ export function getShowAudioContext(){
 export function unlockShowAudio(){
  const Constructor=window.AudioContext||(window as Window & {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
  if(!Constructor)return null;
- if(!getShowAudioContext())context=new Constructor();
- if(context?.state!=='running')void context?.resume().catch(()=>{});
- return context;
+ try{if(!getShowAudioContext())context=new Constructor();if(context?.state!=='running')void context?.resume().catch(()=>{});return context;}catch{return null;}
 }
