@@ -21,7 +21,7 @@ export function useResultViewport(active:boolean){
    const resize=new ResizeObserver(fit);resize.observe(stage);
    const content=new MutationObserver(fit);content.observe(stage,{childList:true,subtree:true,characterData:true});
    window.visualViewport?.addEventListener('resize',fit);window.visualViewport?.addEventListener('scroll',fit);window.addEventListener('resize',fit);fit();
-   stop=()=>{resize.disconnect();content.disconnect();window.visualViewport?.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('scroll',fit);window.removeEventListener('resize',fit);root.removeAttribute('data-result-viewport');for(const key of ['top','left','width','height'])root.style.removeProperty('--result-'+key);stage.style.removeProperty('--result-scale');};
+   stop=()=>{resize.disconnect();content.disconnect();window.visualViewport?.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('scroll',fit);window.removeEventListener('resize',fit);root.removeAttribute('data-result-viewport');window.scrollTo(0,0);for(const key of ['top','left','width','height'])root.style.removeProperty('--result-'+key);stage.style.removeProperty('--result-scale');};
   };
   media.addEventListener('change',update);update();return()=>{stop?.();media.removeEventListener('change',update);};
  },[active]);
