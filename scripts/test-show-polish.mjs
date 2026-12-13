@@ -20,6 +20,7 @@ assert.equal(timeline.showMusicMode(state('finished')),null);
 assert.deepEqual(timeline.showEvent(state('write')).clip,['round-one','duel']);
 assert.deepEqual(timeline.showEvent(state('setup','question',2)).clip,['round-two','word-smuggling']);
 assert.equal(timeline.showEvent(state('vote')).clip,undefined);
+await access('public/intro/sfx/mortplash-announcer.mp3');
 for(const clip of timeline.ANNOUNCER_CLIPS)await access('public/announcer/'+clip+'.mp3');
 for(const path of ['mortplash-lobby-v2','mortplash-lobby-2','question-mark-results','mortplash-start','brass-winner'])await access('public/music/'+path+'.mp3');
 const themes=JSON.parse(await readFile('src/theme-metadata.json','utf8'));
