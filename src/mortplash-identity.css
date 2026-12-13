@@ -1,0 +1,75 @@
+/* Mortplash logo-inspired design tokens. Keep artwork, themes and state colours intact. */
+:root{--plum:#211039;--ink:#210d31;--cream:#fff5df;--orange:#ff9934;--mint:#5de2c5;--mort-gold:#ffd34e;--mort-panel:#31194c;--mort-border:#a75bd65e}
+body{background:#180b2b}
+.studio-backdrop{background:#1a0c30}
+.studio-backdrop>i{background:linear-gradient(145deg,#34104b90,#18092885);mix-blend-mode:normal}
+.mort-app>.ambient-gradient{opacity:.22}
+.main-menu-card:not(.menu-play),.mort-app .panel,.mort-app .scoreboard,.mort-app .tv-status,.mort-app .winner-celebration,.mort-app .quiz-game-options button,.mort-app .host-menu>summary,.mort-app .word-box{background:linear-gradient(145deg,#392052f5,#201135f5);border-color:var(--mort-border);color:var(--cream)}
+.mort-app .panel,.mort-app .winner-celebration,.mort-app .scoreboard{box-shadow:0 8px 25px #10071d60}
+.mort-app .button.primary,.main-menu-card.menu-play{background:linear-gradient(175deg,#fff095 0%,#ffd052 20%,#ff9b28 78%,#eb6d15 100%);border-color:#ffdc78;color:#39152b;box-shadow:0 4px 0 #8d3c20,0 9px 20px #0b04194d}
+.mort-app .button.secondary,.mort-app .sound-control,.mort-app .room-chip,.mort-app .answer-option{background:linear-gradient(160deg,#683691,#381e57);border-color:#b06ad07a;color:#fff5df}
+.mort-app .answer-option.answer-selected,.mort-app .quiz-option.chosen,.mort-app .quiz-game-options button.selected{border-color:#ffd34e;box-shadow:0 0 13px #ffc94360}
+.mort-app .prompt-card{background:linear-gradient(155deg,#46265e,#301846);border-color:#e5ad4b;color:#fff5df;box-shadow:0 4px 0 #170b29}
+.mort-app .prompt-card h2,.mort-app .prompt-card .eyebrow{color:#fff5df}
+.mort-app .mobile-countdown,.mort-app .quiz-round-name,.mort-app .quiz-meta,.mort-app .tv-round-marker{color:var(--mort-gold)}
+.mort-app .quiz-meta{font-weight:900}
+.mort-app .quiz-stage{gap:10px;min-width:0;max-width:100%;width:100%;margin:0 auto}
+.mort-app .quiz-prompt{padding:clamp(12px,2vw,24px);margin:0}
+.mort-app .quiz-option{border:2px solid #ffffff55;box-shadow:inset 0 1px 1px #fff6,0 4px 0 #12081f;min-height:52px}
+.mort-app .quiz-option-0{background:linear-gradient(170deg,#c82f78,#8e194d)}
+.mort-app .quiz-option-1{background:linear-gradient(170deg,#367cdb,#244b9e)}
+.mort-app .quiz-option-2{background:linear-gradient(170deg,#138c82,#076054)}
+.mort-app .quiz-option-3{background:linear-gradient(170deg,#bc651b,#884213)}
+.mort-app .quiz-options[data-count="2"] .quiz-option-0{background:linear-gradient(170deg,#178d80,#076054)}
+.mort-app .quiz-options[data-count="2"] .quiz-option-1{background:linear-gradient(170deg,#c82f78,#8e194d)}
+.mort-app .quiz-option.correct{background:linear-gradient(160deg,#168b4e,#126235);border-color:#a1ffb9}
+.mort-app .quiz-option.wrong{background:linear-gradient(160deg,#b92a51,#781633);border-color:#ff9bba}
+.quiz-answer-verdict{font-weight:900;letter-spacing:.04em;text-align:center;margin:2px 0;color:#ffe06b}
+.quiz-intro,.quiz-intro-tv{background:radial-gradient(ellipse at 50% 42%,#714080 0,#301745 42%,#180b2b 80%);color:#ffe8a6}
+.quiz-intro h1{max-width:100%;font-weight:1000;font-size:clamp(25px,5vw,68px);letter-spacing:-.045em;color:#ffdb56;-webkit-text-stroke:1px #a54a1e;text-shadow:0 3px #a74c21,0 6px #260e34,0 0 24px #ffae3855}
+.quiz-intro .quiz-general{max-width:100%;max-height:42dvh;width:auto;filter:drop-shadow(0 5px 0 #250f35) drop-shadow(0 0 28px #ffbe4d55)}
+.mort-app .mobile-coin-reward{width:100%;min-width:0;max-width:520px;display:grid;justify-items:center;align-content:center;gap:clamp(8px,2vh,20px);margin:auto;padding:14px;text-align:center;color:#fff5df;background:radial-gradient(ellipse at 50% 30%,#63368795,transparent 72%);border-radius:18px}
+.mobile-coin-reward>h2{margin:0;font-size:clamp(17px,4.7vw,27px);font-weight:900;color:#ffd34e}
+.mobile-coin-reward .reward-hero{display:grid;place-items:center;width:clamp(70px,24vw,145px);height:clamp(70px,24vw,145px);filter:drop-shadow(0 0 24px #ffc94b70)}
+.mobile-coin-reward .reward-hero svg,.mobile-coin-reward .reward-hero .mortcoin{width:100%;height:100%}
+.mobile-coin-reward .reward-amount{font-size:clamp(40px,13vw,76px);font-weight:900;color:#ffdc61;line-height:1.15;text-shadow:0 3px #a95b21}
+.mobile-coin-reward .reward-total{display:grid;justify-items:center;gap:6px;border-top:1px solid #ffda6250;width:100%;padding-top:12px}
+.reward-total small{color:#e3c8fa;font-size:12px;font-weight:800;letter-spacing:.1em}
+.reward-total strong{font-size:clamp(25px,8vw,42px);color:#ffe485;display:flex;gap:8px;align-items:center}
+.reward-total span{color:#fff5df;font-weight:700}
+.mobile-answer-reveal .winner-celebration{margin:0!important}
+.mobile-coin-reward .scoreboard{display:block!important;width:100%;min-width:0;margin:0!important;padding:8px!important}
+.mobile-coin-reward .scoreboard h2{display:none}
+.mobile-coin-reward .score-row{min-width:0;min-height:30px;height:auto;padding:4px 6px;gap:6px}
+.mobile-coin-reward .score-row>.player-avatar{width:26px!important;height:26px!important}
+.mobile-coin-reward .score-label{font-size:12px;overflow-wrap:anywhere}
+.mobile-coin-reward .score-row>strong{font-size:14px}
+.mort-app[data-phase=finished] .tv-status,.mort-app[data-phase=finished] .room-meta,.mort-app[data-phase=finished] .round-theme{display:none!important}
+.mort-app[data-phase=finished] .winner-celebration{min-width:0;max-width:100%;width:100%;margin-inline:auto!important}
+.mort-app[data-phase=finished] .winner-celebration>h2{overflow-wrap:anywhere}
+.mort-app[data-phase=finished] .winner-avatars{max-width:100%;flex-wrap:wrap}
+@media(max-width:700px){
+ .mort-app.tv-display{width:100%;min-width:0;max-width:100%;overflow-x:clip}
+ .mort-app.tv-display .tv-content,.mort-app.tv-display[data-phase=finished] .tv-content.tv-results-layout{display:grid;grid-template-columns:minmax(0,1fr)!important;width:100%;max-width:100%;min-width:0;margin-inline:0;gap:10px}
+ .mort-app.tv-display .tv-main,.mort-app.tv-display .tv-leaderboard,.mort-app .quiz-stage,.mort-app .winner-celebration,.mort-app .scoreboard{min-width:0!important;max-width:100%;width:100%;margin-inline:0}
+ .mort-app.tv-display[data-phase=finished] .winner-celebration,.mort-app[data-phase=finished] .winner-celebration{padding:12px!important;margin:0!important;min-height:0!important}
+ .mort-app[data-phase=finished] .winner-celebration>.round-title.artwork-logo{--logo-h:86px;width:min(100%,190px)!important;margin:0 auto 4px!important}
+ .mort-app[data-phase=finished] .winner-avatars{gap:8px;margin:2px auto}
+ .mort-app[data-phase=finished] .winner-avatars .player-avatar{width:76px!important;height:76px!important}
+ .mort-app[data-phase=finished] .winner-crown{font-size:22px}
+ .mort-app[data-phase=finished] .winner-celebration>h2{font-size:clamp(20px,6vw,30px);margin:8px auto}
+ .mort-app[data-phase=finished] .winner-points{font-size:clamp(32px,11vw,52px)!important;margin:6px auto!important}
+ .tv-display[data-game-mode=quiz]:is([data-phase=write],[data-phase=results]) .tv-status{display:none}
+ .mort-app[data-game-mode=quiz] .quiz-stage{gap:8px}
+ .mort-app[data-game-mode=quiz] .quiz-round-name{font-size:14px}
+ .mort-app[data-game-mode=quiz] .quiz-prompt{margin:0;padding:12px}
+ .mort-app[data-game-mode=quiz] .quiz-option{min-height:46px;padding:7px 10px;font-size:16px}
+ .mort-app[data-game-mode=quiz] .quiz-letter{width:30px;height:30px}
+ .mort-app[data-game-mode=quiz] .quiz-options{gap:7px}
+ .mort-app[data-game-mode=quiz] .quiz-explanation{font-size:14px}
+ .mort-app[data-game-mode=quiz] .quiz-meta .mobile-countdown{width:44px;height:44px}
+ .mort-app .mobile-answer-reveal .winner-celebration{padding:10px!important}
+ .mort-app .mobile-answer-reveal .winner-celebration>.round-title{--logo-h:65px}
+ .mort-app .mobile-answer-reveal .winning-answer{padding:8px!important}
+}
+@media(prefers-reduced-motion:reduce){.mobile-coin-reward *{animation:none!important}}

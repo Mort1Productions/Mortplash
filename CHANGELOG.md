@@ -1,5 +1,14 @@
 # Changelog
 
+## 7.1.0 – 2026-12-13
+
+- Adopt a logo-inspired purple, gold, orange, magenta and turquoise UI palette across shared menus and gameplay; retain themed artwork.
+- Split mobile Classic and Quiz results into answer/winner reveal and Mortcoin reward screens, using the existing ten-second reveal clock; compact host screens show group awards.
+- Fix mobile winner overflow, reduce winner presentation and redundant metadata, format score numbers with thousands separators.
+- Move End game into the host menu, simplify quiz question counters and mobile spacing.
+- Mask the original Mort1 head, improve the cap shading and General Knowledge intro typography; retain previous assets.
+- Extend quiz rendering checks. No database or hosting changes.
+
 ## 7.0.1 – 2026-12-13
 
 - Preserve Quiz prompts in the web gateway and frontend; leave Classic question handling unchanged.

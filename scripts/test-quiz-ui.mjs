@@ -18,10 +18,11 @@ const base={room:{code:'TEST',gameMode:'quiz',phase:'write',round:1,maxRounds:3,
 const markup=(state,other={})=>renderToStaticMarkup(createElement(QuizStage,{state,seconds:15,startedAt:0,endsAt:0,...other}));
 const write=markup(base);assert.match(write,/Which planet is closest to the Sun/);assert.match(write,/Mercury/);assert.doesNotMatch(write,/quiz-option-0 correct/);assert.doesNotMatch(write,/Answer locked in/);
 const locked=markup({...base,quiz:{...base.quiz,selected:0}});assert.match(locked,/Answer locked in/);assert.match(locked,/quiz-option-0 chosen/);
-const result=markup({...base,room:{...base.room,phase:'results'},players:[{...base.players[0],score:950,resultGain:950}],quiz:{...base.quiz,selected:0,correct:0,explanation:'Mercury is closest to the Sun.',counts:[1,0,0,0]}});
-assert.match(result,/quiz-option-0 correct/);assert.match(result,/Mercury is closest/);assert.match(result,/950/);
+const resultState={...base,room:{...base.room,phase:'results'},players:[{...base.players[0],score:950,resultGain:950}],quiz:{...base.quiz,selected:0,correct:0,explanation:'Mercury is closest to the Sun.',counts:[1,0,0,0]}};
+const result=markup(resultState,{seconds:8});
+assert.match(result,/quiz-option-0 correct/);assert.match(result,/Mercury is closest/);assert.doesNotMatch(result,/MORTCOINS EARNED/);const reward=markup(resultState,{seconds:4});assert.match(reward,/MORTCOINS EARNED/);assert.match(reward,/950/);assert.doesNotMatch(reward,/quiz-options/);const desktop=markup(resultState,{tv:true,compact:false,seconds:4});assert.match(desktop,/quiz-options/);assert.match(desktop,/Leaderboard/);
 const truth=markup({...base,room:{...base.room,round:3},quiz:{ordinal:11,options:['True','False'],selected:null,duration:10}});assert.match(truth,/data-count="2"/);
-const intro=renderToStaticMarkup(createElement(QuizIntro,{state:base}));assert.match(intro,/mortplash-logo-v4.webp/);assert.match(intro,/General Mort1/);assert.match(intro,/viewBox="0 0 540 811"/);
+const intro=renderToStaticMarkup(createElement(QuizIntro,{state:base}));assert.match(intro,/mortplash-logo-v4.webp/);assert.match(intro,/General Mort1/);assert.match(intro,/viewBox="0 0 580 720"/);assert.match(intro,/clipPath/);assert.doesNotMatch(intro,/Orders are simple/);
 const bank=await readFile('backend/quiz-seed.sql','utf8');assert.ok(!bank.includes("('t19-"));assert.equal((bank.match(/^\('/gm)||[]).length,210);
 const audio=await load('src/show-audio.ts');assert.equal(audio.showEvent(base).key,'TEST:1:quiz-question:1');assert.equal(audio.showEvent({...base,room:{...base.room,phase:'results'}}).cue,'reveal');
 console.log('PASS: Quiz picker, 20 public themes, round intro asset, answer options, locked answer, correct reveal and audio cues.');

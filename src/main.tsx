@@ -51,3 +51,5 @@ import './show-layout.css';
 import './todo-release.css';
 
 import "./shiny-menus.css";
+
+import './mortplash-identity.css';

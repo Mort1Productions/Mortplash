@@ -32,21 +32,21 @@ export function getWinners(state: State) {
   }) : [];
 }
 
-export function WinnerCelebration({ state, startedAt, endsAt }: { state: State; startedAt?: number; endsAt?:number }) {
+export function WinnerCelebration({ state, startedAt, endsAt, revealOnly=false }: { state: State; startedAt?: number; endsAt?:number; revealOnly?:boolean }) {
   const {t}=useLocale();const winners=getWinners(state), final=state.room.phase==='finished',question=state.room.resultKind==='question';
   if (!winners.length) return <div className="no-winner"><Trophy size={28}/><h2>{final ? t('Spillet er ferdig','Game finished') : t('Ingen stemmer denne runden','No votes this round')}</h2></div>;
   return <section className="winner-celebration" key={`${state.room.code}-${state.room.round}-${final}-${state.room.resultKind}-${state.room.questionNumber}`} aria-label={final ? t('Spillets vinnere','Game winners') : t('Rundevinnere','Round winners')}>
     {final&&<CoinRain count={140} duration={8000}/>}<div className="confetti" aria-hidden="true">{Array.from({length:40},(_,i)=><i key={i} style={{'--x':`${(i*37)%100}%`,'--delay':`${(i%8)*.09}s`,'--turn':`${i*47}deg`,'--drift':`${(i%2 ? 1 : -1)*(30+i%5*15)}px`,'--piece-color':['#ff823d','#fff0c7','#a9e0ab','#ffce55','#ddadff'][i%5]} as React.CSSProperties}/>)}</div>
     {state.room.remixMode&&<RoundTitle kind={final?'champion':winners.length>1?'tie':'winner'} nb={false}/>}
     {!state.room.remixMode&&<div className="winner-stamp"><Trophy size={19}/>{final ? winners.length>1 ? t('DELTE VINNERE','JOINT CHAMPIONS') : t('SPILLETS VINNER','GAME WINNER') : question ? t(`VINNER AV SPØRSMÅL ${state.room.questionNumber}`,`QUESTION ${state.room.questionNumber} WINNER`) : winners.length>1 ? t('DELTE RUNDEVINNERE','JOINT ROUND WINNERS') : t(`VINNER AV RUNDE ${state.room.round}`,`ROUND ${state.room.round} WINNER`)}</div>}
-    {final && <div className="winner-avatars">{winners.map(p=><div key={p.id}><span className="winner-crown" aria-hidden="true">★</span><Avatar premium={p.isPremium} id={p.avatarId} slot={p.slot} size={116}/><strong>{p.nickname}</strong>{p.isBot&&<BotLabel/>}{p.isPremium&&<PremiumLabel/>}</div>)}</div>}
+    {final && <div className="winner-avatars">{winners.map(p=><div key={p.id}><span className="winner-crown" aria-hidden="true">★</span><Avatar premium={p.isPremium} id={p.avatarId} slot={p.slot} size={116}/>{winners.length>1&&<strong>{p.nickname}</strong>}{p.isBot&&<BotLabel/>}{p.isPremium&&<PremiumLabel/>}</div>)}</div>}
     <h2>{winners.length===1 ? t(`${winners[0].nickname} vinner!`,`${winners[0].nickname} wins!`) : t('Delt seier!','A shared victory!')}</h2>
     {question&&<p className="result-question">{state.room.prompt}</p>}{!final && <div className="winning-answers" data-count={winners.length}>{winners.map(p=>{
       const answer=state.answers.filter(a=>a.playerId===p.id || a.partnerId===p.id || (!a.playerId && a.nickname===p.nickname)).sort((a,b)=>(b.votes??0)-(a.votes??0))[0];
       const matchup=state.matchups?.find(m=>m.id===answer?.matchupId);
       return <figure className="winning-answer" key={p.id}><figcaption><Avatar premium={p.isPremium} id={p.avatarId} slot={p.slot} size={45}/><strong>{p.nickname}{answer?.partnerName?' + '+answer.partnerName:''}</strong>{p.isBot&&<BotLabel/>}{p.isPremium&&<PremiumLabel/>}</figcaption><blockquote>{answer?<AnswerText answer={answer}/>:state.room.roundKind==='comeback'?t('COMEBACK-BONUS!','COMEBACK BONUS!'):'—'}</blockquote>{answer?.secret&&<p className="revealed-secret">{t('Hemmelige ord: ','Secret word: ')}<b>{answer.secret}</b></p>}{matchup&&!state.room.flowMode && <p className="winning-question">{matchup.prompt}</p>}</figure>;
     })}</div>}
-    <div className="winner-points"><div className="mortcoin-counter"><Mortcoin/>{final ? '' : '+'}<CountUp to={winners[0].score} startedAt={final ? undefined : startedAt}/><CoinBurst key={`${state.room.code}:${state.room.round}:${state.room.resultKind}:${state.room.questionNumber}:${final}`} points={winners[0].score} startedAt={final?undefined:startedAt} final={final}/>{!final&&<CoinExplosion points={winners[0].score} endsAt={endsAt}/>}</div></div>{question&&!final&&<div className="question-coin-awards">{state.players.filter(p=>!winners.some(w=>w.id===p.id)).map(p=>{const earned=p.resultGain??state.answers.filter(a=>a.playerId===p.id||a.partnerId===p.id||(!a.playerId&&a.nickname===p.nickname)).reduce((sum,a)=>sum+(a.votes??0)*100,0);return earned>0?<div key={p.id} className="question-coin-award"><Avatar premium={p.isPremium} id={p.avatarId} slot={p.slot} size={28}/><span>{p.nickname}</span><span className="mortcoin-counter"><Mortcoin/>+<CountUp to={earned} startedAt={startedAt}/><CoinBurst key={`${state.room.round}:${state.room.questionNumber}:${p.id}`} points={earned} startedAt={startedAt} compact/><CoinExplosion points={earned} endsAt={endsAt} compact/></span></div>:null;})}</div>}
+    {!revealOnly&&<><div className="winner-points"><div className="mortcoin-counter"><Mortcoin/>{final ? '' : '+'}<CountUp to={winners[0].score} startedAt={final ? undefined : startedAt}/><CoinBurst key={`${state.room.code}:${state.room.round}:${state.room.resultKind}:${state.room.questionNumber}:${final}`} points={winners[0].score} startedAt={final?undefined:startedAt} final={final}/>{!final&&<CoinExplosion points={winners[0].score} endsAt={endsAt}/>}</div></div>{question&&!final&&<div className="question-coin-awards">{state.players.filter(p=>!winners.some(w=>w.id===p.id)).map(p=>{const earned=p.resultGain??state.answers.filter(a=>a.playerId===p.id||a.partnerId===p.id||(!a.playerId&&a.nickname===p.nickname)).reduce((sum,a)=>sum+(a.votes??0)*100,0);return earned>0?<div key={p.id} className="question-coin-award"><Avatar premium={p.isPremium} id={p.avatarId} slot={p.slot} size={28}/><span>{p.nickname}</span><span className="mortcoin-counter"><Mortcoin/>+<CountUp to={earned} startedAt={startedAt}/><CoinBurst key={`${state.room.round}:${state.room.questionNumber}:${p.id}`} points={earned} startedAt={startedAt} compact/><CoinExplosion points={earned} endsAt={endsAt} compact/></span></div>:null;})}</div>}</>}
   </section>;
 }
 
@@ -87,4 +87,16 @@ export function Highscores({state}:{state:State}) {
       <strong className="highscore-points"><span className="mortcoin-counter"><Mortcoin/>{p.score}</span></strong>
     </div>):<p className="highscore-empty">{t('Den første rekorden venter på en spiller!','The first record is waiting for a player!')}</p>}
   </section>;
+}
+
+// Separate personal reward scene; does not send network requests or modify scores.
+export function MobileCoinReward({state,startedAt,endsAt}:{state:State;startedAt:number;endsAt:number}){
+ const me=state.players.find(p=>p.id===state.me?.id);
+ if(!me)return <section className="mobile-coin-reward mobile-coin-leaders"><h2>MORTCOINS AWARDED</h2><Scoreboard state={state} startedAt={startedAt} endsAt={endsAt}/></section>;
+ const earned=me.resultGain??(state.room.gameMode==='quiz'?0:state.answers.filter(a=>a.playerId===me.id||a.partnerId===me.id||(!a.playerId&&a.nickname===me.nickname)).reduce((sum,a)=>sum+(a.votes??0)*100,0));
+ const rank=1+state.players.filter(p=>p.score>me.score).length;
+ return <section className="mobile-coin-reward" role="status"><h2>MORTCOINS EARNED</h2><div className="reward-hero"><Mortcoin/></div><div className="reward-amount"><span className="mortcoin-counter">+<CountUp to={earned} startedAt={startedAt}/><CoinBurst points={earned} startedAt={startedAt}/><CoinExplosion points={earned} endsAt={endsAt}/></span></div><div className="reward-total"><small>TOTAL SCORE</small><strong><Mortcoin/><CountUp from={me.score-earned} to={me.score} startedAt={startedAt}/></strong><span>Rank {rank} / {state.players.length}</span></div></section>;
+}
+export function MobileClassicResults({state,seconds,startedAt,endsAt}:{state:State;seconds:number;startedAt:number;endsAt:number}){
+ return seconds>5?<div className="mobile-answer-reveal"><WinnerCelebration state={state} revealOnly/></div>:<MobileCoinReward state={state} startedAt={Math.max(startedAt,endsAt-5000)} endsAt={endsAt}/>;
 }

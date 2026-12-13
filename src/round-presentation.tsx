@@ -56,7 +56,7 @@ export function CountUp({from=0,to,startedAt}:{from?:number;to:number;startedAt?
     };
     tick();return ()=>cancelAnimationFrame(frame);
   },[from,to,startedAt]);
-  return <b className="counting-number" data-from={from} data-final={to} aria-label={String(to)} style={{display:"inline-block",fontVariantNumeric:"tabular-nums",transform:`scale(${motion.scale})`,textShadow:motion.glow?`0 0 ${Math.round(motion.glow*22)}px rgba(255,215,80,${motion.glow})`:undefined}}>{value}</b>;
+  return <b className="counting-number" data-from={from} data-final={to} aria-label={String(to)} style={{display:"inline-block",fontVariantNumeric:"tabular-nums",transform:`scale(${motion.scale})`,textShadow:motion.glow?`0 0 ${Math.round(motion.glow*22)}px rgba(255,215,80,${motion.glow})`:undefined}}>{value.toLocaleString('en-US')}</b>;
 }
 
 export function RevealCountdown({seconds,label}:{seconds:number;label?:string;automatic?:boolean}) {
