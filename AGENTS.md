@@ -42,7 +42,7 @@
 ## Theme and menu content
 
 - Keep question banks in `src/themes.json` and `src/content-additions-610.json`; browser navigation imports only `theme-metadata.json` to avoid downloading all questions. Maintain paired Norwegian/English ordering.
-- New prompts must append without overwriting existing or user-edited data; migrations must be repeatable. Theme selection uses a room-seeded ordering so every question is reachable and translations stay paired.
+- New prompts must append without overwriting existing or user-edited data; migrations must be repeatable. Theme selection and reusable question pools prioritize per-host unseen then least-recently-shown content; paired translations share a normalized English key, and only actual presented questions enter private history. Never overwrite user-selected valid themes. Retain the legacy question ordering for recovery.
 - Keep shiny menu motion local and restrained during gameplay; support reduced motion and hidden-tab pause.
 
 ## Deploy command

@@ -1,5 +1,13 @@
 # Changelog
 
+## 7.2.3 – 2026-12-13
+
+- Persistent per-host question history in private Supabase storage. Quiz selects unseen questions first, then least recently shown, avoids reservations in other active Quiz rooms and records only the question entering the writing phase.
+- Quiz theme rotation prioritizes unseen and oldest themes, excluding internal theme t19. Classic theme draws retain previous cooldown information and respect selected lobby themes.
+- Classic prioritizes unused standard/finale prompts, translated theme questions and custom word-bank prompts; records actual presented reusable prompts rather than overwritten defaults. Reverse reveals are recorded at voting. Player-created special-round material is not treated as a fixed question pool.
+- Normalized English question keys identify exact duplicate Quiz and themed stems across language variants; no semantic similarity model or network calls. Audited 240 Quiz stems: all distinct after normalization.
+- Rollback-only tests verify unseen-first, LRU, language pairing, early exit, theme rotation, private grants and existing Quiz/Classic functionality. Apply backend/question-rotation-723.sql before release.
+
 ## 7.2.2 – 2026-12-13
 
 - Remove baked-in purple backgrounds from the approved General Knowledge and True or False illustrations. Preserve their original artwork with genuine WebP alpha and crop excess transparent margins.
