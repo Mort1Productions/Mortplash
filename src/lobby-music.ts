@@ -23,8 +23,8 @@ function clearStop(){if(stopFade!==null)clearInterval(stopFade);stopFade=null;}
 function cancelPending(){const p=pending;if(!p)return;pending=null;clearTimeout(p.timer);if(p.fade!==undefined)clearInterval(p.fade);if(p.voice.audio!==current?.audio)p.voice.audio.pause();if(current&&intent)volume(current.audio,current.scene==='intro'?.35*duck:level());}
 function record(message:string){lastError=message;status='recovering';}
 function get(url:string){
- let t=pool.get(url);if(t)return t;
- t=new Audio(url);t.preload='auto';t.autoplay=false;t.loop=false;volume(t,0);pool.set(url,t);
+ const existing=pool.get(url);if(existing)return existing;
+ const t=new Audio(url);t.preload='auto';t.autoplay=false;t.loop=false;volume(t,0);pool.set(url,t);
  t.addEventListener('ended',()=>{
   if(current?.audio!==t||!intent)return;
   if(current.scene==='fanfare'){completed.add(current.key);try{sessionStorage.setItem('mortplash-fanfare:'+current.key,'played');}catch{}status='complete';return;}
@@ -66,10 +66,10 @@ function start(v:Voice,resume=false){
   clearTimeout(p.timer);
   if(!old||old.audio===t||old.audio.paused||old.audio.ended){pending=null;if(old&&old.audio!==t)old.audio.pause();volume(t,level());fadeLength=650;complete(v);return;}
   const from=old.audio.volume,started=performance.now(),duration=fadeLength,initialDuck=duck;
-  fadeLength=650;
+  fadeLength=650;status='crossfading';
   p.fade=setInterval(()=>{
    if(pending!==p)return;
-   if(t.paused||t.ended){fail(p,'Track stopped during crossfade');return;}
+   if(t.paused||t.ended||t.error){fail(p,'Track stopped during crossfade');return;}
    const progress=Math.min(1,(performance.now()-started)/duration);
    volume(old.audio,from*(1-progress)*duck/initialDuck);volume(t,level()*progress);
    if(progress>=1){clearInterval(p.fade);pending=null;old.audio.pause();volume(old.audio,0);complete(v);}
@@ -104,7 +104,7 @@ function request(next:Intent){
  retryLobbyMusic();
 }
 function stop(seconds=0){
- intent=null;clearRetry();cancelPending();clearStop();status='idle';
+ intent=null;clearRetry();cancelPending();clearStop();status='idle';lastError='';
  const v=current;if(!v)return;
  if(seconds>0&&!v.audio.paused){const from=v.audio.volume,at=performance.now();stopFade=setInterval(()=>{const p=Math.min(1,(performance.now()-at)/(seconds*1000));volume(v.audio,from*(1-p));if(p>=1){clearStop();v.audio.pause();}},40);}
  else v.audio.pause();
