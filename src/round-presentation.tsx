@@ -18,7 +18,7 @@ export function useRoundPresentation(game:State|null) {
     const time=Date.now(),key=resultKey(next);
     if(!next?.room.aborted && previous.key && previous.state?.room.code===next?.room.code && key!==previous.key && time<previous.endsAt)return previous;
     const startedAt=key===previous.key ? previous.startedAt : time;
-    const endsAt=key ? (key===previous.key?previous.endsAt:Math.max(startedAt+ROUND_REVEAL_MS,next?.room.resultsRevealUntil!=null&&next.serverTime!=null?time+next.room.resultsRevealUntil-next.serverTime:0)) : 0;
+    const endsAt=key ? (key===previous.key?previous.endsAt:Math.max(startedAt+(next?.room.gameMode==='quiz'?0:ROUND_REVEAL_MS),next?.room.resultsRevealUntil!=null&&next.serverTime!=null?time+next.room.resultsRevealUntil-next.serverTime:0)) : 0;
     return {state:next,key,startedAt,receivedAt:time,endsAt};
   }
   // Adopt normal input immediately, so controlled lobby fields do not briefly
