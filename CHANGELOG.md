@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.4.3 – 2026-12-13
+
+- Preserve the full-width Quiz gameplay header introduced in 7.4.2, including centred category and question information.
+- Fix desktop theme roulette label alignment: use the actual cabinet plaque bounds, size the text with cabinet width, and constrain the stage to available viewport height. Preserve the mobile roulette, artwork, reveal animation and sound timing.
+
 ## 7.4.2 – 2026-12-13
 
 - Replace the Quiz TV gameplay lobby-style status strip with a full-width, responsive header. Logo left, centred category and question progress, round and menu on the right. Move room code, player count and language into the host menu.
