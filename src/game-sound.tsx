@@ -46,17 +46,17 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
     } catch { if(mounted.current)setArmed(false); }
   }, [silent,tv]);
   useEffect(()=>{if(enabled&&!silent&&getShowAudioContext())void arm();},[enabled,silent,arm]);
-  useEffect(()=>{if(silent||!enabled||!visible||!musicEnabled)return;const id=setInterval(()=>{if(!document.hidden){retryLobbyMusic();}},3000);return()=>clearInterval(id);},[silent,enabled,visible,musicEnabled]);
+  useEffect(()=>{if(silent||!enabled||!visible)return;const id=setInterval(()=>{if(!document.hidden){if(musicEnabled)retryLobbyMusic();if(!armed&&getShowAudioContext())void arm();}},2000);return()=>clearInterval(id);},[silent,enabled,visible,musicEnabled,armed,arm]);
   useEffect(() => {
     if (!enabled || unavailable || silent) return;
-    const unlock = (event: Event) => { if ((event.target as Element)?.closest?.('[data-sound-toggle],[data-music-toggle]')) return; retryLobbyMusic();retryStartMusic();if(!armed)void arm(); };
+    const unlock = (event: Event) => { if ((event.target as Element)?.closest?.('[data-sound-toggle],[data-music-toggle]')) return; retryLobbyMusic(true);if(!armed)void arm(); };
     window.addEventListener('pointerdown', unlock);
     window.addEventListener('keydown', unlock);
     return () => { window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock); };
   }, [enabled, armed, unavailable, arm,silent]);
   async function toggle() {
     const value = !enabled || !armed;
-    if(value){setEnabled(true);void arm();}else setEnabled(false);
+    if(value){setEnabled(true);void arm();if(musicEnabled){applyMusic();retryLobbyMusic(true);}}else setEnabled(false);
     try { localStorage.setItem('mortplash-sound', value ? 'on' : 'off'); } catch {}
     if (!value) {announcer.current?.stop();setShowMusic(null);suspendTimer.current=setTimeout(()=>{void context.current?.suspend().catch(()=>{});},500);}
   }
@@ -64,7 +64,7 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
     const value=musicFailed||!musicEnabled||!enabled||!armed;
     setMusicChoice(value?'on':'off');setMusicFailed(false);setRetry(n=>n+1);
     try{localStorage.setItem(musicKey,value?'on':'off');}catch{}
-    if(value){setEnabled(true);void arm();retryLobbyMusic();try{localStorage.setItem('mortplash-sound','on');}catch{}}
+    if(value){setEnabled(true);void arm();applyMusic();retryLobbyMusic(true);try{localStorage.setItem('mortplash-sound','on');}catch{}}
   }
   useEffect(()=>{const update=()=>setVisible(!document.hidden);document.addEventListener('visibilitychange',update);return()=>document.removeEventListener('visibilitychange',update);},[]);
   const phase=state?.room.phase;
@@ -72,15 +72,18 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
     const startKey=phase==='theme_roll'?state!.room.code+':'+state!.room.deadline:null;
   const musicKeyForRoom=state?.room.code??'';
   useEffect(()=>{if(silent)return;const owner=musicOwner.current;claimBackgroundMusic(owner);return()=>{queueMicrotask(()=>{if(!mounted.current)releaseBackgroundMusic(owner);});};},[silent]);
-  useEffect(()=>{
-    if(silent)return;
-    if(!enabled||!visible||!musicEnabled||state?.room.aborted){setShowMusic(null);return;}
-    // A transient loading snapshot during TV navigation must not change the soundtrack.
+  function applyMusic(){
+    if(silent||!visible||state?.room.aborted)return;
     if(tv&&!state)return;
     preloadShowMusic();
     if(phase==='theme_roll'&&startKey)setShowMusic('start',.35,startKey,state?.room.deadline??0,state?.serverTime);
     else if(phase==='finished')setShowMusic('fanfare',.24,musicKeyForRoom);
     else if(musicMode)setShowMusic(musicMode==='results'?'results':'lobby',musicMode==='writing'?.075:musicMode==='results'?.105:.12);
+  }
+  useEffect(()=>{
+    if(silent)return;
+    if(!enabled||!visible||!musicEnabled||state?.room.aborted){setShowMusic(null);return;}
+    applyMusic();
   },[silent,tv,enabled,visible,musicEnabled,phase,musicMode,startKey,musicKeyForRoom,state?.room.aborted,retry]);
   useEffect(()=>{
     if(silent)return;
@@ -153,7 +156,7 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
 function AudioDiagnostics(){
  const [info,setInfo]=useState(musicDiagnostics);
  useEffect(()=>{const id=setInterval(()=>setInfo(musicDiagnostics()),500);return()=>clearInterval(id);},[]);
- return <details style={{maxWidth:280,fontSize:11,overflowWrap:'anywhere',textAlign:'left'}}><summary>Audio diagnostics</summary><pre style={{whiteSpace:'pre-wrap'}}>{JSON.stringify({...info,context:getShowAudioContext()?.state??'not unlocked'},null,2)}</pre><button type="button" onClick={()=>{unlockShowAudio();retryLobbyMusic();}}>Retry audio</button></details>;
+ return <details style={{maxWidth:280,fontSize:11,overflowWrap:'anywhere',textAlign:'left'}}><summary>Audio diagnostics</summary><pre style={{whiteSpace:'pre-wrap'}}>{JSON.stringify({...info,context:getShowAudioContext()?.state??'not unlocked'},null,2)}</pre><button type="button" onClick={()=>{unlockShowAudio();retryLobbyMusic(true);}}>Retry audio</button></details>;
 }
 export function SoundControl({ sound }: { sound: ReturnType<typeof useGameSound> }) {
   const {t}=useLocale();
