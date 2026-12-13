@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.4.1 – 2026-12-13
+
+- Fix Closest Wins bot estimates by converting the calculation to PostgreSQL numeric before rounding; prevent a database error that could stall the entire question.
+- Bots schedule answers in approximately 1.2–6 seconds and independently lock Final Gamble wagers in approximately 1–4 seconds. Use matching server wake calculations for both phases; preserve existing synchronization and player deadlines.
+- Regression test four complete games with 1, 3, 11 and 12 bots, English and Norwegian, including 405 bot answers, 27 numerical guesses and 27 wagers. All six modifier tests also pass. Apply backend/quiz-bots-741.sql after the 7.4.0 migration.
+
 ## 7.4.0 – 2026-12-13
 
 - Six optional Quiz modifiers: Double or Nothing, Mystery Question, Closest Wins, Answer Streaks, Underdog and Final Gamble. Enable/disable each in the lobby; new clients default to all six, existing rooms remain compatible.
