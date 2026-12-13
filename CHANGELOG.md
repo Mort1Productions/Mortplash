@@ -1,5 +1,13 @@
 # Changelog
 
+## 7.3.0 – 2026-12-13
+
+- Desktop/TV Quiz uses the entire stage, with larger questions, choices, countdown, logo, scores and avatars.
+- Split Quiz results on every device: answer-only reveal followed by a dedicated five-second coin leaderboard. Remove explanatory countdown text on the answer reveal.
+- Host sound and group coin animation share a reward phase boundary and the same irregular arrival schedule; two-column ranking movement animates on both axes. Preserve music, zero-point silence and scoring.
+- Add 132 sourced bilingual Quiz questions (52 general, 60 themed, 20 true/false), for 372 total. Store reference links and explanations privately. GeoNames factual reference data is CC BY 4.0; OpenTDB bulk retrieval was unavailable. See backend/quiz-verified-730.sql.
+- Verify 372 distinct normalized stems, valid option counts, Quiz API/scoring/privacy, and add split-reveal regression checks. No new API requests or services during gameplay.
+
 ## 7.2.3 – 2026-12-13
 
 - Persistent per-host question history in private Supabase storage. Quiz selects unseen questions first, then least recently shown, avoids reservations in other active Quiz rooms and records only the question entering the writing phase.

@@ -17,3 +17,7 @@ export function coinProgress(progress:number,count:number){
  let n=0;while(n<count&&progress>=coinArrival(n,count)-1e-7)n++;
  return n/count;
 }
+
+// The presentation and host sound use the identical five-second phase boundary.
+export const isRewardScene=(seconds:number)=>seconds<=COIN_SCREEN_MS/1000;
+export const splitRewardPresentation=(phase:string|undefined,mode:string|undefined,flow:boolean|undefined,compact:boolean)=>phase==='results'&&(mode==='quiz'||(compact&&!!flow));

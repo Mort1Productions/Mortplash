@@ -4,9 +4,9 @@ import type {State} from './game-types';
 import {ThemeSpin} from './theme-spin';
 import {ThemeBadge,themeName} from './theme-picker';
 import {MobileCountdown} from './mobile-countdown';
-import {Scoreboard,WinnerCelebration,Highscores,MobileCoinReward} from './round-ui';
+import {Scoreboard,WinnerCelebration,Highscores,MobileCoinReward,TvCoinReward} from './round-ui';
 import {Brain,MessageCircle,Check,X} from 'lucide-react';
-import {rewardStart} from './mortcoin-timing';
+import {rewardStart,isRewardScene} from './mortcoin-timing';
 import './quiz.css';
 
 export type GameMode='classic'|'quiz';
@@ -27,7 +27,7 @@ export function QuizStage({state,seconds,startedAt,endsAt,tv=false,compact=!tv,b
  if(phase==='finished')return <section className="quiz-stage quiz-finished"><WinnerCelebration state={state}/><Scoreboard state={state}/><Highscores state={state}/></section>;
  if(!q)return null;
  const revealed=phase==='results',choice=q.selected??pending;
- if(revealed&&compact&&seconds<=5)return <MobileCoinReward state={state} startedAt={rewardStart(startedAt,endsAt,true)} endsAt={endsAt}/>;
+ if(revealed&&isRewardScene(seconds))return tv?<TvCoinReward state={state} startedAt={rewardStart(startedAt,endsAt,true)} endsAt={endsAt} compact={compact}/>:<MobileCoinReward state={state} startedAt={rewardStart(startedAt,endsAt,true)} endsAt={endsAt}/>;
  return <section className={'quiz-stage '+(tv?'quiz-tv':'quiz-phone')} data-quiz-phase={phase}>
   <div className="quiz-meta"><span>QUESTION {state.room.questionNumber}/5</span>{!revealed&&<MobileCountdown seconds={seconds} duration={q.duration}/>}</div>
   <h3 className="quiz-round-name"><QuizRoundName state={state}/></h3>
@@ -39,8 +39,6 @@ export function QuizStage({state,seconds,startedAt,endsAt,tv=false,compact=!tv,b
   })}</div>
   {!revealed&&(choice!==null&&choice!==undefined&&!tv?<p className="quiz-locked" role="status">Answer locked in</p>:<p className="quiz-progress">{state.stats.answers}/{state.stats.players} answered</p>)}
   {revealed&&<><p className="quiz-explanation">{q.explanation}</p>{!tv&&me&&<p className="quiz-answer-verdict">{choice===q.correct?'CORRECT!':choice==null?'NO ANSWER':'INCORRECT'}</p>}
-   {tv&&!compact&&<div className="quiz-results-board"><Scoreboard state={state} startedAt={startedAt} endsAt={endsAt}/></div>}
-   <p className="reveal-countdown">Next {q.ordinal===15?'final results':q.ordinal%5===0?'round':'question'} · {seconds}s</p>
   </>}
  </section>;
 }

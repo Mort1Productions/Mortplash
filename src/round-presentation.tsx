@@ -38,7 +38,7 @@ export function useRoundPresentation(game:State|null) {
   return {state:view.state,startedAt:view.startedAt,endsAt:view.endsAt,remaining,locked:remaining>0,seconds:Math.ceil(remaining/1000)};
 }
 
-export function CountUp({from=0,to,startedAt}:{from?:number;to:number;startedAt?:number}) {
+export function CountUp({from=0,to,startedAt,steps:sharedSteps}:{from?:number;to:number;startedAt?:number;steps?:number}) {
   const [value,setValue]=useState(startedAt ? from : to);
   const [motion,setMotion]=useState({scale:1,glow:0});
   useEffect(()=>{
@@ -46,7 +46,7 @@ export function CountUp({from=0,to,startedAt}:{from?:number;to:number;startedAt?
     let frame=0;
     const tick=()=>{
       const progress=Math.min(1,Math.max(0,(Date.now()-startedAt)/COUNT_UP_MS));
-      const steps=coinCount(Math.abs(to-from));
+      const steps=sharedSteps??coinCount(Math.abs(to-from));
       const awarded=coinProgress(progress,steps);
       setValue(Math.round(from+(to-from)*awarded));
       const landing=Math.max(0,Math.min(1,(Date.now()-startedAt-COUNT_UP_MS)/450));
@@ -55,7 +55,7 @@ export function CountUp({from=0,to,startedAt}:{from?:number;to:number;startedAt?
       if(progress<1||landing<1)frame=requestAnimationFrame(tick);
     };
     tick();return ()=>cancelAnimationFrame(frame);
-  },[from,to,startedAt]);
+  },[from,to,startedAt,sharedSteps]);
   return <b className="counting-number" data-from={from} data-final={to} aria-label={String(to)} style={{display:"inline-block",fontVariantNumeric:"tabular-nums",transform:`scale(${motion.scale})`,textShadow:motion.glow?`0 0 ${Math.round(motion.glow*22)}px rgba(255,215,80,${motion.glow})`:undefined}}>{value.toLocaleString('en-US')}</b>;
 }
 

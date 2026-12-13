@@ -10,7 +10,7 @@ import {Announcer} from './announcer';
 import {getShowAudioContext,unlockShowAudio} from './show-audio-context';
 import {playCoinExplosion} from './score-reward';
 import {COUNT_UP_MS} from './round-presentation';
-import {rewardStart} from './mortcoin-timing';
+import {rewardStart,splitRewardPresentation} from './mortcoin-timing';
 
 
 export function useGameSound(state: State | null,{tv=false,compact=false,rewardVisible=true,preGame=false,silent=false,startedAt=0,endsAt=0}:{tv?:boolean;compact?:boolean;rewardVisible?:boolean;preGame?:boolean;silent?:boolean;startedAt?:number;endsAt?:number}={}) {
@@ -143,7 +143,7 @@ export function useGameSound(state: State | null,{tv=false,compact=false,rewardV
   const inReward=!!state&&!state.room.aborted&&['results','mini_results'].includes(state.room.phase);
   const gain=inReward?Math.max(0,...(state?.players??[]).map(p=>p.resultGain??0),...(state?.room.gameMode==='quiz'?[]:(state?.answers??[]).map(a=>(a.votes??0)*100)),...(state?.room.gameMode==='quiz'?[]:(state?.roundWinners??[]).map(p=>p.score)),...(state?.mini?.scores??[]).map(p=>p.points)):0;
   const rewardKey=inReward?[state!.room.code,state!.room.round,state!.room.phase,state!.room.resultKind,state!.room.questionNumber,state!.matchup?.id,state!.mini?.start,endsAt].join(':'):'';
-  const splitReward=compact&&state?.room.phase==='results'&&(state.room.gameMode==='quiz'||!!state.room.flowMode);
+  const splitReward=splitRewardPresentation(state?.room.phase,state?.room.gameMode,state?.room.flowMode,compact);
   const rewardAt=rewardStart(startedAt,endsAt,splitReward);
   const playedReward=useRef(new Set<string>()),rewardStop=useRef<(()=>void)|null>(null);
   useEffect(()=>()=>{rewardStop.current?.();rewardStop.current=null;},[rewardKey]);

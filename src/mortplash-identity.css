@@ -109,3 +109,60 @@ body{background:#180b2b}
 
 /* On player screens, let the existing game backdrop show through the cut-out art. */
 .quiz-intro:not(.quiz-intro-tv){background:transparent;border-radius:0;box-shadow:none}
+
+/* 7.3.0: desktop Quiz is a stage, not a stretched phone screen. */
+@media(min-width:701px){
+ .tv-display[data-game-mode=quiz]:is([data-phase=write],[data-phase=results]){
+  width:100%;max-width:none;min-height:100dvh;padding:clamp(12px,2vh,26px) clamp(18px,3.6vw,76px);
+  display:flex;flex-direction:column;gap:clamp(6px,1vh,14px);box-sizing:border-box;
+ }
+ .tv-display[data-game-mode=quiz]:is([data-phase=write],[data-phase=results]) .tv-topbar{
+  min-height:0;margin:0;flex:0 0 auto;
+ }
+ .tv-display[data-game-mode=quiz]:is([data-phase=write],[data-phase=results]) .tv-topbar>.image-logo{width:clamp(150px,15vw,300px);max-width:35vw}
+ .tv-display[data-game-mode=quiz]:is([data-phase=write],[data-phase=results]) .tv-status{margin:0;padding:6px 18px;min-height:0;flex:0 0 auto}
+ .tv-display[data-game-mode=quiz] .tv-status .tv-round-marker{font-size:clamp(15px,1.6vw,28px)}
+ .tv-display[data-game-mode=quiz]:is([data-phase=write],[data-phase=results]) .tv-content.host-focus{display:flex;flex:1 1 auto;min-height:0;max-width:none;margin:0;width:100%}
+ .tv-display[data-game-mode=quiz]:is([data-phase=write],[data-phase=results]) .tv-main{display:flex;flex-direction:column;justify-content:center;flex:1 1 auto;min-width:0;min-height:0;margin:0;padding:0;width:100%;max-width:none}
+ .tv-display[data-game-mode=quiz] .quiz-stage.quiz-tv{width:100%;max-width:1600px;min-height:0;margin:auto;gap:clamp(10px,1.7vh,26px)}
+ .tv-display[data-game-mode=quiz] .quiz-meta{font-size:clamp(16px,1.5vw,26px)}
+ .tv-display[data-game-mode=quiz] .quiz-meta .mobile-countdown{width:clamp(58px,7vh,92px);height:clamp(58px,7vh,92px)}
+ .tv-display[data-game-mode=quiz] .quiz-round-name{font-size:clamp(24px,3vw,52px);line-height:1.1}
+ .tv-display[data-game-mode=quiz] .quiz-prompt{padding:clamp(18px,4vh,54px) clamp(16px,2.6vw,44px)}
+ .tv-display[data-game-mode=quiz] .quiz-prompt h2{font-size:clamp(29px,3.3vw,64px);line-height:1.14;margin:0}
+ .tv-display[data-game-mode=quiz] .quiz-options{gap:clamp(12px,2vh,24px)}
+ .tv-display[data-game-mode=quiz] .quiz-option{min-height:clamp(76px,12vh,144px);padding:clamp(12px,2vw,28px);font-size:clamp(23px,2.8vw,48px);gap:clamp(12px,1.7vw,24px)}
+ .tv-display[data-game-mode=quiz] .quiz-letter{width:clamp(42px,4vw,70px);height:clamp(42px,4vw,70px)}
+ .tv-display[data-game-mode=quiz] .quiz-option small{font-size:clamp(20px,2vw,34px)}
+ .tv-display[data-game-mode=quiz] .quiz-explanation,.tv-display[data-game-mode=quiz] .quiz-progress{font-size:clamp(19px,2vw,34px);line-height:1.25}
+ .tv-display[data-game-mode=quiz] .quiz-option.correct{box-shadow:0 0 30px #58ffa943,0 6px 0 #071d16;animation:quiz-correct-pop .38s ease-out both}
+ .tv-display[data-game-mode=quiz][data-reward-scene=true] .tv-status{display:none}
+ .tv-display .tv-coin-reward{width:100%;max-width:1740px;min-height:0;margin:auto;display:flex;flex-direction:column;gap:clamp(12px,2vh,28px);align-items:stretch;padding:0}
+ .tv-display .tv-coin-reward>h2{color:#ffda61;text-align:center;font-size:clamp(32px,4.5vw,78px);line-height:1.06;margin:0;text-shadow:0 5px #8b451d;animation:quiz-correct-pop .4s ease-out both}
+ .tv-display .tv-coin-reward .scoreboard[data-show-mode=true]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:none;margin:0!important;padding:0!important;gap:clamp(9px,1.6vh,20px)}
+ .tv-display .tv-coin-reward .scoreboard[data-show-mode=true]>h2{display:none}
+ .tv-display .tv-coin-reward .scoreboard[data-show-mode=true] .score-row{grid-template-columns:clamp(26px,3vw,55px) clamp(48px,6vw,110px) minmax(0,1fr) auto;gap:clamp(7px,1vw,18px);padding:clamp(7px,1vh,15px) clamp(10px,1.5vw,24px);min-height:clamp(70px,13vh,150px);border-radius:18px}
+ .tv-display .tv-coin-reward .scoreboard[data-show-mode=true] .score-row>.player-avatar{width:clamp(48px,6vw,110px)!important;height:clamp(48px,6vw,110px)!important}
+ .tv-display .tv-coin-reward .scoreboard[data-show-mode=true] .rank{font-size:clamp(21px,3vw,48px)}
+ .tv-display .tv-coin-reward .scoreboard[data-show-mode=true] .score-label{font-size:clamp(17px,2.2vw,38px);line-height:1.08;overflow-wrap:anywhere}
+ .tv-display .tv-coin-reward .scoreboard[data-show-mode=true] .score-row>strong{font-size:clamp(23px,3vw,54px)}
+ .tv-display .tv-coin-reward .scoreboard[data-show-mode=true] .score-round-gain{font-size:clamp(17px,2vw,34px)}
+ .tv-display .tv-coin-reward .scoreboard[data-show-mode=true] .bot-label{font-size:clamp(8px,.65vw,12px)}
+ .tv-display .tv-coin-reward .scoreboard[data-player-count="1"],.tv-display .tv-coin-reward .scoreboard[data-player-count="2"]{max-width:1000px;margin:auto!important}
+ .tv-display .tv-coin-reward .scoreboard[data-player-count="9"] .score-row,.tv-display .tv-coin-reward .scoreboard:is([data-player-count="10"],[data-player-count="11"],[data-player-count="12"]) .score-row{min-height:clamp(54px,9.3vh,104px);grid-template-columns:clamp(22px,2.4vw,42px) clamp(38px,4.4vw,76px) minmax(0,1fr) auto}
+ .tv-display .tv-coin-reward .scoreboard:is([data-player-count="9"],[data-player-count="10"],[data-player-count="11"],[data-player-count="12"]) .score-row>.player-avatar{width:clamp(38px,4.4vw,76px)!important;height:clamp(38px,4.4vw,76px)!important}
+ .tv-display .tv-coin-reward .scoreboard:is([data-player-count="9"],[data-player-count="10"],[data-player-count="11"],[data-player-count="12"]) .score-row>strong{font-size:clamp(21px,2.4vw,40px)}
+}
+@media(min-width:701px) and (max-height:650px){
+ .tv-display[data-game-mode=quiz] .quiz-stage.quiz-tv{gap:8px}
+ .tv-display[data-game-mode=quiz] .quiz-prompt{padding:12px}
+ .tv-display[data-game-mode=quiz] .quiz-option{min-height:52px;padding:8px 14px;font-size:clamp(18px,2.5vw,32px)}
+ .tv-display .tv-coin-reward{gap:8px}
+ .tv-display .tv-coin-reward .scoreboard[data-show-mode=true] .score-row{min-height:44px;grid-template-columns:22px 40px minmax(0,1fr) auto;padding:3px 10px}
+ .tv-display .tv-coin-reward .scoreboard[data-show-mode=true] .score-row>.player-avatar{width:40px!important;height:40px!important}
+ .tv-display .tv-coin-reward .scoreboard[data-show-mode=true] .score-row>strong{font-size:23px}
+ .tv-display .tv-coin-reward .scoreboard[data-show-mode=true] .score-label{font-size:18px}
+ .tv-display .tv-coin-reward .scoreboard[data-show-mode=true] .score-round-gain{font-size:15px}
+}
+@keyframes quiz-correct-pop{from{transform:scale(.98);opacity:.75}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.tv-display .quiz-option.correct,.tv-display .tv-coin-reward>h2{animation:none!important}}
