@@ -8,6 +8,7 @@ declare host_name text:='QuizTest_'||replace(gen_random_uuid()::text,'-','');ht 
 begin
  insert into mortplash_private.web_hosts(username,password_hash) values(host_name,'rollback-only');
  insert into mortplash_private.web_sessions values(encode(extensions.digest(ht,'sha256'),'hex'),host_name,now_ms+600000);
+ res:=public.mortplash_web_api('{"action":"session","flowVersion":4}',ht,'','quiz-test');assert res->'data'->'capabilities'->>'quiz'='1',res::text;
  res:=public.mortplash_web_api('{"action":"create","rounds":5,"flowVersion":4,"gameMode":"quiz","questionLanguage":"en"}',ht,'','quiz-test');assert res->>'status'='200',res::text;code:=res->'data'->>'code';
  for k in 1..2 loop
   res:=public.mortplash_web_api(jsonb_build_object('action','join','flowVersion',4,'code',code,'nickname','QuizPlayer'||k||case when k=1 then ' 🍆' else '' end,'highscoreKey',repeat(k::text,64)),'','','quiz-test');
@@ -44,6 +45,13 @@ begin
  assert not has_function_privilege('anon','mortplash_private.quiz_state(text,text,text,boolean)','execute');
  assert mortplash_private.quiz_award(true,0,20000,false)=1000;
  assert mortplash_private.quiz_award(true,20000,20000,true)=788;
+ -- Add bots in a fresh Quiz lobby and exercise their timed answers and language.
+ res:=public.mortplash_web_api('{"action":"create","rounds":3,"flowVersion":4,"gameMode":"quiz","questionLanguage":"nb","botCount":2}',ht,'','quiz-test');assert res->>'status'='200',res::text;code:=res->'data'->>'code';
+ res:=public.mortplash_web_api(jsonb_build_object('action','state','code',code),ht,'','quiz-test');assert (res->'data'->'stats'->>'bots')::integer=2,res::text;
+ res:=public.mortplash_web_api(jsonb_build_object('action','start','code',code),ht,'','quiz-test');assert res->>'status'='200',res::text;
+ update mortplash_private.rooms r set deadline=0 where r.code=code;perform mortplash_private.quiz_advance(code);
+ update mortplash_private.rooms r set deadline=0 where r.code=code;perform mortplash_private.quiz_advance(code);
+ res:=public.mortplash_web_api(jsonb_build_object('action','state','code',code),ht,'','quiz-test');assert res->'data'->'room'->>'phase'='results',res::text;assert (res->'data'->'stats'->>'answers')::integer=2;assert res->'data'->'room'->>'questionLanguage'='nb';
 end;$test$;
 reset role;
 rollback;
