@@ -35,3 +35,10 @@ export function playScoreReward(audio:AudioContext,startedAt:number,duration:num
  function cleanup(){if(stopped)return;stopped=true;clearTimeout(timer);for(const osc of nodes){try{osc.stop();}catch{}}bus.disconnect();limiter.disconnect();}
  return cleanup;
 }
+
+// A single short metallic shower on the TV, not one sound per particle.
+export function playCoinExplosion(audio:AudioContext){
+ const bus=audio.createGain(),limiter=audio.createDynamicsCompressor();bus.gain.value=.45;limiter.threshold.value=-18;bus.connect(limiter);limiter.connect(audio.destination);
+ const now=audio.currentTime,tones=14;let remaining=tones;
+ for(let i=0;i<tones;i++){const osc=audio.createOscillator(),gain=audio.createGain(),at=now+i*.026,duration=.19+(i%4)*.035;osc.type=i%3?'sine':'triangle';osc.frequency.setValueAtTime([1320,1760,2200,2637,3136,3951][i%6],at);gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.06,at+.006);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);osc.connect(gain);gain.connect(bus);osc.start(at);osc.stop(at+duration+.015);osc.onended=()=>{osc.disconnect();gain.disconnect();if(--remaining===0){bus.disconnect();limiter.disconnect();}};}
+}
