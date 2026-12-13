@@ -20,7 +20,7 @@ function volume(t:HTMLAudioElement,v:number){try{t.volume=Math.max(0,Math.min(1,
 function clearRetry(){if(retryTimer!==null)clearTimeout(retryTimer);retryTimer=null;}
 function later(){if(!intent||retryTimer!==null)return;retryTimer=setTimeout(()=>{retryTimer=null;retryLobbyMusic();},1200);}
 function clearStop(){if(stopFade!==null)clearInterval(stopFade);stopFade=null;}
-function cancelPending(){const p=pending;if(!p)return;pending=null;clearTimeout(p.timer);if(p.fade!==undefined)clearInterval(p.fade);if(p.voice.audio!==current?.audio)p.voice.audio.pause();if(current&&intent)volume(current.audio,level());}
+function cancelPending(){const p=pending;if(!p)return;pending=null;clearTimeout(p.timer);if(p.fade!==undefined)clearInterval(p.fade);if(p.voice.audio!==current?.audio)p.voice.audio.pause();if(current&&intent&&current.scene!=='intro')volume(current.audio,level());}
 function record(message:string){lastError=message;status='recovering';}
 function get(url:string){
  let t=pool.get(url);if(t)return t;
@@ -64,7 +64,7 @@ function start(v:Voice,resume=false){
   if(!intent||document.hidden){cancelPending();return;}
   if(t.paused||t.ended){fail(p,'Track did not start');return;}
   clearTimeout(p.timer);
-  if(!old||old.audio===t||old.audio.paused||old.audio.ended){pending=null;if(old&&old.audio!==t)old.audio.pause();volume(t,level());complete(v);return;}
+  if(!old||old.audio===t||old.audio.paused||old.audio.ended){pending=null;if(old&&old.audio!==t)old.audio.pause();volume(t,level());fadeLength=650;complete(v);return;}
   const from=old.audio.volume,started=performance.now(),duration=fadeLength,initialDuck=duck;
   fadeLength=650;
   p.fade=setInterval(()=>{
