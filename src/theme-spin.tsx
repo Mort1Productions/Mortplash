@@ -1,13 +1,14 @@
 import {CoinRain} from './mortcoins';
 import {useEffect,useMemo,useState} from 'react';
 import {createPortal} from 'react-dom';
-import themes from './theme-metadata.json';
+import allThemes from './theme-metadata.json';
 import {ThemeBadge,themeName} from './theme-picker';
 import {useLocale} from './locale';
 import type {State} from './game-types';
 import './theme-spin.css';
 import {themeReelPosition} from './theme-reel';
-export function ThemeSpin({state,clockOffset}:{state:State;clockOffset?:number}){
+export function ThemeSpin({state,clockOffset,allowedIds}:{state:State;clockOffset?:number;allowedIds?:readonly string[]}){
+ const themes=allowedIds?allThemes.filter(t=>allowedIds.includes(t.id)):allThemes;
  const {t}=useLocale(),[now,setNow]=useState(Date.now());
  const fallbackOffset=useMemo(()=>state.serverTime-Date.now(),[state.serverTime]);
  const offset=clockOffset??fallbackOffset;
