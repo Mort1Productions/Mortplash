@@ -1,68 +1,136 @@
-import {LOBBY_TRACK} from './start-timing';
-type Scene='lobby'|'results';
+import {LOBBY_TRACK,START_TRACK,GAME_START_MS} from './start-timing';
+
+// Persistent soundtrack: screen components submit intent, never stop each
+// other's tracks. A new track must actually start before the old one fades.
+type Scene='lobby'|'results'|'start'|'fanfare';
+type Intent={scene:Scene;level:number;key:string;offset?:number;at?:number};
+type Voice={audio:HTMLAudioElement;url:string;key:string;scene:Scene|'intro'};
+type Pending={voice:Voice;timer:ReturnType<typeof setTimeout>;fade?:ReturnType<typeof setInterval>};
 const playlist=[LOBBY_TRACK,'/music/mortplash-lobby-2.mp3'];
-let index=0,desired=false,scene:Scene='lobby',targetVolume=.12,duck=1;
-let track:HTMLAudioElement|null=null,trackScene:Scene='lobby',incoming:HTMLAudioElement|null=null,fadeTimer:ReturnType<typeof setInterval>|null=null;
-let introFade:{intro:HTMLAudioElement;timer:ReturnType<typeof setInterval>}|null=null;
-let pauseTimer:ReturnType<typeof setInterval>|null=null;
-let generation=0,retryTimer:ReturnType<typeof setTimeout>|null=null;
-const urlFor=(mode:Scene)=>mode==='results'?'/music/question-mark-results.mp3':playlist[index];
-const volume=()=>targetVolume*duck;
-function setVolume(t:HTMLAudioElement,v:number){try{t.volume=Math.max(0,Math.min(1,v));}catch{}}
-function clearRetry(){if(retryTimer)clearTimeout(retryTimer);retryTimer=null;}
-function retryLater(){if(!desired||retryTimer)return;retryTimer=setTimeout(()=>{retryTimer=null;retryLobbyMusic();},2500);}
-function play(t:HTMLAudioElement){return t.play().then(()=>true).catch(()=>false);}
-function make(mode:Scene){
- const t=new Audio(urlFor(mode));t.preload='auto';t.loop=mode==='results';t.muted=false;setVolume(t,0);
- t.addEventListener('ended',()=>{if(t!==track||!desired)return;if(trackScene==='lobby')index=(index+1)%playlist.length;switchTo(scene,true);});
- t.addEventListener('error',()=>{if(t===track||t===incoming)retryLater();});
+const urls={results:'/music/question-mark-results.mp3',start:START_TRACK,fanfare:'/music/brass-winner.mp3'};
+const pool=new Map<string,HTMLAudioElement>();
+let index=0,duck=1,intent:Intent|null=null,current:Voice|null=null,pending:Pending|null=null;
+let retryTimer:ReturnType<typeof setTimeout>|null=null,stopFade:ReturnType<typeof setInterval>|null=null;
+let lastError='',status='idle',fadeLength=650;
+let lastTime=0,lastProgress=0;
+const completed=new Set<string>();
+const urlFor=(s:Scene)=>s==='lobby'?playlist[index]:urls[s];
+const level=()=> (intent?.level??0)*duck;
+function volume(t:HTMLAudioElement,v:number){try{t.volume=Math.max(0,Math.min(1,v));}catch{}}
+function clearRetry(){if(retryTimer!==null)clearTimeout(retryTimer);retryTimer=null;}
+function later(){if(!intent||retryTimer!==null)return;retryTimer=setTimeout(()=>{retryTimer=null;retryLobbyMusic();},1200);}
+function clearStop(){if(stopFade!==null)clearInterval(stopFade);stopFade=null;}
+function cancelPending(){const p=pending;if(!p)return;pending=null;clearTimeout(p.timer);if(p.fade!==undefined)clearInterval(p.fade);if(p.voice.audio!==current?.audio)p.voice.audio.pause();if(current&&intent)volume(current.audio,level());}
+function record(message:string){lastError=message;status='recovering';}
+function get(url:string){
+ let t=pool.get(url);if(t)return t;
+ t=new Audio(url);t.preload='auto';t.autoplay=false;t.loop=false;volume(t,0);pool.set(url,t);
+ t.addEventListener('ended',()=>{
+  if(current?.audio!==t||!intent)return;
+  if(current.scene==='fanfare'){completed.add(current.key);try{sessionStorage.setItem('mortplash-fanfare:'+current.key,'played');}catch{}status='complete';return;}
+  if(current.scene==='lobby'&&intent.scene==='lobby')index=(index+1)%playlist.length;
+  if(!pending)retryLobbyMusic();
+ });
+ t.addEventListener('error',()=>{if(pending?.voice.audio===t)fail(pending,'Media error');else if(current?.audio===t){record('Media error');later();}});
+ t.addEventListener('waiting',()=>{if(current?.audio===t){status='buffering';lastProgress=performance.now();later();}});
+ t.addEventListener('playing',()=>{if(current?.audio===t){status='playing';lastProgress=performance.now();}});
  return t;
 }
-function cancelSwitch(){generation++;if(fadeTimer)clearInterval(fadeTimer);fadeTimer=null;incoming?.pause();incoming=null;if(track)setVolume(track,volume());}
-function cancelPause(){if(pauseTimer)clearInterval(pauseTimer);pauseTimer=null;}
-function switchTo(mode:Scene,force=false){
- if(!desired)return;
- if(incoming&&!force&&mode===scene)return;
- if(track&&trackScene===mode&&!force&&!track.ended){setVolume(track,volume());retryLobbyMusic();return;}
- if(!track){track=make(mode);trackScene=mode;setVolume(track,volume());retryLobbyMusic();return;}
- cancelSwitch();const id=generation,t=make(mode),old=track;incoming=t;
- void play(t).then(ok=>{
-  if(id!==generation||!desired){t.pause();return;}
-  if(!ok){incoming=null;retryLater();return;}
-  const start=performance.now(),from=old?.volume??0,duckAtStart=duck;
-  fadeTimer=setInterval(()=>{
-   if(id!==generation)return;
-   const p=Math.min(1,(performance.now()-start)/650);
-   if(old)setVolume(old,from*(1-p)*duck/duckAtStart);setVolume(t,volume()*p);
-   if(p>=1){if(fadeTimer)clearInterval(fadeTimer);fadeTimer=null;old?.pause();track=t;trackScene=mode;incoming=null;}
+// Only the host calls this; reuse the same media elements across all screens.
+export function preloadShowMusic(){for(const url of [...playlist,...Object.values(urls)])get(url);}
+function complete(v:Voice){current=v;lastTime=v.audio.currentTime;lastProgress=performance.now();lastError='';status='playing';}
+function fail(p:Pending,message:string){
+ if(pending!==p)return;
+ cancelPending();record(message);later();
+ // An old track is a useful fallback, even when the incoming play() is blocked.
+ if(current&&current.scene!=='fanfare'&&current.audio.paused&&!current.audio.ended)void current.audio.play().catch(()=>{});
+}
+function start(v:Voice,resume=false){
+ if(!intent||document.hidden)return;
+ cancelPending();
+ const t=v.audio,old=current;
+ if(t.error){try{t.load();}catch{}}
+ t.loop=v.scene==='results'||v.scene==='start';t.muted=false;
+ if(!resume){
+  if(v.scene==='start'){try{t.currentTime=Math.max(0,(intent.offset??0)+(performance.now()-(intent.at??performance.now()))/1000);}catch{}}
+  else if(v.scene==='fanfare'||t.ended){try{t.currentTime=0;}catch{}}
+ }
+ if(t!==old?.audio)volume(t,0);
+ const p:Pending={voice:v,timer:setTimeout(()=>fail(p,'Playback timed out'),4000)};pending=p;status='loading';
+ let promise:Promise<void>;
+ try{promise=t.play();}catch(e){fail(p,e instanceof Error?e.name:'Playback failed');return;}
+ void Promise.resolve(promise).then(()=>{
+  if(pending!==p){if(current?.audio!==t&&pending?.voice.audio!==t)t.pause();return;}
+  if(!intent||document.hidden){cancelPending();return;}
+  if(t.paused||t.ended){fail(p,'Track did not start');return;}
+  clearTimeout(p.timer);
+  if(!old||old.audio===t||old.audio.paused||old.audio.ended){pending=null;if(old&&old.audio!==t)old.audio.pause();volume(t,level());complete(v);return;}
+  const from=old.audio.volume,started=performance.now(),duration=fadeLength,initialDuck=duck;
+  fadeLength=650;
+  p.fade=setInterval(()=>{
+   if(pending!==p)return;
+   if(t.paused||t.ended){fail(p,'Track stopped during crossfade');return;}
+   const progress=Math.min(1,(performance.now()-started)/duration);
+   volume(old.audio,from*(1-progress)*duck/initialDuck);volume(t,level()*progress);
+   if(progress>=1){clearInterval(p.fade);pending=null;old.audio.pause();volume(old.audio,0);complete(v);}
   },40);
- });
+ }).catch(e=>fail(p,e instanceof Error?e.name:'Playback rejected'));
 }
-export function setLobbyDuck(active:boolean){duck=active?.25:1;if(track&&!fadeTimer&&!introFade)setVolume(track,volume());}
-export function lobbyTrack(){if(!track){track=make(scene);trackScene=scene;}return track;}
-export function lobbyMusicPlaying(){return desired&&((!!track&&!track.paused)||(!!incoming&&!incoming.paused));}
 export function retryLobbyMusic(){
- if(!desired||document.hidden)return;
- if(incoming)return;
- if(!track||trackScene!==scene||track.ended||track.error){switchTo(scene,true);return;}
- if(track.paused)void play(track).then(ok=>{if(!ok)retryLater();});
+ if(!intent||document.hidden||pending)return;
+ const wanted=intent;
+ if(wanted.scene==='fanfare'&&(completed.has(wanted.key)||(!current||current.key!==wanted.key)&&heard(wanted.key))){status='complete';return;}
+ const url=urlFor(wanted.scene),same=current?.url===url&&current.key===wanted.key;
+ if(same&&current){
+  const t=current.audio;
+  if(t.ended&&wanted.scene==='fanfare'){completed.add(wanted.key);status='complete';return;}
+  if(!t.paused&&!t.ended&&!t.error){
+   // Detect a media element reporting "playing" while its playhead is frozen.
+   if(t.currentTime!==lastTime){lastTime=t.currentTime;lastProgress=performance.now();}
+   if(typeof t.readyState==='number'&&performance.now()-lastProgress>5000){record('Playback stalled');t.pause();start(current,true);}
+   return;
+  }
+  start(current,true);return;
+ }
+ start({audio:get(url),url,key:wanted.key,scene:wanted.scene});
 }
-export function setLobbyMusic(active:boolean,level=.12,mode:Scene='lobby',fade=false){
- const was=desired,changed=scene!==mode;desired=active;targetVolume=level;scene=mode;
- if(!active){clearRetry();if(pauseTimer&&!fade)cancelPause();if(pauseTimer&&fade)return;const t=track,from=t?.volume??0;cancelSwitch();if(introFade){clearInterval(introFade.timer);introFade.intro.pause();introFade=null;}if(fade&&t&&!t.paused){const start=performance.now();pauseTimer=setInterval(()=>{const p=Math.min(1,(performance.now()-start)/450);setVolume(t,from*(1-p));if(p>=1){cancelPause();t.pause();}},35);}else t?.pause();return;}
- cancelPause();
- if(changed||!track){if(changed)cancelSwitch();switchTo(mode);return;}
- if(!fadeTimer&&!introFade)setVolume(track,volume());
- if(!was||track.paused)retryLobbyMusic();
+function heard(key:string){try{return sessionStorage.getItem('mortplash-fanfare:'+key)==='played';}catch{return false;}}
+function request(next:Intent){
+ clearStop();const changed=!intent||intent.scene!==next.scene||intent.key!==next.key;
+ intent=next;
+ if(changed){clearRetry();cancelPending();}
+ if(current&&!pending)volume(current.audio,level());
+ retryLobbyMusic();
+}
+function stop(seconds=0){
+ intent=null;clearRetry();cancelPending();clearStop();status='idle';
+ const v=current;if(!v)return;
+ if(seconds>0&&!v.audio.paused){const from=v.audio.volume,at=performance.now();stopFade=setInterval(()=>{const p=Math.min(1,(performance.now()-at)/(seconds*1000));volume(v.audio,from*(1-p));if(p>=1){clearStop();v.audio.pause();}},40);}
+ else v.audio.pause();
+}
+export function setLobbyDuck(active:boolean){duck=active?.25:1;if(current&&!pending&&!stopFade&&intent)volume(current.audio,level());}
+export function lobbyTrack(){return pending?.voice.audio??current?.audio??get(playlist[index]);}
+export function lobbyMusicPlaying(){return !!intent&&!!current&&!current.audio.paused&&!current.audio.ended;}
+export function setLobbyMusic(active:boolean,level=.12,mode:'lobby'|'results'='lobby',fade=false){
+ if(!active){stop(fade?.45:0);return;}
+ request({scene:mode,key:mode,level});
+}
+export function setShowMusic(mode:Scene|null,level=.12,key:string=mode??'',deadline=0,serverTime=Date.now()){
+ if(!mode){stop();return;}
+ if(mode==='fanfare'&&(completed.has(key)||heard(key))){stop();status='complete';return;}
+ const offset=mode==='start'?Math.max(0,(GAME_START_MS-(deadline-serverTime))/1000):undefined;
+ request({scene:mode,key,level,offset,at:performance.now()});
 }
 export function handoffIntroMusic(intro:HTMLAudioElement,seconds=3,continueLobby=true){
- if(introFade?.intro===intro)return;
- if(introFade){clearInterval(introFade.timer);introFade.intro.pause();introFade=null;}
  let enabled=continueLobby;try{enabled=enabled&&localStorage.getItem('mortplash-sound')!=='off'&&localStorage.getItem('mortplash-music-tv')!=='off';}catch{}
- if(intro.muted||document.hidden){intro.pause();if(!enabled)setLobbyMusic(false);return;}
- cancelPause();cancelSwitch();scene='lobby';if(track&&trackScene!=='lobby'){track.pause();track=null;}
- const lobby=enabled?lobbyTrack():null,from=intro.volume,start=performance.now();desired=enabled;
- if(lobby){setVolume(lobby,0);void play(lobby).then(ok=>{if(!ok)retryLater();});}else track?.pause();
- const state={intro,timer:setInterval(()=>{const p=Math.min(1,(performance.now()-start)/(seconds*1000));setVolume(intro,from*(1-p));if(lobby)setVolume(lobby,volume()*p);if(p===1){clearInterval(state.timer);intro.pause();if(introFade===state)introFade=null;}},40)};
- introFade=state;
+ if(current?.audio===intro&&pending)return;
+ stop();current={audio:intro,url:intro.src,key:'intro',scene:'intro'};
+ if(intro.muted||document.hidden){stop();return;}
+ if(!enabled){stop(seconds);return;}
+ // Do not raise the intro volume to the lobby level before the new track starts.
+ intent={scene:'lobby',key:'lobby',level:.12};fadeLength=seconds*1000;
+ start({audio:get(playlist[index]),url:playlist[index],key:'lobby',scene:'lobby'});
+}
+export function musicDiagnostics(){
+ return {desired:intent?.scene??'off',track:current?.url.split('/').pop()??'',incoming:pending?.voice.url.split('/').pop()??'',status,volume:current?.audio.volume??0,paused:current?.audio.paused??true,position:Math.round(current?.audio.currentTime??0),error:lastError};
 }
