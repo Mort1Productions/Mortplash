@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.8.1 – 2026-12-13
+
+- Consolidate gameplay soundtrack playback across screens, preload reusable media, preserve the previous track until replacement playback starts, and recover timed-out or rejected playback.
+- Detect frozen playback, retry on host gestures and preserve one-shot final fanfare behavior.
+- Bound announcement playback and retry failed current announcements; add opt-in local audio diagnostics (`audioDebug=1`).
+- Extend deterministic release tests for stalled and rejected playback, superseded transitions and fanfare completion. No gameplay, database or artwork changes.
+
 ## 6.8.0 – 2026-12-13
 
 - Keep background music during voting, shortlisting and question results, crossfade round/minigame transitions, and recover interrupted playback.

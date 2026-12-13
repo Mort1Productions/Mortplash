@@ -2,10 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Music2, Music4, Volume2, VolumeX } from 'lucide-react';
 import { useLocale } from './locale';
 import type { State } from './game-types';
-import {setLobbyMusic,retryLobbyMusic,setLobbyDuck} from './lobby-music';
-import {setStartMusic,retryStartMusic,setStartDuck} from './start-music';
+import {setShowMusic,retryLobbyMusic,setLobbyDuck,preloadShowMusic,musicDiagnostics} from './lobby-music';
 import {claimBackgroundMusic,releaseBackgroundMusic} from './background-music-owner';
-import { GameMusic } from './game-music';
 import {playShowCue,showEvent,showMusicMode} from './show-audio';
 import {playScoreReward} from './score-reward';
 import {Announcer} from './announcer';
@@ -25,9 +23,9 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
   const [visible,setVisible]=useState(!document.hidden),[musicFailed,setMusicFailed]=useState(false),[retry,setRetry]=useState(0);
   const context = useRef<AudioContext | null>(null);
   const stateListener=useRef<(()=>void)|null>(null);
-  const music=useRef<GameMusic|null>(null),suspendTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),mounted=useRef(true);
+  const suspendTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),mounted=useRef(true);
   const announcer=useRef<Announcer|null>(null);
-  const showPlayed=useRef(new Set<string>()), previous=useRef<{code:string;phase:string;round:number;players:number;answers:number;votes:number}|null>(null);
+  const showPlayed=useRef(new Set<string>()),voicePending=useRef(''),voiceAttempts=useRef(new Map<string,number>()),currentVoiceEvent=useRef(''),[voiceRetry,setVoiceRetry]=useState(0), previous=useRef<{code:string;phase:string;round:number;players:number;answers:number;votes:number}|null>(null);
   const exploded=useRef(new Set<number>());
   const played = useRef(new Set<string>()),musicOwner=useRef(Symbol('game-audio'));
   const arm = useCallback(async () => {
@@ -37,48 +35,62 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
       if(!audio){setUnavailable(true);return;}
       clearTimeout(suspendTimer.current);
       if(context.current!==audio){
+        if(context.current&&stateListener.current)context.current.removeEventListener('statechange',stateListener.current);announcer.current?.dispose();announcer.current=null;
         context.current=audio;
         const change=()=>{if(mounted.current)setArmed(audio.state==='running');};
         stateListener.current=change;audio.addEventListener('statechange',change);
-        music.current=new GameMusic(audio,()=>{if(mounted.current)setMusicFailed(true);});
       }
       // Construct the voice engine before marking the context armed.
-      if(tv&&!announcer.current){announcer.current=new Announcer(audio,active=>{setLobbyDuck(active);setStartDuck(active);music.current?.setDuck(active);});announcer.current.preload();}
+      if(tv&&!announcer.current){announcer.current=new Announcer(audio,setLobbyDuck);announcer.current.preload();}preloadShowMusic();retryLobbyMusic();
       if(audio.state!=='running')await audio.resume();
       if(mounted.current)setArmed(audio.state==='running');
-    } catch { if(mounted.current)setUnavailable(true); }
+    } catch { if(mounted.current)setArmed(false); }
   }, [silent,tv]);
   useEffect(()=>{if(enabled&&!silent&&getShowAudioContext())void arm();},[enabled,silent,arm]);
-  useEffect(()=>{if(silent||!enabled||!visible||!musicEnabled)return;const id=setInterval(()=>{if(!document.hidden){retryLobbyMusic();retryStartMusic();}},3000);return()=>clearInterval(id);},[silent,enabled,visible,musicEnabled]);
+  useEffect(()=>{if(silent||!enabled||!visible)return;const id=setInterval(()=>{if(!document.hidden){if(musicEnabled)retryLobbyMusic();if(!armed&&getShowAudioContext())void arm();}},2000);return()=>clearInterval(id);},[silent,enabled,visible,musicEnabled,armed,arm]);
   useEffect(() => {
     if (!enabled || unavailable || silent) return;
-    const unlock = (event: Event) => { if ((event.target as Element)?.closest?.('[data-sound-toggle],[data-music-toggle]')) return; retryLobbyMusic();retryStartMusic();if(!armed)void arm(); };
+    const unlock = (event: Event) => { if ((event.target as Element)?.closest?.('[data-sound-toggle],[data-music-toggle]')) return; retryLobbyMusic(true);if(!armed)void arm(); };
     window.addEventListener('pointerdown', unlock);
     window.addEventListener('keydown', unlock);
     return () => { window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock); };
   }, [enabled, armed, unavailable, arm,silent]);
   async function toggle() {
     const value = !enabled || !armed;
-    if (value) await arm();
-    setEnabled(value);
+    if(value){setEnabled(true);void arm();if(musicEnabled){applyMusic();retryLobbyMusic(true);}}else setEnabled(false);
     try { localStorage.setItem('mortplash-sound', value ? 'on' : 'off'); } catch {}
-    if (!value) {announcer.current?.stop();music.current?.setMode(null);suspendTimer.current=setTimeout(()=>{void context.current?.suspend().catch(()=>{});},500);}
+    if (!value) {announcer.current?.stop();setShowMusic(null);suspendTimer.current=setTimeout(()=>{void context.current?.suspend().catch(()=>{});},500);}
   }
   async function toggleMusic(){
-    const value=musicFailed||!musicEnabled||!enabled||!armed;
+    const value=musicFailed||!musicEnabled||!enabled;
     setMusicChoice(value?'on':'off');setMusicFailed(false);setRetry(n=>n+1);
     try{localStorage.setItem(musicKey,value?'on':'off');}catch{}
-    if(value){await arm();setEnabled(true);try{localStorage.setItem('mortplash-sound','on');}catch{}}
+    if(value){setEnabled(true);void arm();applyMusic();retryLobbyMusic(true);try{localStorage.setItem('mortplash-sound','on');}catch{}}
   }
   useEffect(()=>{const update=()=>setVisible(!document.hidden);document.addEventListener('visibilitychange',update);return()=>document.removeEventListener('visibilitychange',update);},[]);
   const phase=state?.room.phase;
   const musicMode=showMusicMode(state,preGame);
-  const sharedLobby=musicMode!==null;
-  useEffect(()=>{if(silent)return;setLobbyMusic(enabled&&visible&&musicEnabled&&sharedLobby,musicMode==='writing'?.075:musicMode==='results'?.105:.12,musicMode==='results'?'results':'lobby',!sharedLobby&&enabled&&visible&&musicEnabled);},[enabled,visible,musicEnabled,musicMode,sharedLobby,retry,armed]);
-  const startKey=state?.room.phase==='theme_roll'?state.room.code+':'+state.room.deadline:null;
-  useEffect(()=>{if(silent)return;setStartMusic(enabled&&visible&&musicEnabled?startKey:null,state?.room.deadline??0,state?.serverTime);},[startKey,enabled,visible,musicEnabled,retry,armed]);
-  useEffect(()=>{if(silent)return;const owner=musicOwner.current;claimBackgroundMusic(owner);return()=>{queueMicrotask(()=>{if(!mounted.current)releaseBackgroundMusic(owner);});};},[]);
-  useEffect(()=>{if(phase!=='finished'||!enabled||!visible||!musicEnabled)music.current?.setMode(null);},[phase,state?.room.code,enabled,visible,musicEnabled]);
+    const startKey=phase==='theme_roll'?state!.room.code+':'+state!.room.deadline:null;
+  const musicKeyForRoom=state?.room.code??'';
+  useEffect(()=>{if(silent)return;const owner=musicOwner.current;claimBackgroundMusic(owner);return()=>{queueMicrotask(()=>{if(!mounted.current)releaseBackgroundMusic(owner);});};},[silent]);
+  function applyMusic(){
+    if(silent||!visible||state?.room.aborted)return;
+    if(tv&&!state)return;
+    preloadShowMusic();
+    if(phase==='theme_roll'&&startKey)setShowMusic('start',.35,startKey,state?.room.deadline??0,state?.serverTime);
+    else if(phase==='finished')setShowMusic('fanfare',.24,musicKeyForRoom);
+    else if(musicMode)setShowMusic(musicMode==='results'?'results':'lobby',musicMode==='writing'?.075:musicMode==='results'?.105:.12);
+  }
+  useEffect(()=>{
+    if(silent)return;
+    if(!enabled||!visible||!musicEnabled||state?.room.aborted){setShowMusic(null);return;}
+    applyMusic();
+  },[silent,tv,enabled,visible,musicEnabled,phase,musicMode,startKey,musicKeyForRoom,state?.room.aborted,retry]);
+  useEffect(()=>{
+    if(silent)return;
+    const check=()=>{const d=musicDiagnostics();setMusicFailed(enabled&&musicEnabled&&visible&&d.desired!=='off'&&!!d.error&&d.paused);};
+    check();const id=setInterval(check,700);return()=>clearInterval(id);
+  },[silent,enabled,musicEnabled,visible]);
   useEffect(() => {
     if (silent || !state || !enabled || !armed || context.current?.state !== 'running' || document.hidden) return;
     const phase = state.room.phase;
@@ -88,13 +100,7 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
     played.current.add(key);
     const audio = context.current;
     const victory = phase==='finished';
-    if(victory){
-      if(state.room.aborted)return;
-      const fanKey='mortplash-fanfare:'+state.room.code;
-      let heard=false;try{heard=sessionStorage.getItem(fanKey)==='played';}catch{}
-      if(musicEnabled&&!heard){music.current?.playFanfare();try{sessionStorage.setItem(fanKey,'played');}catch{}}
-      return;
-    }
+    if(victory)return; // The persistent soundtrack handles the one-shot fanfare.
     if(tv)return; // TV uses the richer phase-aware cue engine below.
     const notes = ['results','mini_results'].includes(phase)?[880,1108.7]:phase==='write'?[261.63,392,523.25]:[659.25,783.99];
     const start = audio.currentTime + .02;
@@ -108,9 +114,16 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
     });
   }, [state?.room.code, state?.room.round, state?.room.phase, state?.matchup?.id, state?.room.resultKind,state?.room.questionNumber, enabled, armed]);
   useEffect(()=>{
-    if(!tv||silent||!state||!enabled||!armed||!visible||context.current?.state!=='running')return;
+    if(!tv||silent||!state||state.room.aborted||!enabled||!armed||!visible||context.current?.state!=='running')return;
     const audio=context.current,r=state.room,event=showEvent(state),seen=showPlayed.current;
-    if(event&&!seen.has(event.key)){seen.add(event.key);if(!event.clip&&(r.phase!=='finished'||!musicEnabled))playShowCue(audio,event.cue);if(event.clip)announcer.current?.play(event.clip);}
+    currentVoiceEvent.current=event?.key??'';
+    if(event&&!seen.has(event.key)){
+      if(!event.clip){seen.add(event.key);if(r.phase!=='finished'||!musicEnabled)playShowCue(audio,event.cue);}
+      else if(announcer.current&&voicePending.current!==event.key&&(voiceAttempts.current.get(event.key)??0)<2){
+        const key=event.key;voicePending.current=key;voiceAttempts.current.set(key,(voiceAttempts.current.get(key)??0)+1);
+        void announcer.current.play(event.clip).then(ok=>{if(voicePending.current===key)voicePending.current='';if(ok)seen.add(key);else if(mounted.current&&currentVoiceEvent.current===key)setVoiceRetry(n=>n+1);});
+      }
+    }
     const before=previous.current,after={code:r.code,phase:r.phase,round:r.round,players:state.stats.players,answers:state.stats.answers,votes:state.stats.votes};
     previous.current=after;
     if(before&&before.code===after.code&&before.phase===after.phase&&before.round===after.round){
@@ -121,8 +134,8 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
     const offset=state.serverTime-Date.now(),timerKey=r.code+':'+r.round+':'+r.phase+':'+r.deadline;
     const tick=()=>{if(document.hidden||audio.state!=='running'||announcer.current?.active)return;const seconds=Math.ceil((r.deadline!-Date.now()-offset)/1000);if(seconds<0||seconds>5)return;const k=timerKey+':'+seconds;if(seen.has(k))return;seen.add(k);playShowCue(audio,seconds===0?'timeout':'tick');};
     tick();const timer=setInterval(tick,150);return()=>clearInterval(timer);
-  },[tv,silent,state,enabled,armed,visible,musicEnabled]);
-  useEffect(()=>{if(!enabled||!visible||silent||!state||state.room.aborted)announcer.current?.stop();},[enabled,visible,silent,state?.room.code,state?.room.aborted]);
+  },[tv,silent,state,enabled,armed,visible,musicEnabled,voiceRetry]);
+  useEffect(()=>{if(!enabled||!visible||!armed||silent||!state||state.room.aborted){if(voicePending.current){voiceAttempts.current.delete(voicePending.current);voicePending.current='';}announcer.current?.stop();}},[enabled,visible,armed,silent,state?.room.code,state?.room.aborted]);
   useEffect(()=>{
     if(!tv||silent||!enabled||!armed||!visible||!endsAt||!state||state.room.aborted||!['results','mini_results'].includes(state.room.phase)||!state.players.some(p=>(p.resultGain??0)>0))return;
     const timer=setTimeout(()=>{if(context.current?.state==='running'&&!document.hidden&&Date.now()<endsAt&&!exploded.current.has(endsAt)){exploded.current.add(endsAt);playCoinExplosion(context.current,announcer.current?.active?.35:1);}},Math.max(0,endsAt-1000-Date.now()));
@@ -145,10 +158,15 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
     };
     window.addEventListener('mortplash-mini',play);return()=>window.removeEventListener('mortplash-mini',play);
   },[enabled,armed]);
-  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;announcer.current?.dispose();announcer.current=null;clearTimeout(suspendTimer.current);music.current?.dispose();music.current=null;if(context.current&&stateListener.current)context.current.removeEventListener('statechange',stateListener.current);stateListener.current=null;context.current=null;};},[]);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;announcer.current?.dispose();announcer.current=null;clearTimeout(suspendTimer.current);if(context.current&&stateListener.current)context.current.removeEventListener('statechange',stateListener.current);stateListener.current=null;context.current=null;};},[]);
   return { enabled, armed, unavailable, toggle, musicEnabled, musicFailed, toggleMusic };
+}
+function AudioDiagnostics(){
+ const [info,setInfo]=useState(musicDiagnostics);
+ useEffect(()=>{const id=setInterval(()=>setInfo(musicDiagnostics()),500);return()=>clearInterval(id);},[]);
+ return <details style={{maxWidth:280,fontSize:11,overflowWrap:'anywhere',textAlign:'left'}}><summary>Audio diagnostics</summary><pre style={{whiteSpace:'pre-wrap'}}>{JSON.stringify({...info,context:getShowAudioContext()?.state??'not unlocked'},null,2)}</pre><button type="button" onClick={()=>{unlockShowAudio();retryLobbyMusic(true);}}>Retry audio</button></details>;
 }
 export function SoundControl({ sound }: { sound: ReturnType<typeof useGameSound> }) {
   const {t}=useLocale();
-  return <><button type="button" data-sound-toggle className="sound-control" onClick={sound.toggle} disabled={sound.unavailable} aria-pressed={sound.enabled && sound.armed} aria-label={sound.enabled && sound.armed ? t('Slå av lyd','Mute game sounds') : t('Slå på lyd','Enable game sounds')}>{sound.enabled && sound.armed ? <Volume2 size={17}/> : <VolumeX size={17}/>}<span>{sound.unavailable ? t('Lyd er utilgjengelig','Sound unavailable') : sound.enabled && sound.armed ? t('Lyd på','Sound on') : t('Slå på lyd','Enable sound')}</span></button><button type="button" data-music-toggle className="sound-control music-control" disabled={sound.unavailable} onClick={sound.toggleMusic} aria-pressed={sound.musicEnabled&&sound.enabled&&sound.armed&&!sound.musicFailed} aria-label={sound.musicFailed?t('Prøv musikken igjen','Retry music'):sound.musicEnabled&&sound.enabled&&sound.armed?t('Slå av musikk','Mute music'):t('Slå på musikk','Enable music')} title={t('Musikk på denne enheten','Music on this device')}>{sound.musicEnabled&&!sound.musicFailed?<Music2 size={16}/>:<Music4 size={16}/>}<span>{sound.musicFailed?t('Prøv musikk igjen','Retry music'):sound.musicEnabled?t('Musikk','Music'):t('Musikk av','Music off')}</span></button></>;
+  return <><button type="button" data-sound-toggle className="sound-control" onClick={sound.toggle} disabled={sound.unavailable} aria-pressed={sound.enabled && sound.armed} aria-label={sound.enabled && sound.armed ? t('Slå av lyd','Mute game sounds') : t('Slå på lyd','Enable game sounds')}>{sound.enabled && sound.armed ? <Volume2 size={17}/> : <VolumeX size={17}/>}<span>{sound.unavailable ? t('Lyd er utilgjengelig','Sound unavailable') : sound.enabled && sound.armed ? t('Lyd på','Sound on') : t('Slå på lyd','Enable sound')}</span></button><button type="button" data-music-toggle className="sound-control music-control" disabled={sound.unavailable} onClick={sound.toggleMusic} aria-pressed={sound.musicEnabled&&sound.enabled&&sound.armed&&!sound.musicFailed} aria-label={sound.musicFailed?t('Prøv musikken igjen','Retry music'):sound.musicEnabled&&sound.enabled&&sound.armed?t('Slå av musikk','Mute music'):t('Slå på musikk','Enable music')} title={t('Musikk på denne enheten','Music on this device')}>{sound.musicEnabled&&!sound.musicFailed?<Music2 size={16}/>:<Music4 size={16}/>}<span>{sound.musicFailed?t('Prøv musikk igjen','Retry music'):sound.musicEnabled?t('Musikk','Music'):t('Musikk av','Music off')}</span></button>{new URLSearchParams(location.search).get('audioDebug')==='1'&&<AudioDiagnostics/>}</>;
 }
