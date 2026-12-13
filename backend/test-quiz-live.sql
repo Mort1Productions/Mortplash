@@ -28,6 +28,7 @@ begin
   if i in (1,6,11) then update mortplash_private.rooms r set deadline=0 where r.code=code;end if;
   res:=public.mortplash_web_api(jsonb_build_object('action','screen_state','code',code,'screenToken',screen),'','','quiz-test');s:=res->'data';assert s->'room'->>'phase'='write',res::text;
   assert (s->'quiz'->>'ordinal')::integer=i;
+  assert length(trim(coalesce(s->'room'->>'prompt','')))>0,'Quiz prompt missing';
   assert not (s->'quiz'?'correct') and not(s->'quiz'?'explanation') and not(s->'quiz'?'counts');
   select array_position(q.option_order,b.correct)-1 into correct from mortplash_private.quiz_schedule q join mortplash_private.quiz_questions b on b.id=q.question_id where q.room_code=code and q.ordinal=i;
   res:=public.mortplash_web_api(jsonb_build_object('action','quiz_answer','code',code,'ordinal',i,'choice',correct,'points',999999),'',tokens[1],'quiz-test');assert res->>'status'='200',res::text;assert not(res->'data'->'state'->'quiz'?'correct');

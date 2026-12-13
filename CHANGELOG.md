@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.0.1 – 2026-12-13
+
+- Preserve Quiz prompts in the web gateway and frontend; leave Classic question handling unchanged.
+- Default new games to English questions; keep Norwegian available.
+- General Knowledge intro reuses the original Mortplash logo face with an illustrated general’s hat; retain prior artwork.
+- Add quiz prompt rendering assertions. No schema changes or runtime dependencies.
+
 ## 7.0.0 – 2026-12-13
 
 - Replace five-round selection with Classic and Quiz; newly created games have three rounds. Existing rooms are preserved.

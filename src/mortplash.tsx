@@ -49,7 +49,7 @@ export default function Game({ initialHost = false, embeddedHost = false }: { in
   const [input, setInput] = useState(""), [code, setCode] = useState(""), [game, setGame] = useState<State | null>(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState(""), [offline, setOffline] = useState(false);
   const [username, setUsername] = useState(""), [password, setPassword] = useState(""), [visible, setVisible] = useState(false), [gameMode,setGameMode]=useState<GameMode>('classic');
-  const [questionLanguage, setQuestionLanguage] = useState<QuestionLanguage>("nb");
+  const [questionLanguage, setQuestionLanguage] = useState<QuestionLanguage>("en");
   const [answer, setAnswer] = useState(""), [selected, setSelected] = useState<string | null>(null), [now, setNow] = useState(Date.now()), [offset, setOffset] = useState(0), [toast, setToast] = useState("");
   const voteInFlight=useRef(false);
   const inFlight = useRef(false), lastRound = useRef(""), lastVote = useRef("");

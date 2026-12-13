@@ -34,7 +34,7 @@ export async function gameApi<T = { token?: string; code: string; nickname?: str
   if (!response.ok) throw Object.assign(new Error(json.error || "Please try again shortly."), { status: response.status });
   // The gateway still resolves legacy English IDs; localized text comes from
   // the database so that the existing gateway can be retained unchanged.
-  if (json.room && Object.hasOwn(json.room, 'questionText')) json.room.prompt=json.room.questionText ?? null;
+  if (json.room && json.room.gameMode !== 'quiz' && Object.hasOwn(json.room, 'questionText')) json.room.prompt=json.room.questionText ?? null;
   // PostgreSQL aggregates can return null before the first player/answer exists.
   // Keep the same array contract for both controller and read-only TV states.
   if (json.room) {
