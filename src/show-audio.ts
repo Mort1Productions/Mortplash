@@ -25,6 +25,11 @@ export const ANNOUNCER_CLIPS=['duel','all-against-all','rewrite','secret-partner
 export type ShowEvent={key:string;cue:Cue;clip?:string|string[]};
 export function showEvent(s:State):ShowEvent|null{
  const r=s.room,base=r.code+':'+r.round,match=s.matchup?.id??r.questionNumber??'';
+ if(r.gameMode==='quiz'){
+  if(r.phase==='theme_roll')return {key:base+':quiz-intro',cue:'intro',clip:r.round===1?'round-one':r.round===2?'round-two':undefined};
+  if(r.phase==='write')return {key:base+':quiz-question:'+match,cue:'vote'};
+  if(r.phase==='results')return {key:base+':quiz-reveal:'+match,cue:'reveal'};
+ }
  switch(r.phase){
  case 'theme_roll':return (r.deadline??0)-s.serverTime>THEME_DRAW_MS?{key:base+':start:'+r.deadline,cue:'intro',clip:'mortplash-intro'}:null;
  case 'setup':case 'write':{const kind=r.roundKind??(r.finalRound?'finale':'duel'),number=r.round===1?'round-one':r.round===2?'round-two':null;return {key:base+':round',cue:'intro',clip:[...(number?[number]:[]),...(rounds[kind]?[rounds[kind]]:[])]};}
