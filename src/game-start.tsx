@@ -1,3 +1,4 @@
+import {CoinRain} from './mortcoins';
 import {useEffect,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {AnimatedLogo} from './animated-logo';
@@ -19,7 +20,7 @@ export function GameStart({state}:{state:State}) {
  if(left<=THEME_DRAW_MS)return <ThemeSpin state={state} clockOffset={clock.offset}/>;
  const elapsed=GAME_START_MS-left,fade=left<THEME_DRAW_MS+1200;
  return createPortal(<section className={'game-start-screen'+(fade?' game-start-fading':'')} role="status" aria-label={t('Spillet starter','Game starting')}>
-   <div className="game-start-lights" aria-hidden="true"/>
+   <div className="game-start-lights" aria-hidden="true"/><CoinRain count={100} duration={5000}/>
    <div className="game-start-content"><AnimatedLogo/><h1>{t('Gjør deg klar!','Get ready!')}</h1>
    <div className="game-start-cast" aria-hidden="true">{state.players.slice(0,12).map(p=><Avatar key={p.id} id={p.avatarId} slot={p.slot} size={72}/>)}</div>
    <p>{t('Finn fram de morsomste svarene.','Bring your funniest answers.')}</p></div>
