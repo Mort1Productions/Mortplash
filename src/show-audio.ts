@@ -34,3 +34,13 @@ export function showEvent(s:State):ShowEvent|null{
  default:return null;
  }
 }
+
+// No silent gameplay phase: keep a stable writing playlist for voting and
+// question reveals, and use the result track for round and minigame breaks.
+export function showMusicMode(state:State|null,preGame=false):'lobby'|'writing'|'results'|null{
+ const phase=state?.room.phase;
+ if(preGame||!state||phase==='lobby')return 'lobby';
+ if(phase==='theme_roll'||phase==='finished')return null;
+ if(phase==='mini'||phase==='mini_results'||phase==='results'&&state.room.resultKind==='round')return 'results';
+ return 'writing';
+}
