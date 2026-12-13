@@ -3,7 +3,8 @@ let cue:HTMLAudioElement|null=null;
 let key:string|null=null;
 let timer:ReturnType<typeof setInterval>|null=null;
 let deadline=0,offset=0;
-let timelineKey:string|null=null;
+let timelineKey:string|null=null,duck=1;
+export function setStartDuck(active:boolean){duck=active?.25:1;}
 export function startMusicPlaying(){return !!key&&!!cue&&!cue.paused;}
 const left=()=>deadline-Date.now()-offset;
 export function retryStartMusic(){if(key&&cue&&cue.paused&&left()>0)void cue.play().catch(()=>{});}
@@ -17,6 +18,6 @@ export function setStartMusic(nextKey:string|null,end=0,serverTime=Date.now()){
  const track=cue;
  const sync=()=>{try{track.currentTime=Math.max(0,(GAME_START_MS-left())/1000);}catch{}};
  track.onloadedmetadata=sync;sync();
- const tick=()=>{const remaining=left();track.volume=.35*Math.max(0,Math.min(1,remaining/3000,(GAME_START_MS-remaining)/400));if(remaining<=0){track.pause();if(timer)clearInterval(timer);timer=null;}};
+ const tick=()=>{const remaining=left();track.volume=.35*duck*Math.max(0,Math.min(1,remaining/3000,(GAME_START_MS-remaining)/400));if(remaining<=0){track.pause();if(timer)clearInterval(timer);timer=null;}};
  tick();retryStartMusic();timer=setInterval(tick,40);
 }

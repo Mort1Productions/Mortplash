@@ -6,7 +6,7 @@ import type { Answer, State } from './game-types';
 import { AnswerText } from './party-ui';
 import {RoundTitle} from './round-title';
 import { CountUp } from './round-presentation';
-import {Mortcoin,CoinBurst,CoinExplosion} from './mortcoins';
+import {Mortcoin,CoinBurst,CoinExplosion,CoinRain} from './mortcoins';
 
 export function RoundIntro({ round }: { round: number }) {
   const {t}=useLocale();return <div className="round-intro" key={round} aria-hidden="true"><strong>{t("RUNDE","ROUND")} {round}</strong></div>;
@@ -36,7 +36,7 @@ export function WinnerCelebration({ state, startedAt, endsAt }: { state: State; 
   const {t}=useLocale();const winners=getWinners(state), final=state.room.phase==='finished',question=state.room.resultKind==='question';
   if (!winners.length) return <div className="no-winner"><Trophy size={28}/><h2>{final ? t('Spillet er ferdig','Game finished') : t('Ingen stemmer denne runden','No votes this round')}</h2></div>;
   return <section className="winner-celebration" key={`${state.room.code}-${state.room.round}-${final}-${state.room.resultKind}-${state.room.questionNumber}`} aria-label={final ? t('Spillets vinnere','Game winners') : t('Rundevinnere','Round winners')}>
-    <div className="confetti" aria-hidden="true">{Array.from({length:40},(_,i)=><i key={i} style={{'--x':`${(i*37)%100}%`,'--delay':`${(i%8)*.09}s`,'--turn':`${i*47}deg`,'--drift':`${(i%2 ? 1 : -1)*(30+i%5*15)}px`,'--piece-color':['#ff823d','#fff0c7','#a9e0ab','#ffce55','#ddadff'][i%5]} as React.CSSProperties}/>)}</div>
+    {final&&<CoinRain count={140} duration={8000}/>}<div className="confetti" aria-hidden="true">{Array.from({length:40},(_,i)=><i key={i} style={{'--x':`${(i*37)%100}%`,'--delay':`${(i%8)*.09}s`,'--turn':`${i*47}deg`,'--drift':`${(i%2 ? 1 : -1)*(30+i%5*15)}px`,'--piece-color':['#ff823d','#fff0c7','#a9e0ab','#ffce55','#ddadff'][i%5]} as React.CSSProperties}/>)}</div>
     {state.room.remixMode&&<RoundTitle kind={final?'champion':winners.length>1?'tie':'winner'} nb={false}/>}
     {!state.room.remixMode&&<div className="winner-stamp"><Trophy size={19}/>{final ? winners.length>1 ? t('DELTE VINNERE','JOINT CHAMPIONS') : t('SPILLETS VINNER','GAME WINNER') : question ? t(`VINNER AV SPØRSMÅL ${state.room.questionNumber}`,`QUESTION ${state.room.questionNumber} WINNER`) : winners.length>1 ? t('DELTE RUNDEVINNERE','JOINT ROUND WINNERS') : t(`VINNER AV RUNDE ${state.room.round}`,`ROUND ${state.room.round} WINNER`)}</div>}
     {final && <div className="winner-avatars">{winners.map(p=><div key={p.id}><span className="winner-crown" aria-hidden="true">★</span><Avatar premium={p.isPremium} id={p.avatarId} slot={p.slot} size={116}/><strong>{p.nickname}</strong>{p.isBot&&<BotLabel/>}{p.isPremium&&<PremiumLabel/>}</div>)}</div>}
