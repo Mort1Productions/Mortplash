@@ -58,3 +58,5 @@ Use the English illustrated theme editions throughout the interface, including t
 - Keep a single shared audio context across host navigation. Announcements use retained recordings, play once per event and duck background music; the fanfare is reserved for a completed game.
 - Round announcements use a completely opaque background with English round artwork. Do not shorten player answering time to accommodate a TV interstitial.
 - Coin reward audio must be once per results transition, not once per player/particle. Bound particle counts and respect reduced motion.
+
+- Audio reliability: all gameplay soundtrack scenes go through the persistent soundtrack controller. Keep the outgoing track until the incoming play promise succeeds, time out pending playback, ignore stale async completions, and exercise rejection, stalling, rapid transitions and one-shot fanfare in deterministic tests. The opt-in audioDebug panel is local-only and must not expose credentials.
