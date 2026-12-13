@@ -36,8 +36,8 @@ const schedule=(fn,ms,repeat)=>{const n=++id;tasks.set(n,{fn,ms,repeat,next:cloc
 globalThis.setInterval=(fn,ms)=>schedule(fn,ms,true);globalThis.setTimeout=(fn,ms)=>schedule(fn,ms,false);globalThis.clearInterval=globalThis.clearTimeout=n=>tasks.delete(n);
 const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
 const advance=async(ms)=>{const end=clock+ms;while(true){const next=[...tasks].filter(([,t])=>t.next<=end).sort((a,b)=>a[1].next-b[1].next)[0];if(!next)break;const [key,t]=next;clock=t.next;if(t.repeat)t.next+=t.ms;else tasks.delete(key);t.fn();await flush();}clock=end;await flush();};
-const audio=[];
-class AudioStub{constructor(src){this.src=src;this.paused=true;this.volume=1;this.currentTime=11;this.muted=false;this.ended=false;this.error=null;audio.push(this);}addEventListener(){}play(){this.paused=false;return Promise.resolve();}pause(){this.paused=true;}}
+const audio=[],playBehavior=new Map(),prefsSession=new Map();globalThis.sessionStorage={getItem:k=>prefsSession.get(k)??null,setItem:(k,v)=>prefsSession.set(k,v)};
+class AudioStub{constructor(src){this.src=src;this.paused=true;this.volume=1;this.currentTime=11;this.muted=false;this.ended=false;this.error=null;this.listeners=new Map();audio.push(this);}addEventListener(name,fn){this.listeners.set(name,fn);}emit(name){this.listeners.get(name)?.();}play(){const behavior=playBehavior.get(this.src);if(behavior)return behavior(this);this.paused=false;this.ended=false;return Promise.resolve();}pause(){this.paused=true;}}
 globalThis.Audio=AudioStub;globalThis.document={hidden:false};const prefs=new Map();globalThis.localStorage={getItem:k=>prefs.get(k)??null};
 try{
  const intro=new AudioStub('intro');intro.volume=.35;await intro.play();m.handoffIntroMusic(intro,.4);const lobby=m.lobbyTrack();assert.equal(lobby.volume,0);
@@ -48,12 +48,40 @@ try{
  result.pause();m.retryLobbyMusic();await flush();assert.equal(result.paused,false);
  m.setLobbyMusic(false);assert.equal(result.paused,true);
  prefs.set('mortplash-music-tv','off');const quiet=new AudioStub('intro');quiet.volume=.35;await quiet.play();m.handoffIntroMusic(quiet,.2);await advance(300);assert.equal(quiet.paused,true);assert.equal(result.paused,true);
+ // A hanging incoming play promise must not silence the outgoing track.
+ prefs.delete('mortplash-music-tv');m.setShowMusic('lobby',.075);await flush();await advance(800);
+ assert.equal(lobby.paused,false);
+ const resultsUrl='/music/question-mark-results.mp3',startUrl='/music/mortplash-start.mp3';
+ let releaseStale;
+ playBehavior.set(resultsUrl,t=>new Promise(resolve=>{releaseStale=()=>{t.paused=false;resolve();};}));
+ m.setShowMusic('results',.105);await flush();await advance(4100);
+ assert.equal(lobby.paused,false,'old track stays audible during a stalled transition');
+ assert.equal(m.musicDiagnostics().error,'Playback timed out');
+ playBehavior.delete(resultsUrl);await advance(1900);
+ assert.equal(m.musicDiagnostics().track,'question-mark-results.mp3');assert.equal(result.paused,false);assert.equal(lobby.paused,true);
+ releaseStale();await flush();assert.equal(result.paused,false,'stale completion cannot pause the current track');
+ // Rejected autoplay remains recoverable without a new screen.
+ playBehavior.set(startUrl,()=>Promise.reject(new Error('blocked')));
+ m.setShowMusic('start',.35,'room:start',18000,0);await flush();
+ assert.equal(result.paused,false);assert.equal(m.musicDiagnostics().status,'recovering');
+ playBehavior.delete(startUrl);m.retryLobbyMusic(true);await flush();await advance(800);
+ const start=audio.find(t=>t.src===startUrl);assert.equal(start.paused,false);assert.equal(result.paused,true);
+ // A quick transition supersedes an unresolved earlier request.
+ playBehavior.set(resultsUrl,()=>new Promise(()=>{}));m.setShowMusic('results',.105);await flush();
+ m.setShowMusic('lobby',.075);await flush();await advance(800);playBehavior.delete(resultsUrl);
+ assert.equal(lobby.paused,false);assert.equal(start.paused,true);
+ // One-shot fanfare does not replay after the end event.
+ m.setShowMusic('fanfare',.24,'room');await flush();await advance(800);
+ const fan=audio.find(t=>t.src==='/music/brass-winner.mp3');assert.equal(fan.paused,false);
+ fan.ended=true;fan.paused=true;fan.emit('ended');m.retryLobbyMusic();assert.equal(fan.paused,true);
+ m.setShowMusic('fanfare',.24,'room');await flush();assert.equal(fan.paused,true);
+ m.setShowMusic(null);
  const heard=[],ducking=[],requests=new Map();
  globalThis.fetch=async url=>{const clip=url.split('/').at(-1).split('.')[0];requests.set(clip,(requests.get(clip)??0)+1);if(clip==='round-one'&&requests.get(clip)===1)throw Error('temporary fetch failure');return {ok:true,arrayBuffer:async()=>new TextEncoder().encode(clip).buffer};};
  const node=()=>({connect(){},disconnect(){}});
  const fake={state:'running',destination:{},decodeAudioData:async bytes=>({clip:new TextDecoder().decode(bytes)}),createGain:()=>({...node(),gain:{value:0}}),createDynamicsCompressor:()=>({...node(),threshold:{value:0},ratio:{value:0}}),createBufferSource(){return {...node(),buffer:null,onended:null,start(){heard.push(this.buffer.clip);queueMicrotask(()=>this.onended?.());},stop(){queueMicrotask(()=>this.onended?.());}};}};
- const announcer=new Announcer(fake,v=>ducking.push(v));announcer.play(['round-one','duel']);assert.equal(announcer.active,true);
- for(let i=0;i<8;i++)await flush();
+ const announcer=new Announcer(fake,v=>ducking.push(v));const announcement=announcer.play(['round-one','duel']);assert.equal(announcer.active,true);
+ assert.equal(await announcement,true);
  assert.deepEqual(heard,['round-one','duel']);assert.equal(requests.get('round-one'),2);assert.equal(announcer.active,false);assert.deepEqual(ducking,[false,true,false]);announcer.dispose();
 }finally{Object.assign(globalThis,native);}
-console.log('PASS: phase soundtrack, announcement cues/assets, all 21 English theme cards, intro handoff, crossfade, ducking, recovery, mute, and announcer sequence/retry.');
+console.log('PASS: phase soundtrack, announcement cues/assets, all 21 English theme cards, intro handoff, crossfade, ducking, recovery, mute, and announcer sequence/retry, stalled tracks, blocked playback, rapid transitions and one-shot fanfare.');
