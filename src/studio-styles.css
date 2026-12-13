@@ -62,3 +62,6 @@ body>.screen-share-panel{position:fixed;z-index:250;top:50%;left:50%;transform:t
 
 /* Keep the backdrop in the same viewport coordinate system as the locked controller/results. */
 html[data-round-viewport] .mort-app>.studio-backdrop,html[data-result-viewport] .mort-app>.studio-backdrop,html[data-round-viewport] .mort-app>.ambient-gradient,html[data-result-viewport] .mort-app>.ambient-gradient{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;contain:paint;pointer-events:none}
+
+/* Fully opaque round interstitial; only its own artwork is visible. */
+.round-brand-intro{background:#090b13!important;opacity:1!important;animation:none!important;isolation:isolate;overflow:hidden;z-index:10000;gap:12px}.round-announcement-number{font-size:clamp(18px,3vw,42px);font-weight:900;letter-spacing:.22em;color:#f4d58b;text-align:center;animation:round-announcement-in .35s ease-out both}.round-brand-intro .round-title{animation:round-announcement-in .4s ease-out both!important}@keyframes round-announcement-in{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){.round-announcement-number,.round-brand-intro .round-title{animation:none!important}}
