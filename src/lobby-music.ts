@@ -20,7 +20,7 @@ function volume(t:HTMLAudioElement,v:number){try{t.volume=Math.max(0,Math.min(1,
 function clearRetry(){if(retryTimer!==null)clearTimeout(retryTimer);retryTimer=null;}
 function later(){if(!intent||retryTimer!==null)return;retryTimer=setTimeout(()=>{retryTimer=null;retryLobbyMusic();},1200);}
 function clearStop(){if(stopFade!==null)clearInterval(stopFade);stopFade=null;}
-function cancelPending(){const p=pending;if(!p)return;pending=null;clearTimeout(p.timer);if(p.fade!==undefined)clearInterval(p.fade);if(p.voice.audio!==current?.audio)p.voice.audio.pause();if(current&&intent&&current.scene!=='intro')volume(current.audio,level());}
+function cancelPending(){const p=pending;if(!p)return;pending=null;clearTimeout(p.timer);if(p.fade!==undefined)clearInterval(p.fade);if(p.voice.audio!==current?.audio)p.voice.audio.pause();if(current&&intent)volume(current.audio,current.scene==='intro'?.35*duck:level());}
 function record(message:string){lastError=message;status='recovering';}
 function get(url:string){
  let t=pool.get(url);if(t)return t;
@@ -43,7 +43,7 @@ function fail(p:Pending,message:string){
  if(pending!==p)return;
  cancelPending();record(message);later();
  // An old track is a useful fallback, even when the incoming play() is blocked.
- if(current&&current.scene!=='fanfare'&&current.audio.paused&&!current.audio.ended)void current.audio.play().catch(()=>{});
+ if(current&&current.audio!==p.voice.audio&&current.scene!=='fanfare'&&current.audio.paused&&!current.audio.ended)void current.audio.play().catch(()=>{});
 }
 function start(v:Voice,resume=false){
  if(!intent||document.hidden)return;
@@ -60,7 +60,7 @@ function start(v:Voice,resume=false){
  let promise:Promise<void>;
  try{promise=t.play();}catch(e){fail(p,e instanceof Error?e.name:'Playback failed');return;}
  void Promise.resolve(promise).then(()=>{
-  if(pending!==p){if(current?.audio!==t&&pending?.voice.audio!==t)t.pause();return;}
+  if(pending!==p){if(!intent||current?.audio!==t&&pending?.voice.audio!==t)t.pause();return;}
   if(!intent||document.hidden){cancelPending();return;}
   if(t.paused||t.ended){fail(p,'Track did not start');return;}
   clearTimeout(p.timer);
@@ -76,8 +76,9 @@ function start(v:Voice,resume=false){
   },40);
  }).catch(e=>fail(p,e instanceof Error?e.name:'Playback rejected'));
 }
-export function retryLobbyMusic(){
- if(!intent||document.hidden||pending)return;
+export function retryLobbyMusic(gesture=false){
+ if(!intent||document.hidden)return;
+ if(pending){if(!gesture||pending.fade!==undefined)return;cancelPending();}
  const wanted=intent;
  if(wanted.scene==='fanfare'&&(completed.has(wanted.key)||(!current||current.key!==wanted.key)&&heard(wanted.key))){status='complete';return;}
  const url=urlFor(wanted.scene),same=current?.url===url&&current.key===wanted.key;
@@ -99,7 +100,7 @@ function request(next:Intent){
  clearStop();const changed=!intent||intent.scene!==next.scene||intent.key!==next.key;
  intent=next;
  if(changed){clearRetry();cancelPending();}
- if(current&&!pending)volume(current.audio,level());
+ if(current&&!pending&&current.scene!=='intro')volume(current.audio,level());
  retryLobbyMusic();
 }
 function stop(seconds=0){
@@ -123,7 +124,7 @@ export function setShowMusic(mode:Scene|null,level=.12,key:string=mode??'',deadl
 }
 export function handoffIntroMusic(intro:HTMLAudioElement,seconds=3,continueLobby=true){
  let enabled=continueLobby;try{enabled=enabled&&localStorage.getItem('mortplash-sound')!=='off'&&localStorage.getItem('mortplash-music-tv')!=='off';}catch{}
- if(current?.audio===intro&&pending)return;
+ if(current?.audio===intro&&intent?.scene==='lobby')return;
  stop();current={audio:intro,url:intro.src,key:'intro',scene:'intro'};
  if(intro.muted||document.hidden){stop();return;}
  if(!enabled){stop(seconds);return;}
