@@ -2,26 +2,29 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Music2, Music4, Volume2, VolumeX } from 'lucide-react';
 import { useLocale } from './locale';
 import type { State } from './game-types';
-import {setLobbyMusic,retryLobbyMusic,lobbyMusicPlaying,setLobbyDuck} from './lobby-music';
-import {setStartMusic,retryStartMusic,startMusicPlaying} from './start-music';
+import {setLobbyMusic,retryLobbyMusic,setLobbyDuck} from './lobby-music';
+import {setStartMusic,retryStartMusic} from './start-music';
 import {claimBackgroundMusic,releaseBackgroundMusic} from './background-music-owner';
 import { GameMusic } from './game-music';
 import {playShowCue,showEvent} from './show-audio';
 import {playScoreReward} from './score-reward';
 import {Announcer} from './announcer';
+import {getShowAudioContext,unlockShowAudio} from './show-audio-context';
+import {playCoinExplosion} from './score-reward';
 import {COUNT_UP_MS} from './round-presentation';
 
-type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
-export function useGameSound(state: State | null,{tv=false,preGame=false,silent=false,startedAt=0}:{tv?:boolean;preGame?:boolean;silent?:boolean;startedAt?:number}={}) {
+
+export function useGameSound(state: State | null,{tv=false,preGame=false,silent=false,startedAt=0,endsAt=0}:{tv?:boolean;preGame?:boolean;silent?:boolean;startedAt?:number;endsAt?:number}={}) {
   const [enabled, setEnabled] = useState(() => { try { return !silent&&localStorage.getItem('mortplash-sound') !== 'off'; } catch { return !silent; } });
   const [armed, setArmed] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const musicKey=tv?'mortplash-music-tv':'mortplash-music-phone';
   const [musicChoice,setMusicChoice]=useState<string|null>(()=>{try{return localStorage.getItem(musicKey);}catch{return null;}});
   const musicEnabled=musicChoice!=='off';
-  const backgroundPlaying=lobbyMusicPlaying()||startMusicPlaying();
+
   const [visible,setVisible]=useState(!document.hidden),[musicFailed,setMusicFailed]=useState(false),[retry,setRetry]=useState(0);
   const context = useRef<AudioContext | null>(null);
+  const stateListener=useRef<(()=>void)|null>(null);
   const music=useRef<GameMusic|null>(null),suspendTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),mounted=useRef(true);
   const announcer=useRef<Announcer|null>(null);
   const showPlayed=useRef(new Set<string>()), previous=useRef<{code:string;phase:string;round:number;players:number;answers:number;votes:number}|null>(null);
@@ -29,37 +32,47 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
   const arm = useCallback(async () => {
     if(silent)return;
     try {
-      const Constructor = window.AudioContext || (window as AudioWindow).webkitAudioContext;
-      if (!Constructor) { setUnavailable(true); return; }
+      const audio=unlockShowAudio();
+      if(!audio){setUnavailable(true);return;}
       clearTimeout(suspendTimer.current);
-      if(!context.current){context.current=new Constructor();context.current.onstatechange=()=>{if(mounted.current)setArmed(context.current?.state==='running');};music.current=new GameMusic(context.current,()=>{if(mounted.current)setMusicFailed(true);});}
-      await context.current.resume();if(tv&&!announcer.current)announcer.current=new Announcer(context.current,active=>{setLobbyDuck(active);music.current?.setDuck(active);}); if(mounted.current)setArmed(context.current.state === 'running');
+      if(context.current!==audio){
+        context.current=audio;
+        const change=()=>{if(mounted.current)setArmed(audio.state==='running');};
+        stateListener.current=change;audio.addEventListener('statechange',change);
+        music.current=new GameMusic(audio,()=>{if(mounted.current)setMusicFailed(true);});
+      }
+      // Construct the voice engine before marking the context armed.
+      if(tv&&!announcer.current){announcer.current=new Announcer(audio,active=>{setLobbyDuck(active);music.current?.setDuck(active);});announcer.current.preload();}
+      if(audio.state!=='running')await audio.resume();
+      if(mounted.current)setArmed(audio.state==='running');
     } catch { if(mounted.current)setUnavailable(true); }
-  }, []);
+  }, [silent,tv]);
+  useEffect(()=>{if(enabled&&!silent&&getShowAudioContext())void arm();},[enabled,silent,arm]);
   useEffect(() => {
     if (!enabled || armed || unavailable) return;
     const unlock = (event: Event) => { if ((event.target as Element)?.closest?.('[data-sound-toggle],[data-music-toggle]')) return; retryLobbyMusic();retryStartMusic();void arm(); };
-    window.addEventListener('pointerdown', unlock, { once: true });
-    window.addEventListener('keydown', unlock, { once: true });
+    window.addEventListener('pointerdown', unlock);
+    window.addEventListener('keydown', unlock);
     return () => { window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock); };
   }, [enabled, armed, unavailable, arm]);
   async function toggle() {
-    const value = !enabled || (!armed&&!backgroundPlaying);
+    const value = !enabled || !armed;
     if (value) await arm();
     setEnabled(value);
     try { localStorage.setItem('mortplash-sound', value ? 'on' : 'off'); } catch {}
-    if (!value) {music.current?.setMode(null);suspendTimer.current=setTimeout(()=>{void context.current?.suspend().catch(()=>{});},500);}
+    if (!value) {announcer.current?.stop();music.current?.setMode(null);suspendTimer.current=setTimeout(()=>{void context.current?.suspend().catch(()=>{});},500);}
   }
   async function toggleMusic(){
-    const value=musicFailed||!musicEnabled||!enabled||(!armed&&!backgroundPlaying);
+    const value=musicFailed||!musicEnabled||!enabled||!armed;
     setMusicChoice(value?'on':'off');setMusicFailed(false);setRetry(n=>n+1);
     try{localStorage.setItem(musicKey,value?'on':'off');}catch{}
     if(value){await arm();setEnabled(true);try{localStorage.setItem('mortplash-sound','on');}catch{}}
   }
   useEffect(()=>{const update=()=>setVisible(!document.hidden);document.addEventListener('visibilitychange',update);return()=>document.removeEventListener('visibilitychange',update);},[]);
-  const musicMode=preGame||state?.room.phase==='lobby'?'lobby':['write','setup'].includes(state?.room.phase??'')?'writing':['results','mini','mini_results'].includes(state?.room.phase??'')?'results':null;
-  const sharedLobby=musicMode==='lobby'||musicMode==='writing';
-  useEffect(()=>{if(silent)return;setLobbyMusic(enabled&&visible&&musicEnabled&&sharedLobby,musicMode==='writing'?.075:.12);},[enabled,visible,musicEnabled,musicMode,sharedLobby,retry,armed]);
+  const phase=state?.room.phase;
+  const musicMode=preGame||!state||phase==='lobby'?'lobby':phase==='finished'||phase==='theme_roll'?null:['mini','mini_results'].includes(phase??'')||phase==='results'&&state.room.resultKind==='round'?'results':'writing';
+  const sharedLobby=musicMode!==null;
+  useEffect(()=>{if(silent)return;setLobbyMusic(enabled&&visible&&musicEnabled&&sharedLobby,musicMode==='writing'?.075:musicMode==='results'?.105:.12,musicMode==='results'?'results':'lobby');},[enabled,visible,musicEnabled,musicMode,sharedLobby,retry,armed]);
   const startKey=state?.room.phase==='theme_roll'?state.room.code+':'+state.room.deadline:null;
   useEffect(()=>{if(silent)return;setStartMusic(enabled&&visible&&musicEnabled?startKey:null,state?.room.deadline??0,state?.serverTime);},[startKey,enabled,visible,musicEnabled,retry,armed]);
   useEffect(()=>{if(silent)return;const owner=musicOwner.current;claimBackgroundMusic(owner);return()=>{queueMicrotask(()=>{if(!mounted.current)releaseBackgroundMusic(owner);});};},[]);
@@ -95,19 +108,24 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
   useEffect(()=>{
     if(!tv||silent||!state||!enabled||!armed||!visible||context.current?.state!=='running')return;
     const audio=context.current,r=state.room,event=showEvent(state),seen=showPlayed.current;
-    if(event&&!seen.has(event.key)){seen.add(event.key);if(r.phase!=='finished'||!musicEnabled)playShowCue(audio,event.cue);if(event.clip)announcer.current?.play(event.clip);}
+    if(event&&!seen.has(event.key)){seen.add(event.key);if(!event.clip&&(r.phase!=='finished'||!musicEnabled))playShowCue(audio,event.cue);if(event.clip)announcer.current?.play(event.clip);}
     const before=previous.current,after={code:r.code,phase:r.phase,round:r.round,players:state.stats.players,answers:state.stats.answers,votes:state.stats.votes};
     previous.current=after;
     if(before&&before.code===after.code&&before.phase===after.phase&&before.round===after.round){
       if(r.phase==='lobby'&&after.players>before.players)playShowCue(audio,'join');
-      if(r.phase==='write'&&after.answers>before.answers||r.phase==='vote'&&after.votes>before.votes)playShowCue(audio,'progress');
+      if(!announcer.current?.active&&(r.phase==='write'&&after.answers>before.answers||r.phase==='vote'&&after.votes>before.votes))playShowCue(audio,'progress');
     }
     if(!r.deadline||!['write','vote','mini','setup','shortlist'].includes(r.phase))return;
     const offset=state.serverTime-Date.now(),timerKey=r.code+':'+r.round+':'+r.phase+':'+r.deadline;
-    const tick=()=>{if(document.hidden||audio.state!=='running')return;const seconds=Math.ceil((r.deadline!-Date.now()-offset)/1000);if(seconds<0||seconds>5)return;const k=timerKey+':'+seconds;if(seen.has(k))return;seen.add(k);playShowCue(audio,seconds===0?'timeout':'tick');};
+    const tick=()=>{if(document.hidden||audio.state!=='running'||announcer.current?.active)return;const seconds=Math.ceil((r.deadline!-Date.now()-offset)/1000);if(seconds<0||seconds>5)return;const k=timerKey+':'+seconds;if(seen.has(k))return;seen.add(k);playShowCue(audio,seconds===0?'timeout':'tick');};
     tick();const timer=setInterval(tick,150);return()=>clearInterval(timer);
   },[tv,silent,state,enabled,armed,visible,musicEnabled]);
   useEffect(()=>{if(!enabled||!visible||silent||!state||state.room.aborted)announcer.current?.stop();},[enabled,visible,silent,state?.room.code,state?.room.aborted]);
+  useEffect(()=>{
+    if(!tv||silent||!enabled||!armed||!visible||!endsAt||!state||state.room.aborted||!['results','mini_results'].includes(state.room.phase)||!state.players.some(p=>(p.resultGain??0)>0))return;
+    const timer=setTimeout(()=>{if(context.current?.state==='running'&&!document.hidden&&Date.now()<endsAt)playCoinExplosion(context.current);},Math.max(0,endsAt-1000-Date.now()));
+    return()=>clearTimeout(timer);
+  },[tv,silent,enabled,armed,visible,endsAt,state?.room.phase,state?.room.code]);
   const rewardKey=(state?.room.phase==='results'||state?.room.phase==='mini_results')&&!state.room.aborted&&((state.roundWinners??[]).some(p=>p.score>0)||state.players.some(p=>(p.resultGain??0)>0)||state.answers.some(a=>(a.votes??0)>0)||(state.mini?.scores??[]).some(p=>p.points>0))?`${state.room.code}:${state.room.round}:${state.room.phase}:${state.room.resultKind}:${state.room.questionNumber??''}`:'';
   useEffect(()=>{
     if(!tv||silent||!enabled||!armed||!visible||!rewardKey||!startedAt||!context.current)return;
@@ -125,8 +143,8 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
     };
     window.addEventListener('mortplash-mini',play);return()=>window.removeEventListener('mortplash-mini',play);
   },[enabled,armed]);
-  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;announcer.current?.dispose();announcer.current=null;clearTimeout(suspendTimer.current);music.current?.dispose();music.current=null;if(context.current)context.current.onstatechange=null;void context.current?.close().catch(()=>{});context.current=null;};},[]);
-  return { enabled, armed:armed||backgroundPlaying, unavailable, toggle, musicEnabled, musicFailed, toggleMusic };
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;announcer.current?.dispose();announcer.current=null;clearTimeout(suspendTimer.current);music.current?.dispose();music.current=null;if(context.current&&stateListener.current)context.current.removeEventListener('statechange',stateListener.current);stateListener.current=null;context.current=null;};},[]);
+  return { enabled, armed, unavailable, toggle, musicEnabled, musicFailed, toggleMusic };
 }
 export function SoundControl({ sound }: { sound: ReturnType<typeof useGameSound> }) {
   const {t}=useLocale();
