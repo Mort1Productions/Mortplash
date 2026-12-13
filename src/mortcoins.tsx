@@ -104,3 +104,39 @@ export function CoinExplosion({points,endsAt,compact=false}:{points:number;endsA
  },[points,endsAt,compact]);
  return <span ref={anchor} className="mortcoin-anchor" aria-hidden="true"/>;
 }
+
+// A pre-rendered rotation atlas keeps large intro showers inexpensive.
+// Canvas is local to the interstitial: no body overflow or scroll changes.
+export function CoinRain({count=80,duration=5000}:{count?:number;duration?:number}){
+ const ref=useRef<HTMLCanvasElement>(null);
+ useLayoutEffect(()=>{
+  const canvas=ref.current;if(!canvas||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const ctx=canvas.getContext('2d');if(!ctx)return;
+  const size=80,frames=32,sprites=Array.from({length:frames},(_,i)=>{
+   const sprite=document.createElement('canvas');sprite.width=sprite.height=size;
+   const c=sprite.getContext('2d');if(c)coin(c,size/2,size/2,31,i/frames*Math.PI*2);return sprite;
+  });
+  const start=performance.now();let raf=0;
+  const particles=Array.from({length:Math.min(count,innerWidth<701?36:150)},(_,i)=>({
+   x:((i*67+17)%997)/997,delay:(i*137%1800),speed:0.48+(i%7)*.075,
+   drift:((i%11)-5)*.018,angle:i*.73,spin:2.8+(i%6)*.4,scale:.45+(i%5)*.15
+  }));
+  const draw=(now:number)=>{
+   const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height,d=Math.min(devicePixelRatio||1,2);
+   if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);}
+   ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+   const elapsed=now-start;if(elapsed>=duration)return;
+   if(!document.hidden)for(const p of particles){
+    const age=(elapsed-p.delay)/1000;if(age<0)continue;
+    const t=(age*p.speed)%1.25;
+    const x=w*(p.x+p.drift*t)+Math.sin(age*1.7+p.angle)*18,y=h*(t-.15);
+    const r=(w<701?19:30)*p.scale,index=Math.floor((p.angle+age*p.spin)/(Math.PI*2)*frames)%frames;
+    ctx.globalAlpha=Math.min(.86,(duration-elapsed)/550,age*4);
+    ctx.drawImage(sprites[index],x-r,y-r,r*2,r*2);
+   }
+   ctx.globalAlpha=1;raf=requestAnimationFrame(draw);
+  };
+  raf=requestAnimationFrame(draw);return()=>cancelAnimationFrame(raf);
+ },[count,duration]);
+ return <canvas ref={ref} className="mortcoin-rain" aria-hidden="true"/>;
+}
