@@ -32,8 +32,8 @@ export function RoundLabel({kind='duel',nb=true}:{kind?:string;nb?:boolean}){con
 export function RoundBrand({state,presentationOnly=false}:{state:State;presentationOnly?:boolean}){
  const kind=state.room.roundKind??(state.room.finalRound?'finale':'duel'),nb=false;
  const key=state.room.code+':'+state.room.round+':'+kind,eligible=state.room.remixMode&&['write','setup'].includes(state.room.phase);
- const seen=useRef(''),[intro,setIntro]=useState(false);
- useEffect(()=>{if(!eligible){setIntro(false);return;}if(seen.current===key)return;seen.current=key;setIntro(true);const id=setTimeout(()=>setIntro(false),3500);return()=>clearTimeout(id);},[eligible,key]);
+ const seen=useRef({key:'',until:0}),[intro,setIntro]=useState(false);
+ useEffect(()=>{if(!eligible){setIntro(false);return;}if(seen.current.key!==key)seen.current={key,until:Date.now()+3500};const remaining=seen.current.until-Date.now();setIntro(remaining>0);if(remaining<=0)return;const id=setTimeout(()=>setIntro(false),remaining);return()=>clearTimeout(id);},[eligible,key]);
  if(!state.room.remixMode||state.room.phase==='lobby')return null;
  return <>{!presentationOnly&&<RoundLabel kind={kind} nb={nb}/>} {intro&&['write','setup'].includes(state.room.phase)&&createPortal(<div className="round-brand-intro" key={kind+state.room.round} role="status"><span className="round-announcement-number">ROUND {state.room.round}</span><RoundTitle kind={kind} nb={nb}/></div>,document.body)}</>;
 }
