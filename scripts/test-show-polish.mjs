@@ -28,8 +28,9 @@ const {ThemeBadge,themeName}=await load('src/theme-picker.tsx');
 for(const theme of themes){const html=renderToStaticMarkup(createElement(ThemeBadge,{id:theme.id}));assert.ok(html.includes('data-theme-art="en"'));assert.ok(html.includes('<svg'));assert.ok(html.includes('data-theme="'+theme.id+'"'));if(theme.name.toLowerCase()!==themeName(theme.id).toLowerCase())assert.ok(!html.includes('/themes/atlas'),'translated theme must not use Norwegian lettering');}
 assert.equal(themes.length,21);
 const m=await load('src/lobby-music.ts');
+const {Announcer}=await load('src/announcer.ts');
 // Manual timer advancement: no real sleeps, autoplay/network or flaky clocks.
-let clock=0,id=0;const tasks=new Map(),native={setTimeout,clearTimeout,setInterval,clearInterval,performance:globalThis.performance};
+let clock=0,id=0;const tasks=new Map(),native={setTimeout,clearTimeout,setInterval,clearInterval,performance:globalThis.performance,fetch:globalThis.fetch};
 globalThis.performance={now:()=>clock};
 const schedule=(fn,ms,repeat)=>{const n=++id;tasks.set(n,{fn,ms,repeat,next:clock+ms});return n;};
 globalThis.setInterval=(fn,ms)=>schedule(fn,ms,true);globalThis.setTimeout=(fn,ms)=>schedule(fn,ms,false);globalThis.clearInterval=globalThis.clearTimeout=n=>tasks.delete(n);
@@ -47,5 +48,12 @@ try{
  result.pause();m.retryLobbyMusic();await flush();assert.equal(result.paused,false);
  m.setLobbyMusic(false);assert.equal(result.paused,true);
  prefs.set('mortplash-music-tv','off');const quiet=new AudioStub('intro');quiet.volume=.35;await quiet.play();m.handoffIntroMusic(quiet,.2);await advance(300);assert.equal(quiet.paused,true);assert.equal(result.paused,true);
+ const heard=[],ducking=[],requests=new Map();
+ globalThis.fetch=async url=>{const clip=url.split('/').at(-1).split('.')[0];requests.set(clip,(requests.get(clip)??0)+1);if(clip==='round-one'&&requests.get(clip)===1)throw Error('temporary fetch failure');return {ok:true,arrayBuffer:async()=>new TextEncoder().encode(clip).buffer};};
+ const node=()=>({connect(){},disconnect(){}});
+ const fake={state:'running',destination:{},decodeAudioData:async bytes=>({clip:new TextDecoder().decode(bytes)}),createGain:()=>({...node(),gain:{value:0}}),createDynamicsCompressor:()=>({...node(),threshold:{value:0},ratio:{value:0}}),createBufferSource(){return {...node(),buffer:null,onended:null,start(){heard.push(this.buffer.clip);queueMicrotask(()=>this.onended?.());},stop(){queueMicrotask(()=>this.onended?.());}};}};
+ const announcer=new Announcer(fake,v=>ducking.push(v));announcer.play(['round-one','duel']);assert.equal(announcer.active,true);
+ for(let i=0;i<8;i++)await flush();
+ assert.deepEqual(heard,['round-one','duel']);assert.equal(requests.get('round-one'),2);assert.equal(announcer.active,false);assert.deepEqual(ducking,[false,true,false]);announcer.dispose();
 }finally{Object.assign(globalThis,native);}
-console.log('PASS: phase soundtrack, announcement cues/assets, all 21 English theme cards, intro handoff, crossfade, ducking, recovery and mute.');
+console.log('PASS: phase soundtrack, announcement cues/assets, all 21 English theme cards, intro handoff, crossfade, ducking, recovery, mute, and announcer sequence/retry.');
