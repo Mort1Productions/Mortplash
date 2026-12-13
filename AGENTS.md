@@ -63,3 +63,8 @@ Use the English illustrated theme editions throughout the interface, including t
 
 - Theme artwork: use generated illustrated assets for new theme logos, matching the glossy gameshow style; keep original atlases. Do not use flat programmatic replacements.
 - Mobile: readable text takes priority over forcing everything into one viewport. Keep background fixed; allow internal vertical scrolling as needed, reset scroll on scene identity changes (not state polling), and avoid overlapping player/result viewport locks.
+
+## Game modes
+- New games have three rounds. Classic and Quiz share room codes, authentication, avatars, bots, audio, premium rules and lobby settings, but scoring and all-time records are isolated.
+- Quiz uses only static bilingual server-side content; never send the correct key, explanation or other players' current answer/score before reveal. Server clocks determine speed points. Do not include private/internal themes in the Quiz roulette. Reuse broadcasts, deadline reads and existing hosting; no per-second network timers or AI generation during a game.
+- Apply backend/quiz-update.sql then backend/quiz-seed.sql before the 7.0.0 frontend deployment. Verify backend/test-quiz-live.sql and Classic regressions; preserve existing rooms.
