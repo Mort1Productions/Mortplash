@@ -1,4 +1,5 @@
-import {useState} from 'react';
+import {useState,useRef} from 'react';
+import {createPortal} from 'react-dom';
 import type {State} from './game-types';
 import {ThemeSpin} from './theme-spin';
 import {ThemeBadge,themeName} from './theme-picker';
@@ -17,10 +18,12 @@ export function GameModePicker({value,onChange,disabled=false}:{value:GameMode;o
 export function QuizRoundName({state}:{state:State}){return <span>{state.room.round===1?'GENERAL KNOWLEDGE':state.room.round===2?(themeName(state.room.theme)||'THEME SPIN'):'TRUE OR FALSE'}</span>;}
 export function QuizIntro({state,tv=false}:{state:State;tv?:boolean}){
  if(state.room.round===2&&tv)return <ThemeSpin state={state} allowedIds={quizThemeIds}/>;
- return <section className={'quiz-intro '+(tv?'quiz-intro-tv':'')} role="status"><small>ROUND {state.room.round}</small>{state.room.round===1?<img src="/quiz/general-mort.webp" alt="General Mort1" className="quiz-general"/>:state.room.round===2?<ThemeBadge id={state.room.theme}/>:<div className="quiz-tf-emblem"><Check/><X/></div>}<h1><QuizRoundName state={state}/></h1>{state.room.round===1&&<p>Orders are simple: know the answer.</p>}</section>;
+ if(state.room.round===2)return <section className="quiz-intro"><h1>THEME SPIN</h1><p>Watch the host screen!</p></section>;
+ const scene=<section className={'quiz-intro '+(tv?'quiz-intro-tv':'')} role="status"><small>ROUND {state.room.round}</small>{state.room.round===1?<img src="/quiz/general-mort.webp" alt="General Mort1" className="quiz-general"/>:<div className="quiz-tf-emblem"><Check/><X/></div>}<h1><QuizRoundName state={state}/></h1>{state.room.round===1&&<p>Orders are simple: know the answer.</p>}</section>;
+ return tv?createPortal(scene,document.body):scene;
 }
 export function QuizStage({state,seconds,startedAt,endsAt,tv=false,busy=false,submit}:{state:State;seconds:number;startedAt:number;endsAt:number;tv?:boolean;busy?:boolean;submit?:(ordinal:number,choice:number)=>Promise<void>}){
- const q=state.quiz,phase=state.room.phase,me=state.players.find(p=>p.id===state.me?.id),[pending,setPending]=useState<number|null>(null);
+ const q=state.quiz,phase=state.room.phase,me=state.players.find(p=>p.id===state.me?.id),[pending,setPending]=useState<number|null>(null),submitting=useRef(false);
  if(phase==='theme_roll')return <QuizIntro state={state} tv={tv}/>;
  if(phase==='finished')return <section className="quiz-stage quiz-finished"><WinnerCelebration state={state}/><Scoreboard state={state}/><Highscores state={state}/></section>;
  if(!q)return null;
@@ -32,7 +35,7 @@ export function QuizStage({state,seconds,startedAt,endsAt,tv=false,busy=false,su
   <div className="quiz-options" data-count={q.options.length}>{q.options.map((option,i)=>{
    const correct=revealed&&q.correct===i,wrong=revealed&&choice===i&&!correct;
    const cls='quiz-option quiz-option-'+i+(correct?' correct':'')+(wrong?' wrong':'')+(choice===i?' chosen':'')+(revealed&&!correct?' dim':'');
-   return <button key={i} className={cls} disabled={tv||revealed||busy||!state.me||choice!==null&&choice!==undefined||seconds===0} onClick={async()=>{if(!submit)return;setPending(i);try{await submit(q.ordinal,i);}finally{setPending(null);}}}><span className="quiz-letter">{q.options.length===2?(i===0?'✓':'✕'):String.fromCharCode(65+i)}</span><strong>{option}</strong>{revealed&&tv&&<small>{q.counts?.[i]??0}</small>}{correct&&<Check size={22}/>}</button>;
+   return <button key={i} className={cls} disabled={tv||revealed||busy||!state.me||choice!==null&&choice!==undefined||seconds===0} onClick={async()=>{if(!submit||submitting.current)return;submitting.current=true;setPending(i);try{await submit(q.ordinal,i);}finally{submitting.current=false;setPending(null);}}}><span className="quiz-letter">{q.options.length===2?(i===0?'✓':'✕'):String.fromCharCode(65+i)}</span><strong>{option}</strong>{revealed&&tv&&<small>{q.counts?.[i]??0}</small>}{correct&&<Check size={22}/>}</button>;
   })}</div>
   {!revealed&&(choice!==null&&choice!==undefined&&!tv?<p className="quiz-locked" role="status">Answer locked in</p>:<p className="quiz-progress">{state.stats.answers}/{state.stats.players} answered</p>)}
   {revealed&&<><p className="quiz-explanation">{q.explanation}</p>{!tv&&me&&<div className="quiz-personal-reward"><span>{earned>0?'CORRECT!':'NO POINTS'}</span><span className="mortcoin-counter"><Mortcoin/>+<CountUp to={earned} startedAt={startedAt}/><CoinBurst points={earned} startedAt={startedAt}/><CoinExplosion points={earned} endsAt={endsAt}/></span><small>Total: {me.score}</small></div>}
