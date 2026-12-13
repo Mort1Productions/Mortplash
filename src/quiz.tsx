@@ -6,7 +6,7 @@ import {ThemeBadge,themeName} from './theme-picker';
 import {MobileCountdown} from './mobile-countdown';
 import {Scoreboard,WinnerCelebration,Highscores,MobileCoinReward} from './round-ui';
 import {Brain,MessageCircle,Check,X} from 'lucide-react';
-import {GeneralMort} from './general-mort';
+import {rewardStart} from './mortcoin-timing';
 import './quiz.css';
 
 export type GameMode='classic'|'quiz';
@@ -18,7 +18,7 @@ export function QuizRoundName({state}:{state:State}){return <span>{state.room.ro
 export function QuizIntro({state,tv=false}:{state:State;tv?:boolean}){
  if(state.room.round===2&&tv)return <ThemeSpin state={state} allowedIds={quizThemeIds}/>;
  if(state.room.round===2)return <section className="quiz-intro"><h1>THEME SPIN</h1><p>Watch the host screen!</p></section>;
- const scene=<section className={'quiz-intro '+(tv?'quiz-intro-tv':'')} role="status"><small>ROUND {state.room.round}</small>{state.room.round===1?<GeneralMort/>:<div className="quiz-tf-emblem"><Check/><X/></div>}<h1><QuizRoundName state={state}/></h1></section>;
+ const scene=<section className={'quiz-intro '+(tv?'quiz-intro-tv':'')} role="status"><small>ROUND {state.room.round}</small><img className="quiz-round-art" src={state.room.round===1?"/quiz/general-knowledge.webp":"/quiz/true-or-false.webp"} alt={state.room.round===1?"General Knowledge":"True or False"}/></section>;
  return tv?createPortal(scene,document.body):scene;
 }
 export function QuizStage({state,seconds,startedAt,endsAt,tv=false,compact=!tv,busy=false,submit}:{state:State;seconds:number;startedAt:number;endsAt:number;tv?:boolean;compact?:boolean;busy?:boolean;submit?:(ordinal:number,choice:number)=>Promise<void>}){
@@ -27,7 +27,7 @@ export function QuizStage({state,seconds,startedAt,endsAt,tv=false,compact=!tv,b
  if(phase==='finished')return <section className="quiz-stage quiz-finished"><WinnerCelebration state={state}/><Scoreboard state={state}/><Highscores state={state}/></section>;
  if(!q)return null;
  const revealed=phase==='results',choice=q.selected??pending;
- if(revealed&&compact&&seconds<=5)return <MobileCoinReward state={state} startedAt={Math.max(startedAt,endsAt-5000)} endsAt={endsAt}/>;
+ if(revealed&&compact&&seconds<=5)return <MobileCoinReward state={state} startedAt={rewardStart(startedAt,endsAt,true)} endsAt={endsAt}/>;
  return <section className={'quiz-stage '+(tv?'quiz-tv':'quiz-phone')} data-quiz-phase={phase}>
   <div className="quiz-meta"><span>QUESTION {state.room.questionNumber}/5</span>{!revealed&&<MobileCountdown seconds={seconds} duration={q.duration}/>}</div>
   <h3 className="quiz-round-name"><QuizRoundName state={state}/></h3>

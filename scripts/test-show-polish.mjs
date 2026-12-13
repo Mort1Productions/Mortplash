@@ -30,6 +30,7 @@ for(const theme of themes){const html=renderToStaticMarkup(createElement(ThemeBa
 assert.equal(themes.length,21);
 const m=await load('src/lobby-music.ts');
 const {Announcer}=await load('src/announcer.ts');
+assert.equal(new Set([1,2,3].map(r=>m.roundMusicUrl('round:TEST:'+r))).size,3);assert.equal(m.roundMusicUrl('round:TEST:3'),'/music/question-mark-writing.mp3');await access('public/music/question-mark-writing.mp3');
 // Manual timer advancement: no real sleeps, autoplay/network or flaky clocks.
 let clock=0,id=0;const tasks=new Map(),native={setTimeout,clearTimeout,setInterval,clearInterval,performance:globalThis.performance,fetch:globalThis.fetch};
 globalThis.performance={now:()=>clock};
@@ -77,6 +78,13 @@ try{
  const fan=audio.find(t=>t.src==='/music/brass-winner.mp3');assert.equal(fan.paused,false);
  fan.ended=true;fan.paused=true;fan.emit('ended');m.retryLobbyMusic();assert.equal(fan.paused,true);
  m.setShowMusic('fanfare',.24,'room');await flush();assert.equal(fan.paused,true);
+ m.setShowMusic(null);
+ m.setShowMusic('round',.085,'round:TEST:1');await flush();await advance(1600);
+ const r1=m.lobbyTrack();assert.equal(r1.src,m.roundMusicUrl('round:TEST:1'));r1.currentTime=19;
+ m.setShowMusic('round',.085,'round:TEST:1');await flush();assert.equal(r1.currentTime,19);
+ m.setShowMusic('round',.085,'round:TEST:2');await flush();await advance(800);assert.equal(r1.paused,false);await advance(800);assert.equal(r1.paused,true);
+ assert.equal(m.lobbyTrack().src,m.roundMusicUrl('round:TEST:2'));
+ m.setShowMusic('round',.085,'round:TEST:3');await flush();await advance(1600);assert.equal(m.lobbyTrack().src,m.roundMusicUrl('round:TEST:3'));
  m.setShowMusic(null);
  const heard=[],ducking=[],requests=new Map();
  globalThis.fetch=async url=>{const clip=url.split('/').at(-1).split('.')[0];requests.set(clip,(requests.get(clip)??0)+1);if(clip==='round-one'&&requests.get(clip)===1)throw Error('temporary fetch failure');return {ok:true,arrayBuffer:async()=>new TextEncoder().encode(clip).buffer};};

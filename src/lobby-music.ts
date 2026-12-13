@@ -2,11 +2,13 @@ import {LOBBY_TRACK,START_TRACK,GAME_START_MS} from './start-timing';
 
 // Persistent soundtrack: screen components submit intent, never stop each
 // other's tracks. A new track must actually start before the old one fades.
-type Scene='lobby'|'results'|'start'|'fanfare';
+type Scene='lobby'|'results'|'start'|'fanfare'|'round';
 type Intent={scene:Scene;level:number;key:string;offset?:number;at?:number};
 type Voice={audio:HTMLAudioElement;url:string;key:string;scene:Scene|'intro'};
 type Pending={voice:Voice;timer:ReturnType<typeof setTimeout>;fade?:ReturnType<typeof setInterval>};
 const playlist=[LOBBY_TRACK,'/music/mortplash-lobby-2.mp3'];
+const writingTrack='/music/question-mark-writing.mp3';
+export function roundMusicUrl(key:string){const [,room='',round='1']=key.split(':');const flip=[...room].reduce((n,c)=>n+c.charCodeAt(0),0)%2;return round==='3'?writingTrack:playlist[(flip+(round==='2'?1:0))%2];}
 const urls={results:'/music/question-mark-results.mp3',start:START_TRACK,fanfare:'/music/brass-winner.mp3'};
 const pool=new Map<string,HTMLAudioElement>();
 let index=0,duck=1,voiceDuck=false,rewardDuck=false,rewardTimer:ReturnType<typeof setTimeout>|null=null,intent:Intent|null=null,current:Voice|null=null,pending:Pending|null=null;
@@ -14,7 +16,7 @@ let retryTimer:ReturnType<typeof setTimeout>|null=null,stopFade:ReturnType<typeo
 let lastError='',status='idle',fadeLength=650;
 let lastTime=0,lastProgress=0;
 const completed=new Set<string>();
-const urlFor=(s:Scene)=>s==='lobby'?playlist[index]:urls[s];
+const urlFor=(s:Scene,key:string)=>s==='lobby'?playlist[index]:s==='round'?roundMusicUrl(key):urls[s];
 const level=()=> (intent?.level??0)*duck;
 function volume(t:HTMLAudioElement,v:number){try{t.volume=Math.max(0,Math.min(1,v));}catch{}}
 function clearRetry(){if(retryTimer!==null)clearTimeout(retryTimer);retryTimer=null;}
@@ -37,7 +39,7 @@ function get(url:string){
  return t;
 }
 // Only the host calls this; reuse the same media elements across all screens.
-export function preloadShowMusic(){for(const url of [...playlist,...Object.values(urls)])get(url);}
+export function preloadShowMusic(){for(const url of [...playlist,...Object.values(urls),writingTrack])get(url);}
 function complete(v:Voice){current=v;lastTime=v.audio.currentTime;lastProgress=performance.now();lastError='';status='playing';}
 function fail(p:Pending,message:string){
  if(pending!==p)return;
@@ -50,7 +52,7 @@ function start(v:Voice,resume=false){
  cancelPending();
  const t=v.audio,old=current;
  if(t.error){try{t.load();}catch{}}
- t.loop=v.scene==='results'||v.scene==='start';t.muted=false;
+ t.loop=v.scene==='results'||v.scene==='start'||v.scene==='round';t.muted=false;
  if(!resume){
   if(v.scene==='start'){try{t.currentTime=Math.max(0,(intent.offset??0)+(performance.now()-(intent.at??performance.now()))/1000);}catch{}}
   else if(v.scene==='fanfare'||t.ended){try{t.currentTime=0;}catch{}}
@@ -81,7 +83,7 @@ export function retryLobbyMusic(gesture=false){
  if(pending){if(!gesture||pending.fade!==undefined)return;cancelPending();}
  const wanted=intent;
  if(wanted.scene==='fanfare'&&(completed.has(wanted.key)||(!current||current.key!==wanted.key)&&heard(wanted.key))){status='complete';return;}
- const url=urlFor(wanted.scene),same=current?.url===url&&current.key===wanted.key;
+ const url=urlFor(wanted.scene,wanted.key),same=current?.url===url&&current.key===wanted.key;
  if(same&&current){
   const t=current.audio;
   if(t.ended&&wanted.scene==='fanfare'){completed.add(wanted.key);status='complete';return;}
@@ -99,7 +101,7 @@ function heard(key:string){try{return sessionStorage.getItem('mortplash-fanfare:
 function request(next:Intent){
  clearStop();const changed=!intent||intent.scene!==next.scene||intent.key!==next.key;
  intent=next;
- if(changed){clearRetry();cancelPending();}
+ if(changed){clearRetry();cancelPending();if(next.scene==='round'||current?.scene==='round')fadeLength=1500;}
  if(current&&!pending&&current.scene!=='intro')volume(current.audio,level());
  retryLobbyMusic();
 }

@@ -1,7 +1,7 @@
-import {coinCount,coinArrival} from './mortcoin-timing';
+import {coinCount,coinArrival,coinNoise} from './mortcoin-timing';
 // One reward sequence per presentation, never one per scoreboard row.
 export function playScoreReward(audio:AudioContext,startedAt:number,duration:number,points=750,level=1):()=>void {
- const elapsed=Math.max(0,Date.now()-startedAt);
+ const elapsed=Date.now()-startedAt;
  if(elapsed>=duration||audio.state!=='running')return ()=>{};
  const origin=audio.currentTime-elapsed/1000;
  const bus=audio.createGain(), limiter=audio.createDynamicsCompressor();
@@ -25,8 +25,8 @@ export function playScoreReward(audio:AudioContext,startedAt:number,duration:num
  const count=coinCount(points);
  for(let i=0;i<count;i++){
   const t=coinArrival(i,count)*seconds;
-  const f=261.63*Math.pow(2,scale[Math.floor(i*scale.length/count)]/12);
-  note(f,t,.15,.13+i*.002);note(f*2.01,t,.10,.06,'sine');note(f*3.14,t,.07,.028,'sine');
+  const f=261.63*Math.pow(2,scale[Math.floor(i*scale.length/count)]/12)*(0.94+coinNoise(i,count,6)*.12);
+  const v=.75+coinNoise(i,count,7)*.5;note(f,t,.11+coinNoise(i,count,8)*.09,(.11+i*.001)*v);note(f*2.01,t,.10,.06*v,'sine');note(f*3.14,t,.07,.028*v,'sine');
  }
  note(115,seconds,.38,.25,'sine',48);
  (points>=500?[261.63,329.63,392,523.25,659.25,783.99]:[261.63,392,523.25]).forEach((f,i)=>note(f,seconds+i*.025,.48,.072,'sawtooth'));
@@ -40,5 +40,5 @@ export function playScoreReward(audio:AudioContext,startedAt:number,duration:num
 export function playCoinExplosion(audio:AudioContext,level=1){
  const bus=audio.createGain(),limiter=audio.createDynamicsCompressor();bus.gain.value=1.25*level;limiter.threshold.value=-12;limiter.ratio.value=12;bus.connect(limiter);limiter.connect(audio.destination);
  const now=audio.currentTime,tones=18;let remaining=tones;
- for(let i=0;i<tones;i++){const osc=audio.createOscillator(),gain=audio.createGain(),at=now+i*.026,duration=.19+(i%4)*.035;osc.type=i%3?'sine':'triangle';osc.frequency.setValueAtTime([1320,1760,2200,2637,3136,3951][i%6],at);gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.09,at+.006);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);osc.connect(gain);gain.connect(bus);osc.start(at);osc.stop(at+duration+.015);osc.onended=()=>{osc.disconnect();gain.disconnect();if(--remaining===0){bus.disconnect();limiter.disconnect();}};}
+ for(let i=0;i<tones;i++){const osc=audio.createOscillator(),gain=audio.createGain(),at=now+coinArrival(i,tones)*.47,duration=.19+(i%4)*.035;osc.type=i%3?'sine':'triangle';osc.frequency.setValueAtTime([1320,1760,2200,2637,3136,3951][i%6],at);gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.065+coinNoise(i,tones,2)*.045,at+.006);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);osc.connect(gain);gain.connect(bus);osc.start(at);osc.stop(at+duration+.015);osc.onended=()=>{osc.disconnect();gain.disconnect();if(--remaining===0){bus.disconnect();limiter.disconnect();}};}
 }

@@ -1,3 +1,4 @@
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import { Trophy, Users } from 'lucide-react';
 import { Avatar } from './avatars';
 import { useLocale } from './locale';
@@ -6,6 +7,7 @@ import type { Answer, State } from './game-types';
 import { AnswerText } from './party-ui';
 import {RoundTitle} from './round-title';
 import { CountUp } from './round-presentation';
+import {COIN_REWARD_MS,rewardStart} from './mortcoin-timing';
 import {Mortcoin,CoinBurst,CoinExplosion,CoinRain} from './mortcoins';
 
 export function RoundIntro({ round }: { round: number }) {
@@ -67,11 +69,21 @@ export function RoundResults({ state }: { state: State }) {
 }
 
 export function Scoreboard({ state, startedAt, endsAt }: { state: State; startedAt?: number; endsAt?:number }) {
-  const {t}=useLocale();const leaders=[...state.players].sort((a,b)=>b.score-a.score || a.slot-b.slot);
+  const {t}=useLocale();
+  const earnedBy=(p:State['players'][number])=>state.room.phase==='results'?(p.resultGain??state.answers.filter(a=>a.playerId===p.id||a.partnerId===p.id||(!a.playerId&&a.nickname===p.nickname)).reduce((sum,a)=>sum+(a.votes??0)*100,0)):0;
+  const finalRank=state.room.phase!=='results'||!startedAt;
+  const [now,setNow]=useState(()=>Date.now());
+  const settled=finalRank||now>=startedAt!+COIN_REWARD_MS;
+  useEffect(()=>{setNow(Date.now());if(finalRank)return;const timer=setTimeout(()=>setNow(Date.now()),Math.max(0,startedAt!+COIN_REWARD_MS-Date.now())+16);return()=>clearTimeout(timer);},[startedAt,finalRank]);
+  const rankScore=(p:State['players'][number])=>p.score-(settled?0:earnedBy(p));
+  const leaders=[...state.players].sort((a,b)=>rankScore(b)-rankScore(a)||a.slot-b.slot);
+  const root=useRef<HTMLDivElement>(null),positions=useRef(new Map<string,number>());
+  const order=leaders.map(p=>p.id).join(':');
+  useLayoutEffect(()=>{const el=root.current;if(!el)return;const rows=Array.from(el.querySelectorAll<HTMLElement>('[data-score-player]'));const next=new Map<string,number>();for(const row of rows){const key=row.dataset.scorePlayer!;const top=row.offsetTop;const old=positions.current.get(key);next.set(key,top);if(old!==undefined&&Math.abs(old-top)>2&&typeof row.animate==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)row.animate([{transform:'translateY('+(old-top)+'px)'},{transform:'translateY(0)'}],{duration:500,easing:'cubic-bezier(.22,.7,.2,1)'});}positions.current=next;},[order]);
   const winners=state.room.phase==='results' ? getWinners(state) : [];
-  return <div className="scoreboard" data-dense={leaders.length>6||undefined}><h2>{state.room.phase==='finished' ? t('Sluttresultat','Final scores') : t('Poengtavle','Leaderboard')}</h2>{leaders.map(p=>{
-    const earned=state.room.phase==='results' ? p.resultGain??state.answers.filter(a=>a.playerId===p.id || a.partnerId===p.id || (!a.playerId && a.nickname===p.nickname)).reduce((sum,a)=>sum+(a.votes??0)*100,0) : 0;
-    return <div key={p.id} data-round-winner={winners.some(w=>w.id===p.id)||undefined} className={'score-row '+(p.id===state.me?.id ? 'score-mine' : '')}><span className="rank">{leaders.findIndex(other=>other.score===p.score)+1}</span><Avatar premium={p.isPremium} id={p.avatarId} slot={p.slot} size={51}/><span className="score-label">{p.nickname}{p.isBot&&<BotLabel/>}{p.isPremium&&<PremiumLabel/>}{p.id===state.me?.id && <small>{t("Deg","You")}</small>}{p.score>0 && p.score===leaders[0]?.score && <Trophy size={16}/>}</span><strong><span className="mortcoin-counter"><Mortcoin/><CountUp from={p.score-earned} to={p.score} startedAt={state.room.phase==='results' ? startedAt : undefined}/>{earned>0&&<CoinBurst key={`${state.room.code}:${state.room.round}:${state.room.resultKind}:${state.room.questionNumber}:${p.id}`} points={earned} startedAt={startedAt} compact/>}</span>{earned>0&&<span className="score-round-gain">+<CountUp to={earned} startedAt={startedAt}/><CoinExplosion points={earned} endsAt={endsAt} compact/></span>}</strong></div>;
+  return <div ref={root} className="scoreboard" data-dense={leaders.length>6||undefined} data-player-count={leaders.length}><h2>{state.room.phase==='finished' ? t('Sluttresultat','Final scores') : t('Poengtavle','Leaderboard')}</h2>{leaders.map(p=>{
+    const earned=earnedBy(p);
+    return <div key={p.id} data-score-player={p.id} data-round-winner={winners.some(w=>w.id===p.id)||undefined} className={'score-row '+(p.id===state.me?.id ? 'score-mine' : '')}><span className="rank">{leaders.findIndex(other=>rankScore(other)===rankScore(p))+1}</span><Avatar premium={p.isPremium} id={p.avatarId} slot={p.slot} size={51}/><span className="score-label">{p.nickname}{p.isBot&&<BotLabel/>}{p.isPremium&&<PremiumLabel/>}{p.id===state.me?.id && <small>{t("Deg","You")}</small>}{rankScore(p)>0 && rankScore(p)===rankScore(leaders[0]) && <Trophy size={16}/>}</span><strong><span className="mortcoin-counter"><Mortcoin/><CountUp from={p.score-earned} to={p.score} startedAt={state.room.phase==='results' ? startedAt : undefined}/>{earned>0&&<CoinBurst key={`${state.room.code}:${state.room.round}:${state.room.resultKind}:${state.room.questionNumber}:${p.id}`} points={earned} startedAt={startedAt} compact/>}</span>{earned>0&&<span className="score-round-gain">+<CountUp to={earned} startedAt={startedAt}/><CoinExplosion points={earned} endsAt={endsAt} compact/></span>}</strong></div>;
   })}</div>;
 }
 
@@ -98,5 +110,5 @@ export function MobileCoinReward({state,startedAt,endsAt}:{state:State;startedAt
  return <section className="mobile-coin-reward" role="status"><h2>MORTCOINS EARNED</h2><div className="reward-hero"><Mortcoin/></div><div className="reward-amount"><span className="mortcoin-counter">+<CountUp to={earned} startedAt={startedAt}/><CoinBurst points={earned} startedAt={startedAt}/><CoinExplosion points={earned} endsAt={endsAt}/></span></div><div className="reward-total"><small>TOTAL SCORE</small><strong><Mortcoin/><CountUp from={me.score-earned} to={me.score} startedAt={startedAt}/></strong><span>Rank {rank} / {state.players.length}</span></div></section>;
 }
 export function MobileClassicResults({state,seconds,startedAt,endsAt}:{state:State;seconds:number;startedAt:number;endsAt:number}){
- return seconds>5?<div className="mobile-answer-reveal"><WinnerCelebration state={state} revealOnly/></div>:<MobileCoinReward state={state} startedAt={Math.max(startedAt,endsAt-5000)} endsAt={endsAt}/>;
+ return seconds>5?<div className="mobile-answer-reveal"><WinnerCelebration state={state} revealOnly/></div>:<MobileCoinReward state={state} startedAt={rewardStart(startedAt,endsAt,true)} endsAt={endsAt}/>;
 }

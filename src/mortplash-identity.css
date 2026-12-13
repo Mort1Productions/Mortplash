@@ -73,3 +73,36 @@ body{background:#180b2b}
  .mort-app .mobile-answer-reveal .winning-answer{padding:8px!important}
 }
 @media(prefers-reduced-motion:reduce){.mobile-coin-reward *{animation:none!important}}
+
+/* Gameshow score cards: rank, animated portrait, score, award. */
+.mort-app .scoreboard{position:relative;display:grid;gap:8px;padding:10px!important;background:transparent;border:none;box-shadow:none}
+.mort-app .scoreboard>h2{color:#ffda61;font-weight:900;text-shadow:0 2px #783d20;margin:2px 0 10px}
+.mort-app .scoreboard .score-row{position:relative;display:grid;grid-template-columns:30px 62px minmax(0,1fr) auto;align-items:center;gap:9px;min-height:76px;padding:9px 12px;border:1px solid #ab72d566;border-radius:14px;background:linear-gradient(155deg,#543276,#2c1846 75%);box-shadow:inset 0 1px #ffdfb52e,0 4px 0 #150822;opacity:1}
+.mort-app .scoreboard .score-row:first-of-type{border-color:#ffd35c;background:linear-gradient(155deg,#64442e,#3b2249 72%);box-shadow:inset 0 1px #ffeb9866,0 4px 0 #21102e}
+.mort-app .scoreboard .score-row.score-mine{outline:2px solid #53e0cb}
+.mort-app .scoreboard .score-row .rank{font-size:21px;font-weight:900;color:#ffdc75;text-align:center}
+.mort-app .scoreboard .score-row>.player-avatar{width:62px!important;height:62px!important}
+.mort-app .scoreboard .score-label{display:flex;flex-wrap:wrap;align-items:center;gap:4px;color:#fff5df!important;font-weight:800;font-size:clamp(15px,3.8vw,22px);overflow-wrap:anywhere;min-width:0}
+.mort-app .scoreboard .bot-label{font-size:8px;letter-spacing:0;opacity:.72;padding:2px 4px;border:0;background:#20143080}
+.mort-app .scoreboard .score-row>strong{display:grid;justify-items:end;gap:2px;font-size:clamp(21px,5.5vw,34px);line-height:1.1;color:#ffda60;white-space:nowrap}
+.mort-app .scoreboard .score-round-gain{font-size:clamp(15px,4vw,22px);color:#6df2c9;font-weight:900}
+.mort-app .scoreboard .mortcoin{width:1em;height:1em}
+.mort-app .mobile-coin-leaders{padding:8px 0;max-width:650px;gap:14px;margin:0 auto;align-content:center}
+.mort-app .mobile-coin-leaders>h2{font-size:clamp(20px,5vw,32px);text-shadow:0 3px #99501c}
+.mort-app .mobile-coin-leaders .scoreboard{padding:0!important}
+.mort-app .mobile-coin-leaders .scoreboard[data-dense] .score-row{min-height:43px;grid-template-columns:22px 38px minmax(0,1fr) auto;padding:4px 8px;gap:5px}
+.mort-app .mobile-coin-leaders .scoreboard[data-dense] .score-row>.player-avatar{width:38px!important;height:38px!important}
+.mort-app .mobile-coin-leaders .scoreboard[data-dense] .score-label{font-size:13px}
+.mort-app .mobile-coin-leaders .scoreboard[data-dense] .score-row>strong{font-size:18px}
+.mort-app .mobile-coin-leaders .scoreboard[data-dense] .score-round-gain{font-size:12px}
+@media(max-width:700px){
+ .mort-app .mobile-coin-leaders .scoreboard[data-dense]{gap:5px}
+ .mort-app .mobile-coin-leaders .scoreboard:is([data-player-count="10"],[data-player-count="11"],[data-player-count="12"]){grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .mort-app .mobile-coin-leaders .scoreboard:is([data-player-count="10"],[data-player-count="11"],[data-player-count="12"]) .score-row{grid-template-columns:18px 28px minmax(0,1fr);min-height:60px;padding:5px;gap:4px}
+ .mort-app .mobile-coin-leaders .scoreboard:is([data-player-count="10"],[data-player-count="11"],[data-player-count="12"]) .score-row>strong{grid-column:2/-1;display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:15px}
+ .mort-app .mobile-coin-leaders .scoreboard:is([data-player-count="10"],[data-player-count="11"],[data-player-count="12"]) .score-row>.player-avatar{width:28px!important;height:28px!important}
+ .mort-app .mobile-coin-leaders .scoreboard:is([data-player-count="10"],[data-player-count="11"],[data-player-count="12"]) .bot-label{display:none}
+}
+@media(min-width:701px){.mort-app .scoreboard[data-dense] .score-row{min-height:52px;grid-template-columns:25px 44px minmax(0,1fr) auto;padding:5px 8px}.mort-app .scoreboard[data-dense] .score-row>.player-avatar{width:44px!important;height:44px!important}.mort-app .scoreboard[data-dense] .score-label{font-size:15px}.mort-app .scoreboard[data-dense] .score-row>strong{font-size:21px}}
+
+.mort-app .mobile-coin-leaders .scoreboard{display:grid!important;grid-auto-rows:minmax(0,auto)}

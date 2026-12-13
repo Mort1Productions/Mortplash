@@ -1,5 +1,13 @@
 # Changelog
 
+## 7.2.0 – 2026-12-13
+
+- Replace Quiz intro mockups with the two approved illustrated WebP logos; preserve original assets.
+- Use a different existing gameplay track each round, with 1.5-second crossfades and persistent playback across questions; keep minigame and winner tracks.
+- Delay compact host reward audio until the reward scene is visible. Share irregular coin landing timing between visuals, count-up and audio; vary trajectories, pitch and volume.
+- Redesign leaderboard score cards with larger avatars, points, animated position changes and compact layouts for larger groups.
+- Add automated asset, reward timing and soundtrack tests. No new services, database changes or audio files.
+
 ## 7.1.0 – 2026-12-13
 
 - Adopt a logo-inspired purple, gold, orange, magenta and turquoise UI palette across shared menus and gameplay; retain themed artwork.
