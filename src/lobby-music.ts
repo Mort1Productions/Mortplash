@@ -29,11 +29,11 @@ function switchTo(mode:Scene,force=false){
  void play(t).then(ok=>{
   if(id!==generation||!desired){t.pause();return;}
   if(!ok){incoming=null;retryLater();return;}
-  const start=performance.now(),from=old?.volume??0;
+  const start=performance.now(),from=old?.volume??0,duckAtStart=duck;
   fadeTimer=setInterval(()=>{
    if(id!==generation)return;
    const p=Math.min(1,(performance.now()-start)/650);
-   if(old)setVolume(old,from*(1-p));setVolume(t,volume()*p);
+   if(old)setVolume(old,from*(1-p)*duck/duckAtStart);setVolume(t,volume()*p);
    if(p>=1){if(fadeTimer)clearInterval(fadeTimer);fadeTimer=null;old?.pause();track=t;trackScene=mode;incoming=null;}
   },40);
  });
@@ -60,6 +60,7 @@ export function handoffIntroMusic(intro:HTMLAudioElement,seconds=3,continueLobby
  if(introFade){clearInterval(introFade.timer);introFade.intro.pause();introFade=null;}
  let enabled=continueLobby;try{enabled=enabled&&localStorage.getItem('mortplash-sound')!=='off'&&localStorage.getItem('mortplash-music-tv')!=='off';}catch{}
  if(intro.muted||document.hidden){intro.pause();if(!enabled)setLobbyMusic(false);return;}
+ cancelPause();cancelSwitch();scene='lobby';if(track&&trackScene!=='lobby'){track.pause();track=null;}
  const lobby=enabled?lobbyTrack():null,from=intro.volume,start=performance.now();desired=enabled;
  if(lobby){setVolume(lobby,0);void play(lobby).then(ok=>{if(!ok)retryLater();});}else track?.pause();
  const state={intro,timer:setInterval(()=>{const p=Math.min(1,(performance.now()-start)/(seconds*1000));setVolume(intro,from*(1-p));if(lobby)setVolume(lobby,volume()*p);if(p===1){clearInterval(state.timer);intro.pause();if(introFade===state)introFade=null;}},40)};
