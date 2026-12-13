@@ -1,5 +1,6 @@
 import {useRoomSync} from './use-room-sync';
 import {useResultViewport} from './result-viewport';
+import {useScreenScrollReset} from './round-viewport';
 import {createPortal} from 'react-dom';
 import Game from './mortplash';
 import {navigate} from './navigation';
@@ -56,7 +57,9 @@ export default function TvScreen() {
   const presentation=useRoundPresentation(latestGame),game=presentation.state;
   const [wordBank,setWordBank]=useState(false);
   const [owner,setOwner]=useState(false),[admin,setAdmin]=useState(false),[sessionReady,setSessionReady]=useState(false),[controls,setControls]=useState(new URLSearchParams(location.search).get('controls')==='1');
+  const tvScreenKey=[code,game?.room.phase,game?.room.round,game?.room.resultKind,game?.room.questionNumber,game?.room.questionOrdinal,game?.matchup?.id,game?.mini?.start].join(':');
   useResultViewport(game?.room.phase==='results'&&!controls);
+  useScreenScrollReset(!!game&&!controls,tvScreenKey,'.tv-display');
   const adminDialog=useRef<HTMLDialogElement>(null);
   useEffect(()=>{if(controls)adminDialog.current?.showModal();},[controls,admin]);
   useEffect(()=>{let disposed=false;void gameApi<{loggedIn:boolean;rooms?:{code:string}[];capabilities?:{wordBank?:boolean}}>(undefined,{},'').then(s=>{if(!disposed){setAdmin(s.loggedIn);setOwner(s.loggedIn&&!!s.rooms?.some(r=>r.code===code));setWordBank(s.capabilities?.wordBank!==false);}}).catch(()=>{}).finally(()=>{if(!disposed)setSessionReady(true);});return()=>{disposed=true;};},[]);
