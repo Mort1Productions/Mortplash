@@ -35,7 +35,7 @@ globalThis.performance={now:()=>clock};
 const schedule=(fn,ms,repeat)=>{const n=++id;tasks.set(n,{fn,ms,repeat,next:clock+ms});return n;};
 globalThis.setInterval=(fn,ms)=>schedule(fn,ms,true);globalThis.setTimeout=(fn,ms)=>schedule(fn,ms,false);globalThis.clearInterval=globalThis.clearTimeout=n=>tasks.delete(n);
 const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
-const advance=async(ms)=>{const end=clock+ms;while(true){const next=[...tasks].filter(([,t])=>t.next<=end).sort((a,b)=>a[1].next-b[1].next)[0];if(!next)break;const [key,t]=next;clock=t.next;if(t.repeat)t.next+=t.ms;else tasks.delete(key);t.fn();await flush();}clock=end;await flush();};
+const advance=async(ms)=>{await flush();const end=clock+ms;while(true){const next=[...tasks].filter(([,t])=>t.next<=end).sort((a,b)=>a[1].next-b[1].next)[0];if(!next)break;const [key,t]=next;clock=t.next;if(t.repeat)t.next+=t.ms;else tasks.delete(key);t.fn();await flush();}clock=end;await flush();};
 const audio=[],playBehavior=new Map(),prefsSession=new Map();globalThis.sessionStorage={getItem:k=>prefsSession.get(k)??null,setItem:(k,v)=>prefsSession.set(k,v)};
 class AudioStub{constructor(src){this.src=src;this.paused=true;this.volume=1;this.currentTime=11;this.muted=false;this.ended=false;this.error=null;this.listeners=new Map();audio.push(this);}addEventListener(name,fn){this.listeners.set(name,fn);}emit(name){this.listeners.get(name)?.();}play(){const behavior=playBehavior.get(this.src);if(behavior)return behavior(this);this.paused=false;this.ended=false;return Promise.resolve();}pause(){this.paused=true;}}
 globalThis.Audio=AudioStub;globalThis.document={hidden:false};const prefs=new Map();globalThis.localStorage={getItem:k=>prefs.get(k)??null};
