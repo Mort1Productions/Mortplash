@@ -1,12 +1,12 @@
 import {coinCount,coinArrival} from './mortcoin-timing';
 // One reward sequence per presentation, never one per scoreboard row.
-export function playScoreReward(audio:AudioContext,startedAt:number,duration:number,points=750):()=>void {
+export function playScoreReward(audio:AudioContext,startedAt:number,duration:number,points=750,level=1):()=>void {
  const elapsed=Math.max(0,Date.now()-startedAt);
  if(elapsed>=duration||audio.state!=='running')return ()=>{};
  const origin=audio.currentTime-elapsed/1000;
  const bus=audio.createGain(), limiter=audio.createDynamicsCompressor();
  const intensity=Math.max(.35,Math.min(1,points/750));
- bus.gain.value=.65*intensity;limiter.threshold.value=-16;limiter.ratio.value=8;bus.connect(limiter);limiter.connect(audio.destination);
+ bus.gain.value=.65*intensity*level;limiter.threshold.value=-16;limiter.ratio.value=8;bus.connect(limiter);limiter.connect(audio.destination);
  const nodes=new Set<OscillatorNode>();let stopped=false;
  function note(f:number,offset:number,length:number,volume:number,type:OscillatorType='triangle',endHz?:number){
   const t=origin+offset;if(t<audio.currentTime)return;
@@ -37,8 +37,8 @@ export function playScoreReward(audio:AudioContext,startedAt:number,duration:num
 }
 
 // A single short metallic shower on the TV, not one sound per particle.
-export function playCoinExplosion(audio:AudioContext){
- const bus=audio.createGain(),limiter=audio.createDynamicsCompressor();bus.gain.value=.45;limiter.threshold.value=-18;bus.connect(limiter);limiter.connect(audio.destination);
+export function playCoinExplosion(audio:AudioContext,level=1){
+ const bus=audio.createGain(),limiter=audio.createDynamicsCompressor();bus.gain.value=.45*level;limiter.threshold.value=-18;bus.connect(limiter);limiter.connect(audio.destination);
  const now=audio.currentTime,tones=14;let remaining=tones;
  for(let i=0;i<tones;i++){const osc=audio.createOscillator(),gain=audio.createGain(),at=now+i*.026,duration=.19+(i%4)*.035;osc.type=i%3?'sine':'triangle';osc.frequency.setValueAtTime([1320,1760,2200,2637,3136,3951][i%6],at);gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.06,at+.006);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);osc.connect(gain);gain.connect(bus);osc.start(at);osc.stop(at+duration+.015);osc.onended=()=>{osc.disconnect();gain.disconnect();if(--remaining===0){bus.disconnect();limiter.disconnect();}};}
 }
