@@ -1,0 +1,8 @@
+Mortplash quiz content credits
+
+Selected question ideas adapted and translated from Open Trivia Database, created and maintained by PixelTail Games LLC and its contributors.
+https://opentdb.com/ | https://opentdb.com/browse.php
+Adapted content: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+https://creativecommons.org/licenses/by-sa/4.0/
+Adaptations include original wording, answer choices, explanations and Norwegian translations. Individual evidence URLs and original OpenTDB question IDs are recorded in backend/quiz-verified-721.sql in the Mortplash source repository: https://github.com/Mort1Productions/Mortplash
+Other new questions are independently authored from institutional factual sources. This notice does not change the licence of game code or other assets.

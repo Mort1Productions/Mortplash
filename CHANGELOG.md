@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.2.1 – 2026-12-13
+
+- Retry coin reward audio only within its visible presentation; avoid cancelling active sounds on ordinary state updates; acknowledge late rewards and play a final shower for positive gains.
+- Add 30 independently source-checked English/Norwegian questions (10 general, 10 true/false, 10 themed). Preserve the original 210 questions.
+- Store evidence URLs and OpenTDB attribution for adapted questions. See backend/quiz-verified-721.sql and /quiz/credits.txt.
+- No new dependencies or services; no external API calls during gameplay.
+
 ## 7.2.0 – 2026-12-13
 
 - Replace Quiz intro mockups with the two approved illustrated WebP logos; preserve original assets.

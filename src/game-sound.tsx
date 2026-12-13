@@ -138,21 +138,44 @@ export function useGameSound(state: State | null,{tv=false,compact=false,rewardV
     tick();const timer=setInterval(tick,150);return()=>clearInterval(timer);
   },[tv,silent,state,enabled,armed,visible,musicEnabled,voiceRetry]);
   useEffect(()=>{if(!enabled||!visible||!armed||silent||!state||state.room.aborted){if(voicePending.current){voiceAttempts.current.delete(voicePending.current);voicePending.current='';}announcer.current?.stop();}},[enabled,visible,armed,silent,state?.room.code,state?.room.aborted]);
-  useEffect(()=>{
-    if(!tv||silent||!enabled||!armed||!visible||!endsAt||!state||state.room.aborted||!['results','mini_results'].includes(state.room.phase)||!state.players.some(p=>(p.resultGain??0)>0))return;
-    const timer=setTimeout(()=>{if(context.current?.state==='running'&&!document.hidden&&Date.now()<endsAt&&!exploded.current.has(endsAt)){exploded.current.add(endsAt);duckMusicForReward(950);playCoinExplosion(context.current,announcer.current?.active?.7:1);}},Math.max(0,endsAt-1000-Date.now()));
-    return()=>clearTimeout(timer);
-  },[tv,silent,enabled,armed,visible,endsAt,state?.room.phase,state?.room.code]);
-  const rewardKey=(state?.room.phase==='results'||state?.room.phase==='mini_results')&&!state.room.aborted&&((state.roundWinners??[]).some(p=>p.score>0)||state.players.some(p=>(p.resultGain??0)>0)||state.answers.some(a=>(a.votes??0)>0)||(state.mini?.scores??[]).some(p=>p.points>0))?`${state.room.code}:${state.room.round}:${state.room.phase}:${state.room.resultKind}:${state.room.questionNumber??''}`:'';
+  // A result snapshot may arrive before its gains; use actual gain and a stable
+  // presentation identity. Retry while the screen is visible and audio can run.
+  const inReward=!!state&&!state.room.aborted&&['results','mini_results'].includes(state.room.phase);
+  const gain=inReward?Math.max(0,...(state?.players??[]).map(p=>p.resultGain??0),...(state?.room.gameMode==='quiz'?[]:(state?.answers??[]).map(a=>(a.votes??0)*100)),...(state?.room.gameMode==='quiz'?[]:(state?.roundWinners??[]).map(p=>p.score)),...(state?.mini?.scores??[]).map(p=>p.points)):0;
+  const rewardKey=inReward?[state!.room.code,state!.room.round,state!.room.phase,state!.room.resultKind,state!.room.questionNumber,state!.matchup?.id,state!.mini?.start,endsAt].join(':'):'';
   const splitReward=compact&&state?.room.phase==='results'&&(state.room.gameMode==='quiz'||!!state.room.flowMode);
   const rewardAt=rewardStart(startedAt,endsAt,splitReward);
+  const playedReward=useRef(new Set<string>()),rewardStop=useRef<(()=>void)|null>(null);
+  useEffect(()=>()=>{rewardStop.current?.();rewardStop.current=null;},[rewardKey]);
   useEffect(()=>{
-    if(!tv||silent||!enabled||!armed||!visible||!rewardKey||!rewardAt||!context.current||(splitReward&&!rewardVisible))return;
-    const gain=Math.max(0,...(state?.roundWinners??[]).map(p=>p.score),...(state?.players??[]).map(p=>p.resultGain??0),...(state?.answers??[]).map(a=>(a.votes??0)*100),...(state?.mini?.scores??[]).map(p=>p.points));
-    let stop:(()=>void)|undefined;
-    const play=()=>{if(!context.current||document.hidden||Date.now()>=rewardAt+COUNT_UP_MS)return;duckMusicForReward(Math.max(0,COUNT_UP_MS+500-(Date.now()-rewardAt)));stop=playScoreReward(context.current,rewardAt,COUNT_UP_MS,gain,announcer.current?.active?.7:1);};
-    const timer=setTimeout(play,Math.max(0,rewardAt-Date.now()));return()=>{clearTimeout(timer);stop?.();};
-  },[tv,silent,enabled,armed,visible,rewardKey,rewardAt,splitReward,rewardVisible]);
+    if(!enabled||silent){rewardStop.current?.();rewardStop.current=null;}
+  },[enabled,silent]);
+  useEffect(()=>{
+    if(!tv||silent||!enabled||!visible||!rewardKey||!rewardAt||!endsAt||gain<=0||(splitReward&&!rewardVisible))return;
+    const tick=()=>{
+      const audio=context.current,now=Date.now();
+      if(!audio||audio.state!=='running'||document.hidden||now<rewardAt||now>=endsAt)return;
+      if(!playedReward.current.has(rewardKey)&&now<endsAt-1000){
+        // Keep remaining notes in sync; if the normal window passed, let a
+        // brief catch-up sting acknowledge the reward rather than omit it.
+        const late=now>=rewardAt+COUNT_UP_MS-120;
+        const duration=late?Math.min(650,endsAt-1000-now):COUNT_UP_MS;
+        if(duration>=100){
+          try{
+            rewardStop.current?.();
+            rewardStop.current=playScoreReward(audio,late?now:rewardAt,duration,gain,announcer.current?.active?.7:1);
+            playedReward.current.add(rewardKey);
+            if(playedReward.current.size>256){const first=playedReward.current.values().next().value;if(first!==undefined)playedReward.current.delete(first);}
+            duckMusicForReward(Math.min(endsAt-now,late?duration+200:Math.max(0,rewardAt+duration-now)+500));
+          }catch{/* A transient AudioContext error is retried on the next tick. */}
+        }
+      }
+      if(now>=endsAt-1000&&!exploded.current.has(endsAt)){
+        try{playCoinExplosion(audio,announcer.current?.active?.7:1);exploded.current.add(endsAt);duckMusicForReward(950);}catch{/* retry before deadline */}
+      }
+    };
+    tick();const timer=setInterval(tick,75);return()=>clearInterval(timer);
+  },[tv,silent,enabled,armed,visible,rewardKey,rewardAt,endsAt,splitReward,rewardVisible,gain]);
   useEffect(()=>{
     const play=(event:Event)=>{
       const audio=context.current;if(silent||!enabled||!armed||!audio||audio.state!=='running'||document.hidden||announcer.current?.active)return;
