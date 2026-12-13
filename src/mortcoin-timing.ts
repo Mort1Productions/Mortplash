@@ -6,7 +6,7 @@ export const coinCount=(points:number)=>points<=0?0:Math.max(6,Math.min(28,Math.
 // No gameplay RNG, network calls or independent random clocks.
 export const coinNoise=(i:number,count:number,salt=0)=>{const n=Math.sin((i+1)*127.1+count*311.7+salt*74.7)*43758.5453123;return n-Math.floor(n);};
 export const coinArrival=(index:number,count:number)=>{
- if(count<=1)return 1;
+ if(count<=1||index>=count-1)return 1;
  const weight=(i:number)=>.28+Math.pow(coinNoise(i,count),2)*1.95;
  let total=0,partial=0;
  for(let i=0;i<count;i++){const w=weight(i);total+=w;if(i<=index)partial+=w;}
