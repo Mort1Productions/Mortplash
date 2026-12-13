@@ -20,17 +20,17 @@ export function playShowCue(audio:AudioContext,cue:Cue){
  });
 }
 const rounds:Record<string,string>={duel:'duel',all:'all-against-all',rewrite:'rewrite',partners:'secret-partners',smuggle:'word-smuggling',comeback:'comeback',reverse:'answers-first',finale:'triple-finale'};
-export const ANNOUNCER_CLIPS=['duel','all-against-all','rewrite','secret-partners','word-smuggling','comeback','answers-first','triple-finale','panser','cat','hand','milk','shorts','vote','results','tie','game-winner','max-score'] as const;
-export type ShowEvent={key:string;cue:Cue;clip?:string};
+export const ANNOUNCER_CLIPS=['duel','all-against-all','rewrite','secret-partners','word-smuggling','comeback','answers-first','triple-finale','panser','cat','hand','milk','shorts','vote','results','tie','game-winner','max-score','round-one','round-two','total-domination','highscore'] as const;
+export type ShowEvent={key:string;cue:Cue;clip?:string|string[]};
 export function showEvent(s:State):ShowEvent|null{
  const r=s.room,base=r.code+':'+r.round,match=s.matchup?.id??r.questionNumber??'';
  switch(r.phase){
- case 'setup':case 'write':return {key:base+':round',cue:'intro',clip:rounds[r.roundKind??(r.finalRound?'finale':'duel')]};
+ case 'setup':case 'write':{const kind=r.roundKind??(r.finalRound?'finale':'duel'),number=r.round===1?'round-one':r.round===2?'round-two':null;return {key:base+':round',cue:'intro',clip:[...(number?[number]:[]),...(rounds[kind]?[rounds[kind]]:[])]};}
  case 'vote':return {key:base+':vote:'+match,cue:'vote'};
- case 'results':return {key:base+':results:'+r.resultKind+':'+match,cue:(s.roundWinners?.length??0)>1?'tie':r.resultKind==='round'?'round':'reveal',clip:r.resultKind==='round'&&(s.roundWinners?.length??0)===1?'results':undefined};
+ case 'results':return {key:base+':results:'+r.resultKind+':'+match,cue:(s.roundWinners?.length??0)>1?'tie':r.resultKind==='round'?'round':'reveal',clip:r.resultKind==='round'?(s.roundWinners?.length??0)>1?'tie':(s.roundWinners?.length??0)===1?'results':undefined:undefined};
  case 'mini':return {key:base+':mini:'+s.mini?.start,cue:'mini',clip:s.mini?.kind};
  case 'mini_results':return {key:base+':mini-results:'+s.mini?.start,cue:s.mini?.winner?'max':'reveal',clip:s.mini?.winner?'total-domination':undefined};
- case 'finished':return r.aborted?null:{key:base+':finished',cue:'win',clip:'game-winner'};
+ case 'finished':return r.aborted?null:{key:base+':finished',cue:'win',clip:['game-winner',...(s.highscores??[]).some(h=>s.serverTime-h.achievedAt>=0&&s.serverTime-h.achievedAt<20000&&s.players.some(p=>!p.isBot&&p.nickname===h.nickname&&p.score===h.score))?['highscore']:[]]};
  default:return null;
  }
 }
