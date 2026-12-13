@@ -1,3 +1,4 @@
+import {CoinRain} from './mortcoins';
 import {useEffect,useMemo,useState} from 'react';
 import {createPortal} from 'react-dom';
 import themes from './theme-metadata.json';
@@ -19,7 +20,7 @@ export function ThemeSpin({state,clockOffset}:{state:State;clockOffset?:number})
  useEffect(()=>{const timer=setInterval(()=>{if(!document.hidden)setNow(Date.now());},1000/30);return()=>clearInterval(timer);},[]);
  useEffect(()=>{if(!document.hidden)window.dispatchEvent(new CustomEvent('mortplash-mini',{detail:{kind:landed?'spinReveal':'spinTick'}}));},[index,landed]);
  return createPortal(<section className={'theme-spin '+(landed?'spin-landed':'spin-rolling')} role="status" aria-label={t('Tema-trekning','Theme spin')}>
- <div className="spin-stage"><div className="spin-title" style={{backgroundPosition:'center bottom'}} role="img" aria-label={'THEME SPIN'}/>
+ {landed&&<CoinRain count={72} duration={2700}/>}<div className="spin-stage"><div className="spin-title" style={{backgroundPosition:'center bottom'}} role="img" aria-label={'THEME SPIN'}/>
  <div className="spin-machine"><div className="spin-window"><div className="spin-reel">{[-1,0,1,2].map(row=><div className="spin-cell" key={row} style={{transform:`translateY(${(row-((landed||reduced)?0:fraction))*100}%)`,opacity:Math.max(.25,1-Math.abs(row-((landed||reduced)?0:fraction))*.65)}}><ThemeBadge id={themes[(index+row+themes.length)%themes.length].id}/></div>)}</div></div><img className="spin-cabinet" src="/theme-spin/cabinet.webp" alt=""/><div className="spin-plaque">{landed?themeName(themes[selected].id):t('Hvilket tema blir det?','Which theme will it be?')}</div>{landed&&<div className="spin-confetti" aria-hidden="true">{Array.from({length:28},(_,i)=><i key={i} style={{left:(i*37%100)+'%',animationDelay:(i%6)*.1+'s',background:['#ffd364','#ec468b','#81e8df'][i%3]}}/>)}</div>}</div>
  <p aria-live="polite">{landed?t(`Spillet starter om ${Math.ceil(left/1000)}…`,`Starting in ${Math.ceil(left/1000)}…`):t('Trekker tema…','Drawing a theme…')}</p></div></section>,document.body);
 }
