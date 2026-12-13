@@ -77,7 +77,7 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
     if(silent||!visible||state?.room.aborted)return;
     if(tv&&!state)return;
     preloadShowMusic();
-    if(phase==='theme_roll'&&startKey)setShowMusic('start',.35,startKey,state?.room.deadline??0,state?.serverTime);
+    if(phase==='theme_roll'&&startKey){if(state?.room.gameMode==='quiz')setShowMusic('lobby',.12);else setShowMusic('start',.35,startKey,state?.room.deadline??0,state?.serverTime);}
     else if(phase==='finished')setShowMusic('fanfare',.24,musicKeyForRoom);
     else if(musicMode)setShowMusic(musicMode==='results'?'results':'lobby',musicMode==='writing'?.075:musicMode==='results'?.105:.12);
   }
