@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.2.2 – 2026-12-13
+
+- Remove baked-in purple backgrounds from the approved General Knowledge and True or False illustrations. Preserve their original artwork with genuine WebP alpha and crop excess transparent margins.
+- Remove the old radial edge mask and let the player backdrop show through; keep intentional full-screen stage backgrounds.
+- Audit active brand, round, result, minigame and theme atlas headers for alpha. Preserve existing transparent assets.
+- Add a build regression check for the two quiz assets' alpha flag. No gameplay, database or audio changes.
+
 ## 7.2.1 – 2026-12-13
 
 - Retry coin reward audio only within its visible presentation; avoid cancelling active sounds on ordinary state updates; acknowledge late rewards and play a final shower for positive gains.

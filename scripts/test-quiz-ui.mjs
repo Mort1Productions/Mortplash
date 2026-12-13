@@ -13,7 +13,10 @@ const {GameModePicker,QuizStage,QuizIntro,quizThemeIds}=await load('src/quiz.tsx
 const pick=renderToStaticMarkup(createElement(GameModePicker,{value:'quiz',onChange(){}}));
 assert.match(pick,/CLASSIC/);assert.match(pick,/QUIZ/);assert.doesNotMatch(pick,/5 rounds/);
 assert.equal(quizThemeIds.length,20);assert.ok(!quizThemeIds.includes('t19'));
-await access('public/quiz/general-knowledge.webp');await access('public/quiz/true-or-false.webp');
+for(const asset of ['general-knowledge.webp','true-or-false.webp']){
+ const webp=await readFile('public/quiz/'+asset);assert.equal(webp.toString('ascii',0,4),'RIFF');assert.equal(webp.toString('ascii',8,12),'WEBP');assert.equal(webp.toString('ascii',12,16),'VP8X');assert.ok(webp[20]&16,asset+' must have an alpha channel');
+}
+const quizCss=await readFile('src/quiz.css','utf8');assert.doesNotMatch(quizCss,/mask-image:radial-gradient/);
 const base={room:{code:'TEST',gameMode:'quiz',phase:'write',round:1,maxRounds:3,questionNumber:1,prompt:'Which planet is closest to the Sun?'},players:[{id:'p',slot:0,nickname:'Mort',score:0,resultGain:0}],me:{id:'p',slot:0,nickname:'Mort',answer:null,vote:null},answers:[],stats:{players:1,answers:0,votes:0},quiz:{ordinal:1,options:['Mercury','Venus','Earth','Mars'],selected:null,duration:20}};
 const markup=(state,other={})=>renderToStaticMarkup(createElement(QuizStage,{state,seconds:15,startedAt:0,endsAt:0,...other}));
 const write=markup(base);assert.match(write,/Which planet is closest to the Sun/);assert.match(write,/Mercury/);assert.doesNotMatch(write,/quiz-option-0 correct/);assert.doesNotMatch(write,/Answer locked in/);

@@ -106,3 +106,6 @@ body{background:#180b2b}
 @media(min-width:701px){.mort-app .scoreboard[data-dense] .score-row{min-height:52px;grid-template-columns:25px 44px minmax(0,1fr) auto;padding:5px 8px}.mort-app .scoreboard[data-dense] .score-row>.player-avatar{width:44px!important;height:44px!important}.mort-app .scoreboard[data-dense] .score-label{font-size:15px}.mort-app .scoreboard[data-dense] .score-row>strong{font-size:21px}}
 
 .mort-app .mobile-coin-leaders .scoreboard{display:grid!important;grid-auto-rows:minmax(0,auto)}
+
+/* On player screens, let the existing game backdrop show through the cut-out art. */
+.quiz-intro:not(.quiz-intro-tv){background:transparent;border-radius:0;box-shadow:none}

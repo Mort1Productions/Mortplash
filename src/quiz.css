@@ -3,7 +3,10 @@
 
 .tv-display[data-game-mode=quiz] .tv-content{grid-template-columns:minmax(0,1fr)}.quiz-intro-tv{z-index:10000}.quiz-tv .quiz-results-board .scoreboard[data-dense]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}.quiz-tv .quiz-results-board .scoreboard[data-dense]>h2{grid-column:1/-1}.quiz-tv .quiz-results-board .score-row{min-height:38px;height:auto;padding:4px 8px;gap:6px}.quiz-tv .quiz-results-board .score-row>.player-avatar{width:28px!important;height:28px!important}.quiz-tv .quiz-results-board .score-row>strong{font-size:18px}.quiz-tv .quiz-results-board .score-label{font-size:14px}.quiz-tv .quiz-results-board .scoreboard{padding:8px 12px;margin:0}.quiz-tv .quiz-results-board .scoreboard h2{margin:0 0 6px;font-size:19px}.quiz-stage .quiz-personal-reward small{font-size:13px}.quiz-tv[data-quiz-phase=results] .quiz-option{min-height:48px;padding:8px 10px;font-size:clamp(15px,2vw,24px)}.quiz-tv[data-quiz-phase=results] .quiz-prompt h2{font-size:clamp(18px,2.5vw,32px)}@media(max-width:700px){.quiz-tv .quiz-results-board .scoreboard[data-dense]{grid-template-columns:minmax(0,1fr)}}
 
-.quiz-intro .quiz-round-art{display:block;max-width:min(94vw,1000px);width:100%;height:auto;max-height:66dvh;object-fit:contain;border-radius:16px;mask-image:radial-gradient(ellipse 72% 75% at center,#000 58%,transparent 100%);animation:quiz-art-entrance .55s cubic-bezier(.18,.78,.22,1.22) both;filter:drop-shadow(0 8px 20px #ffab3830)}
+.quiz-intro .quiz-round-art{display:block;max-width:min(94vw,1000px);width:100%;height:auto;max-height:66dvh;object-fit:contain;background:transparent;border:0;border-radius:0;box-shadow:none;animation:quiz-art-entrance .55s cubic-bezier(.18,.78,.22,1.22) both;filter:drop-shadow(0 8px 20px #ffab3830)}
 .quiz-intro>small{position:relative;z-index:1;margin-bottom:8px}
 @keyframes quiz-art-entrance{from{opacity:0;transform:scale(.65) rotate(-3deg)}to{opacity:1;transform:scale(1) rotate(0)}}
 @media(prefers-reduced-motion:reduce){.quiz-intro .quiz-round-art{animation:none}}
+
+/* Cut-out WebP artwork has genuine alpha; the full-screen stage provides lighting. */
+.quiz-intro .quiz-round-art{max-width:min(100%,94vw,1000px);filter:drop-shadow(0 8px 18px #ffb22e38)}
