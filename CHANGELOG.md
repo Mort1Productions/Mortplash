@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.4.2 – 2026-12-13
+
+- Replace the Quiz TV gameplay lobby-style status strip with a full-width, responsive header. Logo left, centred category and question progress, round and menu on the right. Move room code, player count and language into the host menu.
+- Keep one countdown during answering or wagering and one question/category label. Label the last question FINAL QUESTION, including Final Gamble. Preserve lobby, Classic, phone controls, reveal/reward timing and audio.
+- Add regression checks for header contexts, compact screen controls, private wager stage and reward transition.
+
 ## 7.4.1 – 2026-12-13
 
 - Fix Closest Wins bot estimates by converting the calculation to PostgreSQL numeric before rounding; prevent a database error that could stall the entire question.

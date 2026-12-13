@@ -9,7 +9,7 @@ async function load(entry){
  const code=(await build({entryPoints:[entry],bundle:true,write:false,format:'cjs',platform:'node',packages:'external',jsx:'automatic',loader:{'.css':'empty'},define:{'import.meta.env':'{}'}})).outputFiles[0].text;
  const mod={exports:{}};new Function('require','module','exports',code)(require,mod,mod.exports);return mod.exports;
 }
-const {GameModePicker,QuizStage,QuizIntro,QuizModifiers,QUIZ_MODIFIERS,quizThemeIds}=await load('src/quiz.tsx');
+const {GameModePicker,QuizStage,QuizIntro,QuizModifiers,QUIZ_MODIFIERS,quizThemeIds,QuizGameplayHeader,QuizRoomDetails,usesQuizGameplayHeader}=await load('src/quiz.tsx');
 const pick=renderToStaticMarkup(createElement(GameModePicker,{value:'quiz',onChange(){}}));
 assert.match(pick,/CLASSIC/);assert.match(pick,/QUIZ/);assert.doesNotMatch(pick,/5 rounds/);
 assert.equal(quizThemeIds.length,20);assert.ok(!quizThemeIds.includes('t19'));
@@ -49,3 +49,28 @@ assert.match(markup(setup),/LOCK WAGER/);assert.match(markup(setup,{tv:true}),/w
 assert.equal(audio.showEvent(setup).key,'TEST:3:quiz-wager:5');assert.equal(audio.showEvent({...base,quiz:{...base.quiz,kind:'mystery'}}).cue,'round');
 const loss=markup({...resultState,players:[{...base.players[0],score:200,resultGain:-300}]},{seconds:4});assert.match(loss,/MORTCOINS LOST/);assert.match(loss,/data-final="-300"/);
 console.log('PASS: six Quiz modifier controls, numeric reveal, private wager stage, loss display and phase-bound audio cues.');
+
+const headerState={...base,room:{...base.room,questionCount:5,questionOrdinal:1,questionLanguage:'nb'}};
+const headerMarkup=(state,seconds=10)=>renderToStaticMarkup(createElement(QuizGameplayHeader,{state,seconds,logo:createElement('a',{className:'image-logo'},'Logo'),menu:createElement('details',{className:'host-menu'},createElement('summary',null,'Menu'),createElement(QuizRoomDetails,{state}))}));
+assert.equal(usesQuizGameplayHeader(headerState),true);
+assert.equal(usesQuizGameplayHeader({...headerState,room:{...headerState.room,phase:'setup'}}),true);
+assert.equal(usesQuizGameplayHeader({...headerState,room:{...headerState.room,phase:'lobby'}}),false);
+assert.equal(usesQuizGameplayHeader({...headerState,room:{...headerState.room,phase:'finished'}}),false);
+assert.equal(usesQuizGameplayHeader({...headerState,room:{...headerState.room,gameMode:'classic'}}),false);
+assert.match(headerMarkup(headerState),/GENERAL KNOWLEDGE/);
+assert.match(headerMarkup(headerState),/QUESTION 1 \/ 5/);
+assert.match(headerMarkup(headerState),/ROUND 1 \/ 3/);
+assert.match(headerMarkup(headerState),/role="timer"/);
+assert.match(headerMarkup(headerState),/<details class="host-menu">.*ROOM DETAILS.*Questions: Norwegian/);
+const finalHeader={...setup,room:{...setup.room,questionOrdinal:15}};
+assert.match(headerMarkup(finalHeader),/FINAL QUESTION/);
+assert.match(headerMarkup(finalHeader),/TRUE OR FALSE/);
+assert.match(headerMarkup(finalHeader),/ROUND 3 \/ 3/);
+assert.doesNotMatch(headerMarkup({...finalHeader,room:{...finalHeader.room,phase:'results'}}),/role="timer"/);
+assert.doesNotMatch(markup(headerState,{tv:true,headerContext:true}),/quiz-round-name|quiz-meta|role="timer"/);
+assert.match(markup(headerState),/quiz-round-name/);
+assert.match(markup(headerState),/role="timer"/);
+assert.doesNotMatch(markup(finalHeader,{tv:true,headerContext:true}),/quiz-meta|role="timer"/);
+assert.match(markup(finalHeader,{tv:true,headerContext:true}),/FINAL GAMBLE/);
+assert.match(markup(resultState,{tv:true,headerContext:true,seconds:4}),/MORTCOINS AWARDED/);
+console.log('PASS: full-width Quiz TV header, final-question label, single countdown, room metadata in menu, player and Classic isolation.');

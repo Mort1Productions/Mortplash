@@ -166,3 +166,44 @@ body{background:#180b2b}
 }
 @keyframes quiz-correct-pop{from{transform:scale(.98);opacity:.75}to{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.tv-display .quiz-option.correct,.tv-display .tv-coin-reward>h2{animation:none!important}}
+
+/* 7.4.2: the Quiz gameplay header stretches across the actual stage.
+   The old status bar is not rendered, so it cannot retain a lobby-sized width.
+   Equal outside columns keep the category on the screen's centre axis. */
+.mort-app.tv-display[data-quiz-header=true] .tv-topbar.quiz-game-header{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr);
+ align-items:center;align-self:stretch;justify-content:stretch;width:100%;min-width:0;max-width:none;
+ box-sizing:border-box;gap:clamp(8px,1.5vw,24px);margin:0;padding:0 0 clamp(8px,1.5vh,16px);
+ border-bottom:1px solid #ffd16430;flex:0 0 auto;position:relative;z-index:25
+}
+.mort-app.tv-display[data-quiz-header=true] .quiz-game-header>.image-logo{width:clamp(120px,15vw,280px);max-width:100%;min-width:0;justify-self:start;margin:0}
+.quiz-header-context{display:grid;justify-items:center;text-align:center;min-width:0;gap:5px;color:#ffda61}
+.quiz-header-context>strong{font-size:clamp(20px,2.5vw,42px);line-height:1.1;font-weight:900;overflow-wrap:anywhere;text-transform:uppercase}
+.quiz-header-context>span{font-size:clamp(12px,1.15vw,21px);font-weight:800;letter-spacing:.11em;color:#fff0ce}
+.quiz-header-controls{display:flex;align-items:center;justify-content:flex-end;gap:clamp(8px,1.3vw,20px);min-width:0}
+.quiz-header-round{color:#ffda61;font-size:clamp(15px,1.5vw,26px);line-height:1.1;font-weight:900;white-space:nowrap}
+.mort-app .quiz-header-controls .mobile-countdown{width:clamp(44px,5.2vw,76px);height:clamp(44px,5.2vw,76px);flex:0 0 auto;margin:0}
+.mort-app .quiz-header-controls .host-menu{margin:0;flex:0 0 auto}
+.mort-app .quiz-header-controls .host-menu>summary{width:clamp(36px,3.4vw,50px);height:clamp(36px,3.4vw,50px);font-size:18px;border-radius:12px}
+.quiz-room-details{display:grid;gap:4px;width:100%;text-align:left;border-bottom:1px solid #eacb9350;padding:0 0 12px;margin:0 0 4px;color:#fff0ce}
+.quiz-room-details small{font-weight:800;font-size:11px;letter-spacing:.08em;color:#ffda61}
+.quiz-room-details strong{font-size:22px;letter-spacing:.13em}
+.quiz-room-details span{font-size:12px}
+@media(min-width:701px){
+ .mort-app.tv-display[data-quiz-header=true]{width:100%;max-width:none;min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;gap:clamp(6px,1vh,14px);padding:clamp(12px,2vh,26px) clamp(18px,3.6vw,76px)}
+ .mort-app.tv-display[data-quiz-header=true] .tv-content.host-focus{display:flex;flex:1 1 auto;min-width:0;min-height:0;width:100%;max-width:none;margin:0;align-self:stretch}
+ .mort-app.tv-display[data-quiz-header=true] .tv-main{display:flex;flex:1 1 auto;flex-direction:column;justify-content:center;min-height:0;min-width:0;width:100%;max-width:none;margin:0;padding:0}
+ .mort-app.tv-display[data-quiz-header=true] .quiz-stage.quiz-tv{width:100%;max-width:1600px;margin:auto}
+ .mort-app.tv-display[data-quiz-header=true] .quiz-stage.quiz-gamble{max-width:850px!important}
+}
+@media(max-width:700px){
+ .mort-app.tv-display[data-quiz-header=true] .tv-topbar.quiz-game-header{grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;min-height:0}
+ .mort-app.tv-display[data-quiz-header=true] .quiz-game-header>.image-logo{grid-column:1;grid-row:1;width:clamp(92px,26vw,154px)}
+ .quiz-header-controls{grid-column:2;grid-row:1;gap:7px}
+ .quiz-header-context{grid-column:1/-1;grid-row:2;gap:3px}
+ .quiz-header-context>strong{font-size:clamp(17px,4.7vw,25px)}
+ .quiz-header-context>span{font-size:11px}
+ .quiz-header-round{font-size:clamp(11px,3.1vw,16px)}
+ .mort-app .quiz-header-controls .mobile-countdown{width:38px;height:38px}
+ .mort-app .quiz-header-controls .host-menu>summary{width:32px;height:32px;font-size:15px}
+}
