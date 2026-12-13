@@ -1,13 +1,13 @@
 {
   "name": "mortplash-direct-upload",
-  "version": "6.8.2",
+  "version": "7.0.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22.13.0"
   },
   "scripts": {
-    "build": "node scripts/test-show-polish.mjs && node scripts/build.mjs",
+    "build": "node scripts/test-show-polish.mjs && node scripts/test-quiz-ui.mjs && node scripts/build.mjs",
     "check": "tsc --noEmit",
     "test:db": "node scripts/test-matchups.mjs && node scripts/test-bots.mjs && node scripts/test-round-reveal.mjs && node scripts/test-question-flow.mjs",
     "test:browser": "node scripts/test-browser.mjs && node scripts/test-question-browser.mjs",
@@ -28,6 +28,7 @@
     "test:host": "node scripts/test-unified-host-browser.mjs",
     "test:todo:db": "node scripts/test-todo-db.mjs",
     "test:todo:browser": "node scripts/test-todo-browser.mjs",
+    "test:quiz": "node scripts/test-quiz-ui.mjs",
     "test:show": "node scripts/test-show-polish.mjs",
     "test:sync": "node scripts/test-room-sync.mjs"
   },

@@ -1,5 +1,14 @@
 # Changelog
 
+## 7.0.0 – 2026-12-13
+
+- Replace five-round selection with Classic and Quiz; newly created games have three rounds. Existing rooms are preserved.
+- Quiz: five general knowledge, five random public-theme and five true/false questions, timed server-validated answers, speed bonus, premium scoring, varied bots and separate all-time highscores.
+- Share existing lobby, room codes, music, coin animations and theme roulette. Add a compressed illustrated General Mort1 intro.
+- Initial bilingual bank: 50 general, six per 20 public themes, 40 true/false (210 unique entries). The larger planned bank and full content verification remain outstanding.
+- Protect answer keys until reveal; no new Worker, database project, service or runtime dependency.
+- Rollback-only integration tests passed for Quiz lifecycle, permissions, scoring, bots and Classic regression; add UI checks to production build.
+
 ## 6.8.2 – 2026-12-13
 
 - Replace 13 flat English theme badges with generated illustrated artwork; preserve all original theme atlases.
