@@ -54,7 +54,7 @@ begin
 end;$$;
 
 create or replace function mortplash_private.quiz_advance(_code text) returns void language plpgsql set search_path='' as $$
-declare r mortplash_private.rooms%rowtype;q record;p record;now_ms bigint:=floor(extract(epoch from clock_timestamp())*1000)::bigint;
+declare r mortplash_private.rooms%rowtype;q record;bot record;now_ms bigint:=floor(extract(epoch from clock_timestamp())*1000)::bigint;
  duration bigint;elapsed bigint;choice integer;right_choice integer;next_ordinal integer;bot_delay bigint;
 begin
  select * into r from mortplash_private.rooms where code=_code for update;
@@ -66,12 +66,12 @@ begin
  elsif r.phase='write' then
   select s.option_order,b.correct into q from mortplash_private.quiz_schedule s join mortplash_private.quiz_questions b on b.id=s.question_id where s.room_code=_code and s.ordinal=r.active_matchup;
   right_choice:=array_position(q.option_order,q.correct)-1;
-  for p in select player.* from mortplash_private.players player where player.room_code=_code and player.is_bot and not exists(select 1 from mortplash_private.quiz_answers a where a.room_code=_code and a.ordinal=r.active_matchup and a.player_id=player.id) loop
-   bot_delay:=1800+(p.slot*1379+r.active_matchup*997)% (duration-2500);
+  for bot in select player.* from mortplash_private.players player where player.room_code=_code and player.is_bot and not exists(select 1 from mortplash_private.quiz_answers a where a.room_code=_code and a.ordinal=r.active_matchup and a.player_id=player.id) loop
+   bot_delay:=1800+(bot.slot*1379+r.active_matchup*997)% (duration-2500);
    if now_ms>=r.deadline-duration+bot_delay then
-    if random()<(.38+(p.slot%5)*.11) then choice:=right_choice;
+    if random()<(.38+(bot.slot%5)*.11) then choice:=right_choice;
     else select v into choice from generate_series(0,cardinality(q.option_order)-1) v where v<>right_choice order by random() limit 1;end if;
-    insert into mortplash_private.quiz_answers values(_code,r.active_matchup,p.id,choice,mortplash_private.quiz_award(choice=right_choice,bot_delay,duration,false)) on conflict do nothing;
+    insert into mortplash_private.quiz_answers values(_code,r.active_matchup,bot.id,choice,mortplash_private.quiz_award(choice=right_choice,bot_delay,duration,false)) on conflict do nothing;
    end if;
   end loop;
   if now_ms>=r.deadline or (select count(*) from mortplash_private.quiz_answers where room_code=_code and ordinal=r.active_matchup)>=(select count(*) from mortplash_private.players where room_code=_code) then
