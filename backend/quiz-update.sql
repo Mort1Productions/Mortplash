@@ -122,7 +122,7 @@ begin
 end;$$;
 
 -- Called only after the existing remix API verifies room membership or TV token.
-create or replace function mortplash_private.quiz_action(_request jsonb,_host text,_token text,_screen boolean) returns jsonb language plpgsql set search_path='' as $
+create or replace function mortplash_private.quiz_action(_request jsonb,_host text,_token text,_screen boolean) returns jsonb language plpgsql set search_path='' as $$
 #variable_conflict use_variable
 declare code text:=upper(_request->>'code');act text:=_request->>'action';r mortplash_private.rooms%rowtype;me mortplash_private.players%rowtype;q record;now_ms bigint:=floor(extract(epoch from clock_timestamp())*1000)::bigint;duration bigint;choice integer;aw integer;inserted integer;
 begin
