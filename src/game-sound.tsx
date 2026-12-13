@@ -18,7 +18,7 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
   const [enabled, setEnabled] = useState(() => { try { return !silent&&localStorage.getItem('mortplash-sound') !== 'off'; } catch { return !silent; } });
   const [armed, setArmed] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
-  const musicKey=tv?'mortplash-music-tv':'mortplash-music-phone';
+  const musicKey='mortplash-music-tv';
   const [musicChoice,setMusicChoice]=useState<string|null>(()=>{try{return localStorage.getItem(musicKey);}catch{return null;}});
   const musicEnabled=musicChoice!=='off';
 
@@ -48,6 +48,7 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
     } catch { if(mounted.current)setUnavailable(true); }
   }, [silent,tv]);
   useEffect(()=>{if(enabled&&!silent&&getShowAudioContext())void arm();},[enabled,silent,arm]);
+  useEffect(()=>{if(silent||!enabled||!visible||!musicEnabled)return;const id=setInterval(()=>{if(!document.hidden){retryLobbyMusic();retryStartMusic();}},3000);return()=>clearInterval(id);},[silent,enabled,visible,musicEnabled]);
   useEffect(() => {
     if (!enabled || armed || unavailable) return;
     const unlock = (event: Event) => { if ((event.target as Element)?.closest?.('[data-sound-toggle],[data-music-toggle]')) return; retryLobbyMusic();retryStartMusic();void arm(); };
@@ -72,11 +73,11 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
   const phase=state?.room.phase;
   const musicMode=preGame||!state||phase==='lobby'?'lobby':phase==='finished'||phase==='theme_roll'?null:['mini','mini_results'].includes(phase??'')||phase==='results'&&state.room.resultKind==='round'?'results':'writing';
   const sharedLobby=musicMode!==null;
-  useEffect(()=>{if(silent)return;setLobbyMusic(enabled&&visible&&musicEnabled&&sharedLobby,musicMode==='writing'?.075:musicMode==='results'?.105:.12,musicMode==='results'?'results':'lobby');},[enabled,visible,musicEnabled,musicMode,sharedLobby,retry,armed]);
+  useEffect(()=>{if(silent)return;setLobbyMusic(enabled&&visible&&musicEnabled&&sharedLobby,musicMode==='writing'?.075:musicMode==='results'?.105:.12,musicMode==='results'?'results':'lobby',!sharedLobby&&enabled&&visible&&musicEnabled);},[enabled,visible,musicEnabled,musicMode,sharedLobby,retry,armed]);
   const startKey=state?.room.phase==='theme_roll'?state.room.code+':'+state.room.deadline:null;
   useEffect(()=>{if(silent)return;setStartMusic(enabled&&visible&&musicEnabled?startKey:null,state?.room.deadline??0,state?.serverTime);},[startKey,enabled,visible,musicEnabled,retry,armed]);
   useEffect(()=>{if(silent)return;const owner=musicOwner.current;claimBackgroundMusic(owner);return()=>{queueMicrotask(()=>{if(!mounted.current)releaseBackgroundMusic(owner);});};},[]);
-  useEffect(()=>{music.current?.setMode(enabled&&armed&&visible&&musicEnabled&&!sharedLobby?musicMode:null);},[musicMode,state?.room.phase,state?.room.code,enabled,armed,visible,musicEnabled,retry]);
+  useEffect(()=>{if(phase!=='finished'||!enabled||!visible||!musicEnabled)music.current?.setMode(null);},[phase,state?.room.code,enabled,visible,musicEnabled]);
   useEffect(() => {
     if (silent || !state || !enabled || !armed || context.current?.state !== 'running' || document.hidden) return;
     const phase = state.room.phase;
@@ -134,7 +135,7 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
   },[tv,silent,enabled,armed,visible,rewardKey,startedAt]);
   useEffect(()=>{
     const play=(event:Event)=>{
-      const audio=context.current;if(silent||!enabled||!armed||!audio||audio.state!=='running'||document.hidden)return;
+      const audio=context.current;if(silent||!enabled||!armed||!audio||audio.state!=='running'||document.hidden||announcer.current?.active)return;
       const kind=(event as CustomEvent<{kind:string}>).detail.kind;
       const low=kind==='panser',oscillator=audio.createOscillator(),gain=audio.createGain(),start=audio.currentTime;
       oscillator.type=low?'triangle':'sine';oscillator.frequency.setValueAtTime(low?145:kind==='spinTick'?180:kind==='spinReveal'?1046:kind==='cat'?420:660,start);oscillator.frequency.exponentialRampToValueAtTime(low?45:kind==='cat'?250:900,start+.16);
