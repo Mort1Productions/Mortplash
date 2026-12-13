@@ -9,7 +9,7 @@ type Pending={voice:Voice;timer:ReturnType<typeof setTimeout>;fade?:ReturnType<t
 const playlist=[LOBBY_TRACK,'/music/mortplash-lobby-2.mp3'];
 const urls={results:'/music/question-mark-results.mp3',start:START_TRACK,fanfare:'/music/brass-winner.mp3'};
 const pool=new Map<string,HTMLAudioElement>();
-let index=0,duck=1,intent:Intent|null=null,current:Voice|null=null,pending:Pending|null=null;
+let index=0,duck=1,voiceDuck=false,rewardDuck=false,rewardTimer:ReturnType<typeof setTimeout>|null=null,intent:Intent|null=null,current:Voice|null=null,pending:Pending|null=null;
 let retryTimer:ReturnType<typeof setTimeout>|null=null,stopFade:ReturnType<typeof setInterval>|null=null;
 let lastError='',status='idle',fadeLength=650;
 let lastTime=0,lastProgress=0;
@@ -109,7 +109,9 @@ function stop(seconds=0){
  if(seconds>0&&!v.audio.paused){const from=v.audio.volume,at=performance.now();stopFade=setInterval(()=>{const p=Math.min(1,(performance.now()-at)/(seconds*1000));volume(v.audio,from*(1-p));if(p>=1){clearStop();v.audio.pause();}},40);}
  else v.audio.pause();
 }
-export function setLobbyDuck(active:boolean){duck=active?.25:1;if(current&&!pending&&!stopFade&&intent)volume(current.audio,level());}
+function updateDuck(){duck=Math.min(voiceDuck?.25:1,rewardDuck?.50:1);if(current&&!pending&&!stopFade&&intent)volume(current.audio,level());}
+export function setLobbyDuck(active:boolean){voiceDuck=active;updateDuck();}
+export function duckMusicForReward(ms:number){if(rewardTimer!==null)clearTimeout(rewardTimer);rewardDuck=true;updateDuck();rewardTimer=setTimeout(()=>{rewardTimer=null;rewardDuck=false;updateDuck();},ms);}
 export function lobbyTrack(){return pending?.voice.audio??current?.audio??get(playlist[index]);}
 export function lobbyMusicPlaying(){return !!intent&&!!current&&!current.audio.paused&&!current.audio.ended;}
 export function setLobbyMusic(active:boolean,level=.12,mode:'lobby'|'results'='lobby',fade=false){

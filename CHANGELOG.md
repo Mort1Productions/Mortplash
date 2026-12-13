@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.8.2 – 2026-12-13
+
+- Replace 13 flat English theme badges with generated illustrated artwork; preserve all original theme atlases.
+- Increase coin reward and explosion gain, improve quieter rewards, and duck music briefly during explosions without interrupting announcer ducking.
+- Let long mobile questions and answers scroll inside one viewport, reset scroll and stale input focus on scene changes, and preserve scrolling during ordinary state updates.
+- Reset document scrolling on host/TV transitions as well. Add deterministic artwork, ducking and scroll transition regression checks.
+
 ## 6.8.1 – 2026-12-13
 
 - Consolidate gameplay soundtrack playback across screens, preload reusable media, preserve the previous track until replacement playback starts, and recover timed-out or rejected playback.

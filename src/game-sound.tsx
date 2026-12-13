@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Music2, Music4, Volume2, VolumeX } from 'lucide-react';
 import { useLocale } from './locale';
 import type { State } from './game-types';
-import {setShowMusic,retryLobbyMusic,setLobbyDuck,preloadShowMusic,musicDiagnostics} from './lobby-music';
+import {setShowMusic,retryLobbyMusic,setLobbyDuck,preloadShowMusic,musicDiagnostics,duckMusicForReward} from './lobby-music';
 import {claimBackgroundMusic,releaseBackgroundMusic} from './background-music-owner';
 import {playShowCue,showEvent,showMusicMode} from './show-audio';
 import {playScoreReward} from './score-reward';
@@ -138,14 +138,14 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
   useEffect(()=>{if(!enabled||!visible||!armed||silent||!state||state.room.aborted){if(voicePending.current){voiceAttempts.current.delete(voicePending.current);voicePending.current='';}announcer.current?.stop();}},[enabled,visible,armed,silent,state?.room.code,state?.room.aborted]);
   useEffect(()=>{
     if(!tv||silent||!enabled||!armed||!visible||!endsAt||!state||state.room.aborted||!['results','mini_results'].includes(state.room.phase)||!state.players.some(p=>(p.resultGain??0)>0))return;
-    const timer=setTimeout(()=>{if(context.current?.state==='running'&&!document.hidden&&Date.now()<endsAt&&!exploded.current.has(endsAt)){exploded.current.add(endsAt);playCoinExplosion(context.current,announcer.current?.active?.35:1);}},Math.max(0,endsAt-1000-Date.now()));
+    const timer=setTimeout(()=>{if(context.current?.state==='running'&&!document.hidden&&Date.now()<endsAt&&!exploded.current.has(endsAt)){exploded.current.add(endsAt);duckMusicForReward(950);playCoinExplosion(context.current,announcer.current?.active?.7:1);}},Math.max(0,endsAt-1000-Date.now()));
     return()=>clearTimeout(timer);
   },[tv,silent,enabled,armed,visible,endsAt,state?.room.phase,state?.room.code]);
   const rewardKey=(state?.room.phase==='results'||state?.room.phase==='mini_results')&&!state.room.aborted&&((state.roundWinners??[]).some(p=>p.score>0)||state.players.some(p=>(p.resultGain??0)>0)||state.answers.some(a=>(a.votes??0)>0)||(state.mini?.scores??[]).some(p=>p.points>0))?`${state.room.code}:${state.room.round}:${state.room.phase}:${state.room.resultKind}:${state.room.questionNumber??''}`:'';
   useEffect(()=>{
     if(!tv||silent||!enabled||!armed||!visible||!rewardKey||!startedAt||!context.current)return;
     const gain=Math.max(0,...(state?.roundWinners??[]).map(p=>p.score),...(state?.players??[]).map(p=>p.resultGain??0),...(state?.answers??[]).map(a=>(a.votes??0)*100),...(state?.mini?.scores??[]).map(p=>p.points));
-    return playScoreReward(context.current,startedAt,COUNT_UP_MS,gain,announcer.current?.active?.35:1);
+    return playScoreReward(context.current,startedAt,COUNT_UP_MS,gain,announcer.current?.active?.7:1);
   },[tv,silent,enabled,armed,visible,rewardKey,startedAt]);
   useEffect(()=>{
     const play=(event:Event)=>{

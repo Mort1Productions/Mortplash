@@ -5,8 +5,8 @@ export function playScoreReward(audio:AudioContext,startedAt:number,duration:num
  if(elapsed>=duration||audio.state!=='running')return ()=>{};
  const origin=audio.currentTime-elapsed/1000;
  const bus=audio.createGain(), limiter=audio.createDynamicsCompressor();
- const intensity=Math.max(.35,Math.min(1,points/750));
- bus.gain.value=.65*intensity*level;limiter.threshold.value=-16;limiter.ratio.value=8;bus.connect(limiter);limiter.connect(audio.destination);
+ const intensity=Math.max(.7,Math.min(1,points/750));
+ bus.gain.value=1.45*intensity*level;limiter.threshold.value=-12;limiter.ratio.value=12;bus.connect(limiter);limiter.connect(audio.destination);
  const nodes=new Set<OscillatorNode>();let stopped=false;
  function note(f:number,offset:number,length:number,volume:number,type:OscillatorType='triangle',endHz?:number){
   const t=origin+offset;if(t<audio.currentTime)return;
@@ -26,7 +26,7 @@ export function playScoreReward(audio:AudioContext,startedAt:number,duration:num
  for(let i=0;i<count;i++){
   const t=coinArrival(i,count)*seconds;
   const f=261.63*Math.pow(2,scale[Math.floor(i*scale.length/count)]/12);
-  note(f,t,.12,.10+i*.002);note(f*2.01,t,.075,.035,'sine');note(f*3.14,t,.045,.018,'sine');
+  note(f,t,.15,.13+i*.002);note(f*2.01,t,.10,.06,'sine');note(f*3.14,t,.07,.028,'sine');
  }
  note(115,seconds,.38,.25,'sine',48);
  (points>=500?[261.63,329.63,392,523.25,659.25,783.99]:[261.63,392,523.25]).forEach((f,i)=>note(f,seconds+i*.025,.48,.072,'sawtooth'));
@@ -38,7 +38,7 @@ export function playScoreReward(audio:AudioContext,startedAt:number,duration:num
 
 // A single short metallic shower on the TV, not one sound per particle.
 export function playCoinExplosion(audio:AudioContext,level=1){
- const bus=audio.createGain(),limiter=audio.createDynamicsCompressor();bus.gain.value=.45*level;limiter.threshold.value=-18;bus.connect(limiter);limiter.connect(audio.destination);
- const now=audio.currentTime,tones=14;let remaining=tones;
- for(let i=0;i<tones;i++){const osc=audio.createOscillator(),gain=audio.createGain(),at=now+i*.026,duration=.19+(i%4)*.035;osc.type=i%3?'sine':'triangle';osc.frequency.setValueAtTime([1320,1760,2200,2637,3136,3951][i%6],at);gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.06,at+.006);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);osc.connect(gain);gain.connect(bus);osc.start(at);osc.stop(at+duration+.015);osc.onended=()=>{osc.disconnect();gain.disconnect();if(--remaining===0){bus.disconnect();limiter.disconnect();}};}
+ const bus=audio.createGain(),limiter=audio.createDynamicsCompressor();bus.gain.value=1.25*level;limiter.threshold.value=-12;limiter.ratio.value=12;bus.connect(limiter);limiter.connect(audio.destination);
+ const now=audio.currentTime,tones=18;let remaining=tones;
+ for(let i=0;i<tones;i++){const osc=audio.createOscillator(),gain=audio.createGain(),at=now+i*.026,duration=.19+(i%4)*.035;osc.type=i%3?'sine':'triangle';osc.frequency.setValueAtTime([1320,1760,2200,2637,3136,3951][i%6],at);gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.09,at+.006);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);osc.connect(gain);gain.connect(bus);osc.start(at);osc.stop(at+duration+.015);osc.onended=()=>{osc.disconnect();gain.disconnect();if(--remaining===0){bus.disconnect();limiter.disconnect();}};}
 }

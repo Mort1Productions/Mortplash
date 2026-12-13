@@ -60,3 +60,6 @@ Use the English illustrated theme editions throughout the interface, including t
 - Coin reward audio must be once per results transition, not once per player/particle. Bound particle counts and respect reduced motion.
 
 - Audio reliability: all gameplay soundtrack scenes go through the persistent soundtrack controller. Keep the outgoing track until the incoming play promise succeeds, time out pending playback, ignore stale async completions, and exercise rejection, stalling, rapid transitions and one-shot fanfare in deterministic tests. The opt-in audioDebug panel is local-only and must not expose credentials.
+
+- Theme artwork: use generated illustrated assets for new theme logos, matching the glossy gameshow style; keep original atlases. Do not use flat programmatic replacements.
+- Mobile: readable text takes priority over forcing everything into one viewport. Keep background fixed; allow internal vertical scrolling as needed, reset scroll on scene identity changes (not state polling), and avoid overlapping player/result viewport locks.

@@ -1,5 +1,4 @@
 import {useRoomSync} from './use-room-sync';
-import {useResultViewport} from './result-viewport';
 import {MobileCountdown} from './mobile-countdown';
 import {navigate} from "./navigation";
 import {GameStart} from './game-start';
@@ -24,7 +23,7 @@ import {WordHub} from './word-hub';
 import {RoundBrand} from './round-title';
 import {SharedMini} from './shared-mini';
 import {SpecialStage} from './special-stage';
-import {useRoundViewport} from './round-viewport';
+import {useRoundViewport,useScreenScrollReset} from './round-viewport';
 import {StudioBackdrop} from './studio-backdrop';
 import { MiniBreak } from './party-minigames';
 import { CatBreak, questionTheme, nextStage } from './question-scene';
@@ -54,7 +53,9 @@ export default function Game({ initialHost = false, embeddedHost = false }: { in
   const voteInFlight=useRef(false);
   const inFlight = useRef(false), lastRound = useRef(""), lastVote = useRef("");
   const presentation=useRoundPresentation(game),g=presentation.state;
-  useRoundViewport(!initialHost&&!embeddedHost&&view==='room'&&!!g);
+  const mobileScreenKey=[code,g?.room.phase,g?.room.round,g?.room.resultKind,g?.room.questionNumber,g?.room.questionOrdinal,g?.matchup?.id,g?.mini?.start].join(':');
+  useRoundViewport(!initialHost&&!embeddedHost&&view==='room'&&!!g,mobileScreenKey);
+  useScreenScrollReset(initialHost&&!embeddedHost&&view==='room'&&!!g,mobileScreenKey,'.mort-app .mobile-shell');
   const sound = useGameSound(g,{preGame:view!=='room',silent:!initialHost||embeddedHost});
   function token(c: string) { try { return localStorage.getItem("mortplash-" + c) || ""; } catch { return ""; } }
   async function api<T = { token?: string; code: string; nickname?: string; avatarId?: number }>(action?: string, data: Record<string, unknown> = {}, room = code): Promise<T> {
@@ -99,10 +100,8 @@ export default function Game({ initialHost = false, embeddedHost = false }: { in
   }
   async function action(name: string, data: Record<string, unknown> = {}) { await perform(async () => { try { await api(name, { expectedRound: game?.room.round, matchupId: name === "answer" ? game?.me?.matchupId : game?.matchup?.id, ...data }); if(name==='vote')setSelected(null); } finally { await refresh(); } }); }
   async function share() { const url = location.origin + "/play?room=" + code; try { if (navigator.share) await navigator.share({ title: "Mortplash", text: t("Romkode: ","Room code: ") + code, url }); else { await navigator.clipboard.writeText(url); setToast(t("Invitasjonslenke kopiert","Invite link copied")); } } catch (e) { if (!(e instanceof Error && e.name === "AbortError")) setToast(t("Romkode: ","Room code: ") + code); } }
-  useEffect(()=>{ if(g) window.scrollTo(0,0); },[code,g?.room.phase,g?.room.round,g?.matchup?.id]);
   const seconds = g?.room.deadline ? Math.max(0, Math.ceil((g.room.deadline - now - offset) / 1000)) : 0;
   const canVote = g?.room.matchupMode ? !!g.matchup?.canVote : !!g?.me;
-  useResultViewport(!initialHost&&!embeddedHost&&view==='room'&&g?.room.phase==='results');
   const compactPlayer=view==='room'&&!!g&&!['lobby','theme_roll'].includes(g.room.phase);
   const voteTotal = g?.stats.eligibleVoters ?? g?.stats.players ?? 0;
   return <main className={"mort-app"+(initialHost?' host-controller':'')+(view==='entry'&&!initialHost?' player-entry':'')} data-round={view === 'room' ? g?.room.round || 0 : 0} data-phase={view==='room' ? g?.room.phase : undefined} data-result-kind={g?.room.resultKind} data-question={g?.room.questionOrdinal??0} style={questionTheme(view==='room'?g:null)}>{initialHost&&!embeddedHost&&g?.room.phase==='theme_roll'&&<GameStart state={g}/>}<StudioBackdrop state={view==='room'?g:null} lights={initialHost&&!embeddedHost}/><div className="ambient-gradient" aria-hidden="true"/><div className="mobile-shell">
