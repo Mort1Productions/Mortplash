@@ -1,5 +1,5 @@
 import {createPortal} from 'react-dom';
-import {useEffect,useState,useId,type CSSProperties} from 'react';
+import {useEffect,useState,useId,useRef,type CSSProperties} from 'react';
 import atlas from './logo-atlas.json';
 import bounds from './logo-bounds.json';
 import {Swords,Users,PenLine,Link,PackageSearch,Undo2,MessageCircle,Layers} from 'lucide-react';
@@ -31,8 +31,9 @@ export function RoundTitle({kind='duel',nb=false,small=false}:{kind?:string;nb?:
 export function RoundLabel({kind='duel',nb=true}:{kind?:string;nb?:boolean}){const icons:Record<string,typeof Swords>={duel:Swords,all:Users,rewrite:PenLine,partners:Link,smuggle:PackageSearch,comeback:Undo2,reverse:MessageCircle,finale:Layers};const Icon=icons[kind]??Swords;return <span className="round-label"><Icon size={18} aria-hidden="true"/><span>{(ROUND_TITLES[kind]??ROUND_TITLES.duel)[1]}</span></span>;}
 export function RoundBrand({state,presentationOnly=false}:{state:State;presentationOnly?:boolean}){
  const kind=state.room.roundKind??(state.room.finalRound?'finale':'duel'),nb=false;
- const [intro,setIntro]=useState(true);
- useEffect(()=>{setIntro(true);const id=setTimeout(()=>setIntro(false),3000);return()=>clearTimeout(id);},[state.room.code,state.room.round,kind]);
+ const key=state.room.code+':'+state.room.round+':'+kind,eligible=state.room.remixMode&&['write','setup'].includes(state.room.phase);
+ const seen=useRef(''),[intro,setIntro]=useState(false);
+ useEffect(()=>{if(!eligible){setIntro(false);return;}if(seen.current===key)return;seen.current=key;setIntro(true);const id=setTimeout(()=>setIntro(false),3500);return()=>clearTimeout(id);},[eligible,key]);
  if(!state.room.remixMode||state.room.phase==='lobby')return null;
- return <>{!presentationOnly&&<RoundLabel kind={kind} nb={nb}/>} {intro&&['write','setup'].includes(state.room.phase)&&createPortal(<div className="round-brand-intro" key={kind+state.room.round} role="status"><span className="intro-orbit"/><RoundTitle kind={kind} nb={nb}/></div>,document.body)}</>;
+ return <>{!presentationOnly&&<RoundLabel kind={kind} nb={nb}/>} {intro&&['write','setup'].includes(state.room.phase)&&createPortal(<div className="round-brand-intro" key={kind+state.room.round} role="status"><span className="round-announcement-number">ROUND {state.room.round}</span><RoundTitle kind={kind} nb={nb}/></div>,document.body)}</>;
 }
