@@ -23,7 +23,7 @@ import {WordHub} from './word-hub';
 import {RoundBrand} from './round-title';
 import {SharedMini} from './shared-mini';
 import {SpecialStage} from './special-stage';
-import {useRoundViewport} from './round-viewport';
+import {useRoundViewport,useScreenScrollReset} from './round-viewport';
 import {StudioBackdrop} from './studio-backdrop';
 import { MiniBreak } from './party-minigames';
 import { CatBreak, questionTheme, nextStage } from './question-scene';
@@ -55,6 +55,7 @@ export default function Game({ initialHost = false, embeddedHost = false }: { in
   const presentation=useRoundPresentation(game),g=presentation.state;
   const mobileScreenKey=[code,g?.room.phase,g?.room.round,g?.room.resultKind,g?.room.questionNumber,g?.room.questionOrdinal,g?.matchup?.id,g?.mini?.start].join(':');
   useRoundViewport(!initialHost&&!embeddedHost&&view==='room'&&!!g,mobileScreenKey);
+  useScreenScrollReset(initialHost&&!embeddedHost&&view==='room'&&!!g,mobileScreenKey,'.mort-app .mobile-shell');
   const sound = useGameSound(g,{preGame:view!=='room',silent:!initialHost||embeddedHost});
   function token(c: string) { try { return localStorage.getItem("mortplash-" + c) || ""; } catch { return ""; } }
   async function api<T = { token?: string; code: string; nickname?: string; avatarId?: number }>(action?: string, data: Record<string, unknown> = {}, room = code): Promise<T> {
