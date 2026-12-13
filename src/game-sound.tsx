@@ -25,7 +25,7 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
   const stateListener=useRef<(()=>void)|null>(null);
   const suspendTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),mounted=useRef(true);
   const announcer=useRef<Announcer|null>(null);
-  const showPlayed=useRef(new Set<string>()), previous=useRef<{code:string;phase:string;round:number;players:number;answers:number;votes:number}|null>(null);
+  const showPlayed=useRef(new Set<string>()),voicePending=useRef(''),voiceAttempts=useRef(new Map<string,number>()),currentVoiceEvent=useRef(''),[voiceRetry,setVoiceRetry]=useState(0), previous=useRef<{code:string;phase:string;round:number;players:number;answers:number;votes:number}|null>(null);
   const exploded=useRef(new Set<number>());
   const played = useRef(new Set<string>()),musicOwner=useRef(Symbol('game-audio'));
   const arm = useCallback(async () => {
@@ -113,9 +113,16 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
     });
   }, [state?.room.code, state?.room.round, state?.room.phase, state?.matchup?.id, state?.room.resultKind,state?.room.questionNumber, enabled, armed]);
   useEffect(()=>{
-    if(!tv||silent||!state||!enabled||!armed||!visible||context.current?.state!=='running')return;
+    if(!tv||silent||!state||state.room.aborted||!enabled||!armed||!visible||context.current?.state!=='running')return;
     const audio=context.current,r=state.room,event=showEvent(state),seen=showPlayed.current;
-    if(event&&!seen.has(event.key)){seen.add(event.key);if(!event.clip&&(r.phase!=='finished'||!musicEnabled))playShowCue(audio,event.cue);if(event.clip)announcer.current?.play(event.clip);}
+    currentVoiceEvent.current=event?.key??'';
+    if(event&&!seen.has(event.key)){
+      if(!event.clip){seen.add(event.key);if(r.phase!=='finished'||!musicEnabled)playShowCue(audio,event.cue);}
+      else if(announcer.current&&voicePending.current!==event.key&&(voiceAttempts.current.get(event.key)??0)<2){
+        const key=event.key;voicePending.current=key;voiceAttempts.current.set(key,(voiceAttempts.current.get(key)??0)+1);
+        void announcer.current.play(event.clip).then(ok=>{if(voicePending.current===key)voicePending.current='';if(ok)seen.add(key);else if(mounted.current&&currentVoiceEvent.current===key)setVoiceRetry(n=>n+1);});
+      }
+    }
     const before=previous.current,after={code:r.code,phase:r.phase,round:r.round,players:state.stats.players,answers:state.stats.answers,votes:state.stats.votes};
     previous.current=after;
     if(before&&before.code===after.code&&before.phase===after.phase&&before.round===after.round){
@@ -126,8 +133,8 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
     const offset=state.serverTime-Date.now(),timerKey=r.code+':'+r.round+':'+r.phase+':'+r.deadline;
     const tick=()=>{if(document.hidden||audio.state!=='running'||announcer.current?.active)return;const seconds=Math.ceil((r.deadline!-Date.now()-offset)/1000);if(seconds<0||seconds>5)return;const k=timerKey+':'+seconds;if(seen.has(k))return;seen.add(k);playShowCue(audio,seconds===0?'timeout':'tick');};
     tick();const timer=setInterval(tick,150);return()=>clearInterval(timer);
-  },[tv,silent,state,enabled,armed,visible,musicEnabled]);
-  useEffect(()=>{if(!enabled||!visible||silent||!state||state.room.aborted)announcer.current?.stop();},[enabled,visible,silent,state?.room.code,state?.room.aborted]);
+  },[tv,silent,state,enabled,armed,visible,musicEnabled,voiceRetry]);
+  useEffect(()=>{if(!enabled||!visible||silent||!state||state.room.aborted){if(voicePending.current){voiceAttempts.current.delete(voicePending.current);voicePending.current='';}announcer.current?.stop();}},[enabled,visible,silent,state?.room.code,state?.room.aborted]);
   useEffect(()=>{
     if(!tv||silent||!enabled||!armed||!visible||!endsAt||!state||state.room.aborted||!['results','mini_results'].includes(state.room.phase)||!state.players.some(p=>(p.resultGain??0)>0))return;
     const timer=setTimeout(()=>{if(context.current?.state==='running'&&!document.hidden&&Date.now()<endsAt&&!exploded.current.has(endsAt)){exploded.current.add(endsAt);playCoinExplosion(context.current,announcer.current?.active?.35:1);}},Math.max(0,endsAt-1000-Date.now()));
