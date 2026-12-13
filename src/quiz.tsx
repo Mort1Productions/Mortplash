@@ -1,18 +1,18 @@
 import {useState} from 'react';
-import {State} from './game-types';
+import type {State} from './game-types';
 import {ThemeSpin} from './theme-spin';
 import {ThemeBadge,themeName} from './theme-picker';
 import {MobileCountdown} from './mobile-countdown';
 import {CountUp} from './round-presentation';
 import {CoinBurst,CoinExplosion,Mortcoin} from './mortcoins';
 import {Scoreboard,WinnerCelebration,Highscores} from './round-ui';
-import {Brain,MessageSquareQuote,Check,X,Shield} from 'lucide-react';
+import {Brain,MessageCircle,Check,X} from 'lucide-react';
 import './quiz.css';
 
 export type GameMode='classic'|'quiz';
 export const quizThemeIds=Array.from({length:21},(_,i)=>'t'+i).filter(id=>id!=='t19');
 export function GameModePicker({value,onChange,disabled=false}:{value:GameMode;onChange:(v:GameMode)=>void;disabled?:boolean}){
- return <div className="quiz-game-picker"><span className="field-label">SELECT GAME</span><div className="quiz-game-options">{(['classic','quiz'] as const).map(mode=><button key={mode} type="button" disabled={disabled} className={value===mode?'selected':''} aria-pressed={value===mode} onClick={()=>onChange(mode)}>{mode==='classic'?<MessageSquareQuote size={27}/>:<Brain size={27}/>}<strong>{mode==='classic'?'CLASSIC':'QUIZ'}</strong><small>3 rounds</small></button>)}</div></div>;
+ return <div className="quiz-game-picker"><span className="field-label">SELECT GAME</span><div className="quiz-game-options">{(['classic','quiz'] as const).map(mode=><button key={mode} type="button" disabled={disabled} className={value===mode?'selected':''} aria-pressed={value===mode} onClick={()=>onChange(mode)}>{mode==='classic'?<MessageCircle size={27}/>:<Brain size={27}/>}<strong>{mode==='classic'?'CLASSIC':'QUIZ'}</strong><small>3 rounds</small></button>)}</div></div>;
 }
 export function QuizRoundName({state}:{state:State}){return <span>{state.room.round===1?'GENERAL KNOWLEDGE':state.room.round===2?(themeName(state.room.theme)||'THEME SPIN'):'TRUE OR FALSE'}</span>;}
 export function QuizIntro({state,tv=false}:{state:State;tv?:boolean}){
