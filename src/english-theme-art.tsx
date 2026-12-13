@@ -41,10 +41,10 @@ export function EnglishThemeArt({id,name}:{id:string;name:string}){
  if(!d)return null;
  const [dark,mid,light]=d.colors,max=Math.max(...d.lines.map(l=>l.length)),font=Math.min(64,440/(max*.63));
  return <svg className="theme-logo" data-theme-art="en" data-theme={id} viewBox="0 0 600 320" role="img" aria-label={name} preserveAspectRatio="xMidYMid meet">
-  <defs><linearGradient id={uid+'bg'} x1="0" y1="0" x2="1" y2="1"><stop stopColor={mid}/><stop offset="1" stopColor={dark}/></linearGradient><linearGradient id={uid+'text'} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff8d3"/><stop offset=".6" stopColor={light}/><stop offset="1" stopColor="#ce9850"/></linearGradient></defs>
+  <defs><clipPath id={uid+'card'}><path d="M23 48 61 26h478l38 22 7 28v169l-7 27-38 22H61l-38-22-7-27V76Z"/></clipPath><linearGradient id={uid+'bg'} x1="0" y1="0" x2="1" y2="1"><stop stopColor={mid}/><stop offset="1" stopColor={dark}/></linearGradient><linearGradient id={uid+'text'} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff8d3"/><stop offset=".6" stopColor={light}/><stop offset="1" stopColor="#ce9850"/></linearGradient></defs>
   <path d="M23 36 54 14h492l31 22 17 31v186l-17 31-31 22H54l-31-22-17-31V67Z" fill={dark} stroke="#29152b" strokeWidth="10" strokeLinejoin="round"/>
   <path d="M23 48 61 26h478l38 22 7 28v169l-7 27-38 22H61l-38-22-7-27V76Z" fill={'url(#'+uid+'bg)'} stroke={light} strokeWidth="3" strokeLinejoin="round"/>
-  {Array.from({length:16},(_,i)=><path key={i} d={'M300 160 L'+(300+410*Math.cos(i*Math.PI/8-.05))+' '+(160+410*Math.sin(i*Math.PI/8-.05))+' L'+(300+410*Math.cos(i*Math.PI/8+.05))+' '+(160+410*Math.sin(i*Math.PI/8+.05))+'Z'} fill={light} opacity=".06" clipPath={undefined}/>)}
+  {Array.from({length:16},(_,i)=><path key={i} d={'M300 160 L'+(300+410*Math.cos(i*Math.PI/8-.05))+' '+(160+410*Math.sin(i*Math.PI/8-.05))+' L'+(300+410*Math.cos(i*Math.PI/8+.05))+' '+(160+410*Math.sin(i*Math.PI/8+.05))+'Z'} fill={light} opacity=".06" clipPath={'url(#'+uid+'card)'}/>)}
   <path d="M38 48h524v224H38Z" fill="none" stroke={light} strokeOpacity=".28" strokeWidth="1.5"/>
   <circle cx="116" cy="160" r="91" fill={dark} stroke={light} strokeOpacity=".65" strokeWidth="3"/>
   <g transform="translate(37 81) scale(.84)" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round"><Emblem id={id}/></g>
