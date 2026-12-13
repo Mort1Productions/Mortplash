@@ -1,5 +1,13 @@
 # Changelog
 
+## 7.4.0 – 2026-12-13
+
+- Six optional Quiz modifiers: Double or Nothing, Mystery Question, Closest Wins, Answer Streaks, Underdog and Final Gamble. Enable/disable each in the lobby; new clients default to all six, existing rooms remain compatible.
+- Server validates one double per player, uses a nonnegative balance floor, pays 2x mystery, 100/250 streak milestones, 500 underdog bonus when at least 1,000 behind, 300/200/100 closest prizes with shared tied ranks, and a private 15-second wager window before question 15 (maximum 30%; normal correct-answer points plus wager; missed or wrong answer loses wager).
+- Keep three rounds and 15 questions. Numeric guesses replace one themed question; add twelve bilingual numeric prompts with unseen-first rotation. No target or other guesses/wagers before reveal.
+- TV and phone special banners, numeric input, wager controls, signed score count-ups. Existing reward timeline drives coins; loss-only results use a descending cue at score settlement, not a coin shower. Streak milestones are passive and may stack; special question types and double do not overlap.
+- Rollback-only protected API regression tests for all six modifiers and original modes; UI/phase-audio assertions in Cloudflare build. Apply backend/quiz-modifiers-740.sql before publishing.
+
 ## 7.3.0 – 2026-12-13
 
 - Desktop/TV Quiz uses the entire stage, with larger questions, choices, countdown, logo, scores and avatars.

@@ -9,7 +9,7 @@ async function load(entry){
  const code=(await build({entryPoints:[entry],bundle:true,write:false,format:'cjs',platform:'node',packages:'external',jsx:'automatic',loader:{'.css':'empty'},define:{'import.meta.env':'{}'}})).outputFiles[0].text;
  const mod={exports:{}};new Function('require','module','exports',code)(require,mod,mod.exports);return mod.exports;
 }
-const {GameModePicker,QuizStage,QuizIntro,quizThemeIds}=await load('src/quiz.tsx');
+const {GameModePicker,QuizStage,QuizIntro,QuizModifiers,QUIZ_MODIFIERS,quizThemeIds}=await load('src/quiz.tsx');
 const pick=renderToStaticMarkup(createElement(GameModePicker,{value:'quiz',onChange(){}}));
 assert.match(pick,/CLASSIC/);assert.match(pick,/QUIZ/);assert.doesNotMatch(pick,/5 rounds/);
 assert.equal(quizThemeIds.length,20);assert.ok(!quizThemeIds.includes('t19'));
@@ -36,3 +36,16 @@ for(const points of [10,100,950,10000]){const n=timing.coinCount(points),arr=Arr
 const bank=await readFile('backend/quiz-seed.sql','utf8');assert.ok(!bank.includes("('t19-"));assert.equal((bank.match(/^\('/gm)||[]).length,210);
 const audio=await load('src/show-audio.ts');assert.equal(audio.showEvent(base).key,'TEST:1:quiz-question:1');assert.equal(audio.showEvent({...base,room:{...base.room,phase:'results'}}).cue,'reveal');
 console.log('PASS: Quiz picker, 20 public themes, round intro asset, answer options, locked answer, correct reveal and audio cues.');
+
+const modifierMenu=renderToStaticMarkup(createElement(QuizModifiers,{value:[...QUIZ_MODIFIERS],onChange(){}}));
+assert.equal(QUIZ_MODIFIERS.length,6);
+for(const name of ['Double or Nothing','Mystery Question','Closest Wins','Answer Streaks','Underdog','Final Gamble'])assert.match(modifierMenu,new RegExp(name));
+const mystery=markup({...base,quiz:{...base.quiz,kind:'mystery'}});assert.match(mystery,/MYSTERY QUESTION/);
+const double=markup({...base,quiz:{...base.quiz,kind:'normal',doubleAvailable:true,streakEnabled:true,streak:2}});assert.match(double,/DOUBLE OR NOTHING/);assert.match(double,/STREAK/);
+const guess=markup({...base,quiz:{...base.quiz,kind:'closest',options:[]}});assert.match(guess,/LOCK GUESS/);assert.doesNotMatch(guess,/quiz-option-0/);
+const closestResult=markup({...resultState,quiz:{...resultState.quiz,kind:'closest',options:[],target:42195,guesses:[{name:'Mort',guess:42000,points:300}]}},{tv:true,seconds:8});assert.match(closestResult,/42,195/);assert.doesNotMatch(closestResult,/\+300/);
+const setup={...base,room:{...base.room,phase:'setup',round:3,questionNumber:5,prompt:null},quiz:{ordinal:15,kind:'gamble',options:[],selected:null,duration:15,wagerMax:300,wager:null}};
+assert.match(markup(setup),/LOCK WAGER/);assert.match(markup(setup,{tv:true}),/wagers locked/);assert.doesNotMatch(markup(setup),/Mercury/);
+assert.equal(audio.showEvent(setup).key,'TEST:3:quiz-wager:5');assert.equal(audio.showEvent({...base,quiz:{...base.quiz,kind:'mystery'}}).cue,'round');
+const loss=markup({...resultState,players:[{...base.players[0],score:200,resultGain:-300}]},{seconds:4});assert.match(loss,/MORTCOINS LOST/);assert.match(loss,/data-final="-300"/);
+console.log('PASS: six Quiz modifier controls, numeric reveal, private wager stage, loss display and phase-bound audio cues.');

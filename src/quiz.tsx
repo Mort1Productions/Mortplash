@@ -5,11 +5,16 @@ import {ThemeSpin} from './theme-spin';
 import {ThemeBadge,themeName} from './theme-picker';
 import {MobileCountdown} from './mobile-countdown';
 import {Scoreboard,WinnerCelebration,Highscores,MobileCoinReward,TvCoinReward} from './round-ui';
-import {Brain,MessageCircle,Check,X} from 'lucide-react';
+import {Brain,MessageCircle,Check,Flame,Zap,Target,Shield,Crown,Coins} from 'lucide-react';
 import {rewardStart,isRewardScene} from './mortcoin-timing';
 import './quiz.css';
 
 export type GameMode='classic'|'quiz';
+export const QUIZ_MODIFIERS=['double','mystery','closest','streak','underdog','gamble'] as const;
+const MODS=[['double','Double or Nothing','Once per game'],['mystery','Mystery Question','Double points'],['closest','Closest Wins','Numerical estimate'],['streak','Answer Streaks','3 and 5 correct'],['underdog','Underdog','Comeback bonus'],['gamble','Final Gamble','Wager up to 30%']] as const;
+export function QuizModifiers({value,onChange,disabled=false}:{value:string[];onChange:(v:string[])=>void;disabled?:boolean}){
+ return <details className="quiz-modifiers"><summary>QUIZ MODIFIERS · {value.length}/6</summary><div className="quiz-mod-grid">{MODS.map(([id,name,desc])=><label key={id} className="quiz-mod-option"><input type="checkbox" checked={value.includes(id)} disabled={disabled} onChange={e=>onChange(e.target.checked?[...value,id]:value.filter(v=>v!==id))}/><span><strong>{name}</strong><small>{desc}</small></span></label>)}</div></details>;
+}
 export const quizThemeIds=Array.from({length:21},(_,i)=>'t'+i).filter(id=>id!=='t19');
 export function GameModePicker({value,onChange,disabled=false}:{value:GameMode;onChange:(v:GameMode)=>void;disabled?:boolean}){
  return <div className="quiz-game-picker"><span className="field-label">SELECT GAME</span><div className="quiz-game-options">{(['classic','quiz'] as const).map(mode=><button key={mode} type="button" disabled={disabled} className={value===mode?'selected':''} aria-pressed={value===mode} onClick={()=>onChange(mode)}>{mode==='classic'?<MessageCircle size={27}/>:<Brain size={27}/>}<strong>{mode==='classic'?'CLASSIC':'QUIZ'}</strong><small>3 rounds</small></button>)}</div></div>;
@@ -21,24 +26,31 @@ export function QuizIntro({state,tv=false}:{state:State;tv?:boolean}){
  const scene=<section className={'quiz-intro '+(tv?'quiz-intro-tv':'')} role="status"><small>ROUND {state.room.round}</small><img className="quiz-round-art" src={state.room.round===1?"/quiz/general-knowledge.webp":"/quiz/true-or-false.webp"} alt={state.room.round===1?"General Knowledge":"True or False"}/></section>;
  return tv?createPortal(scene,document.body):scene;
 }
-export function QuizStage({state,seconds,startedAt,endsAt,tv=false,compact=!tv,busy=false,submit}:{state:State;seconds:number;startedAt:number;endsAt:number;tv?:boolean;compact?:boolean;busy?:boolean;submit?:(ordinal:number,choice:number)=>Promise<void>}){
- const q=state.quiz,phase=state.room.phase,me=state.players.find(p=>p.id===state.me?.id),[pending,setPending]=useState<number|null>(null),submitting=useRef(false);
+export function QuizStage({state,seconds,startedAt,endsAt,tv=false,compact=!tv,busy=false,submit,wagerSubmit}:{state:State;seconds:number;startedAt:number;endsAt:number;tv?:boolean;compact?:boolean;busy?:boolean;submit?:(ordinal:number,answer:{choice?:number;guess?:string;double?:boolean})=>Promise<void>;wagerSubmit?:(ordinal:number,wager:number)=>Promise<void>}){
+ const q=state.quiz,phase=state.room.phase,me=state.players.find(p=>p.id===state.me?.id),[pending,setPending]=useState<number|null>(null),[double,setDouble]=useState(false),[guess,setGuess]=useState(''),[wager,setWager]=useState(0),submitting=useRef(false);
  if(phase==='theme_roll')return <QuizIntro state={state} tv={tv}/>;
  if(phase==='finished')return <section className="quiz-stage quiz-finished"><WinnerCelebration state={state}/><Scoreboard state={state}/><Highscores state={state}/></section>;
  if(!q)return null;
- const revealed=phase==='results',choice=q.selected??pending;
+ const revealed=phase==='results',choice=q.selected??pending,kind=q.kind??'normal',locked=choice!=null,disabled=tv||revealed||busy||!state.me||locked||seconds===0;
+ const special=kind==='mystery'?{title:'MYSTERY QUESTION',text:'Double Mortcoins for a correct answer',Icon:Zap}:kind==='closest'?{title:'CLOSEST WINS',text:'Closest guesses earn 300 / 200 / 100',Icon:Target}:kind==='underdog'?{title:'UNDERDOG BONUS',text:'Eligible last-place players can earn 500 extra',Icon:Shield}:kind==='gamble'?{title:'FINAL GAMBLE',text:'True or False · Your wager is at stake',Icon:Crown}:null;
+ const send=async(answer:{choice?:number;guess?:string;double?:boolean})=>{if(!submit||submitting.current||disabled)return;submitting.current=true;setPending(answer.choice??0);try{await submit(q.ordinal,answer);}finally{submitting.current=false;setPending(null);}};
+ if(phase==='setup'&&kind==='gamble'){
+  const max=q.wagerMax??0,amount=Math.min(max,wager);
+  return <section className={'quiz-stage quiz-gamble '+(tv?'quiz-tv':'quiz-phone')}><div className="quiz-special quiz-special-gamble"><Crown/><strong>FINAL GAMBLE</strong></div><div className="quiz-meta"><span>QUESTION 5/5</span><MobileCountdown seconds={seconds} duration={q.duration}/></div><h2>TRUE OR FALSE</h2><p>Wager up to 30% of your Mortcoins before the question is revealed.</p>{tv||!state.me?<p className="quiz-progress">{q.wagersReady??0}/{state.stats.players} wagers locked</p>:q.wager!=null?<div className="quiz-wager-amount">Wager locked: {q.wager.toLocaleString('en-US')}</div>:<div className="quiz-wager-controls"><strong className="quiz-wager-amount">{amount.toLocaleString('en-US')} Mortcoins</strong><input type="range" aria-label="Wager amount" min={0} max={max} step={1} value={amount} disabled={busy||seconds===0} onChange={e=>setWager(Number(e.target.value))}/><div className="quiz-wager-presets">{[0,.1,.2,.3].map(p=><button type="button" className="button secondary" key={p} disabled={busy||seconds===0} onClick={()=>setWager(Math.min(max,Math.floor((me?.score??0)*p)))}>{Math.round(p*100)}%</button>)}</div><button className="button primary" disabled={busy||seconds===0} onClick={()=>void wagerSubmit?.(q.ordinal,amount)}>LOCK WAGER</button></div>}</section>;
+ }
  if(revealed&&isRewardScene(seconds))return tv?<TvCoinReward state={state} startedAt={rewardStart(startedAt,endsAt,true)} endsAt={endsAt} compact={compact}/>:<MobileCoinReward state={state} startedAt={rewardStart(startedAt,endsAt,true)} endsAt={endsAt}/>;
- return <section className={'quiz-stage '+(tv?'quiz-tv':'quiz-phone')} data-quiz-phase={phase}>
+ return <section className={'quiz-stage '+(tv?'quiz-tv':'quiz-phone')} data-quiz-phase={phase} data-quiz-kind={kind}>
   <div className="quiz-meta"><span>QUESTION {state.room.questionNumber}/5</span>{!revealed&&<MobileCountdown seconds={seconds} duration={q.duration}/>}</div>
   <h3 className="quiz-round-name"><QuizRoundName state={state}/></h3>
+  {special&&<div className={'quiz-special quiz-special-'+kind}><special.Icon/><div><strong>{special.title}</strong><small>{special.text}</small></div></div>}
+  {!tv&&state.me&&<div className="quiz-perks">{q.streakEnabled&&<span className="quiz-streak"><Flame size={17}/> {q.streak??0} STREAK{revealed&&(q.streak===3||q.streak===5)&&<b> MILESTONE!</b>}</span>}{!revealed&&q.doubleAvailable&&<button className={'quiz-double '+(double?'active':'')} type="button" aria-pressed={double} disabled={disabled} onClick={()=>setDouble(v=>!v)}><Coins size={17}/> DOUBLE OR NOTHING{double?' · ON':''}</button>}{q.doubleUsed&&<small>DOUBLE USED</small>}{q.underdogEligible&&<span className="quiz-streak">+500 IF CORRECT</span>}{kind==='gamble'&&q.wager!=null&&<span>WAGER: {q.wager.toLocaleString('en-US')}</span>}</div>}
   <div className="prompt-card quiz-prompt"><h2>{state.room.prompt}</h2></div>
-  <div className="quiz-options" data-count={q.options.length}>{q.options.map((option,i)=>{
+  {kind==='closest'?revealed?<div className="quiz-number-reveal"><strong>{q.target?.toLocaleString('en-US')}</strong>{tv?<div className="quiz-guess-list">{q.guesses?.map((g,i)=><div key={i}><span>{g.name}</span><b>{g.guess.toLocaleString('en-US')}</b></div>)}</div>:q.guess!=null&&<p>Your guess: {q.guess.toLocaleString('en-US')}</p>}</div>:tv?<p className="quiz-progress">Enter your estimate on your phone.</p>:<form className="quiz-guess-form" onSubmit={e=>{e.preventDefault();void send({guess:guess.replace(',','.')});}}><input aria-label="Your numerical guess" inputMode="decimal" type="text" maxLength={14} placeholder="Your estimate" value={q.guess!=null?String(q.guess):guess} disabled={disabled} onChange={e=>setGuess(e.target.value)}/><button className="button primary" disabled={disabled||!/^\d{1,10}([.,]\d{1,3})?$/.test(guess)}>LOCK GUESS</button></form>:<div className="quiz-options" data-count={q.options.length}>{q.options.map((option,i)=>{
    const correct=revealed&&q.correct===i,wrong=revealed&&choice===i&&!correct;
    const cls='quiz-option quiz-option-'+i+(correct?' correct':'')+(wrong?' wrong':'')+(choice===i?' chosen':'')+(revealed&&!correct?' dim':'');
-   return <button key={i} className={cls} disabled={tv||revealed||busy||!state.me||choice!==null&&choice!==undefined||seconds===0} onClick={async()=>{if(!submit||submitting.current)return;submitting.current=true;setPending(i);try{await submit(q.ordinal,i);}finally{submitting.current=false;setPending(null);}}}><span className="quiz-letter">{q.options.length===2?(i===0?'✓':'✕'):String.fromCharCode(65+i)}</span><strong>{option}</strong>{revealed&&tv&&<small>{q.counts?.[i]??0}</small>}{correct&&<Check size={22}/>}</button>;
-  })}</div>
-  {!revealed&&(choice!==null&&choice!==undefined&&!tv?<p className="quiz-locked" role="status">Answer locked in</p>:<p className="quiz-progress">{state.stats.answers}/{state.stats.players} answered</p>)}
-  {revealed&&<><p className="quiz-explanation">{q.explanation}</p>{!tv&&me&&<p className="quiz-answer-verdict">{choice===q.correct?'CORRECT!':choice==null?'NO ANSWER':'INCORRECT'}</p>}
-  </>}
+   return <button key={i} className={cls} disabled={disabled} onClick={()=>void send({choice:i,double:double&&!!q.doubleAvailable})}><span className="quiz-letter">{q.options.length===2?(i===0?'✓':'✕'):String.fromCharCode(65+i)}</span><strong>{option}</strong>{revealed&&tv&&<small>{q.counts?.[i]??0}</small>}{correct&&<Check size={22}/>}</button>;
+  })}</div>}
+  {!revealed&&(locked&&!tv?<p className="quiz-locked" role="status">Answer locked in</p>:<p className="quiz-progress">{state.stats.answers}/{state.stats.players} answered</p>)}
+  {revealed&&<><p className="quiz-explanation">{q.explanation}</p>{!tv&&me&&kind!=='closest'&&<p className="quiz-answer-verdict">{choice==null?'NO ANSWER':(q.isCorrect??choice===q.correct)?'CORRECT!':'INCORRECT'}</p>}</>}
  </section>;
 }

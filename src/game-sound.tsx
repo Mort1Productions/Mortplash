@@ -142,6 +142,7 @@ export function useGameSound(state: State | null,{tv=false,compact=false,rewardV
   // presentation identity. Retry while the screen is visible and audio can run.
   const inReward=!!state&&!state.room.aborted&&['results','mini_results'].includes(state.room.phase);
   const gain=inReward?Math.max(0,...(state?.players??[]).map(p=>p.resultGain??0),...(state?.room.gameMode==='quiz'?[]:(state?.answers??[]).map(a=>(a.votes??0)*100)),...(state?.room.gameMode==='quiz'?[]:(state?.roundWinners??[]).map(p=>p.score)),...(state?.mini?.scores??[]).map(p=>p.points)):0;
+  const lossOnly=inReward&&state?.room.gameMode==='quiz'&&gain===0&&state.players.some(p=>(p.resultGain??0)<0);
   const rewardKey=inReward?[state!.room.code,state!.room.round,state!.room.phase,state!.room.resultKind,state!.room.questionNumber,state!.matchup?.id,state!.mini?.start,endsAt].join(':'):'';
   const splitReward=splitRewardPresentation(state?.room.phase,state?.room.gameMode,state?.room.flowMode,compact);
   const rewardAt=rewardStart(startedAt,endsAt,splitReward);
@@ -151,10 +152,16 @@ export function useGameSound(state: State | null,{tv=false,compact=false,rewardV
     if(!enabled||silent){rewardStop.current?.();rewardStop.current=null;}
   },[enabled,silent]);
   useEffect(()=>{
-    if(!tv||silent||!enabled||!visible||!rewardKey||!rewardAt||!endsAt||gain<=0||(splitReward&&!rewardVisible))return;
+    if(!tv||silent||!enabled||!visible||!rewardKey||!rewardAt||!endsAt||(gain<=0&&!lossOnly)||(splitReward&&!rewardVisible))return;
     const tick=()=>{
       const audio=context.current,now=Date.now();
       if(!audio||audio.state!=='running'||document.hidden||now<rewardAt||now>=endsAt)return;
+      if(lossOnly){
+        if(now>=rewardAt+COUNT_UP_MS&&now<Math.min(endsAt,rewardAt+COUNT_UP_MS+500)&&!playedReward.current.has(rewardKey)){
+          try{playShowCue(audio,'timeout');playedReward.current.add(rewardKey);duckMusicForReward(500);}catch{/* retry while the visual settlement is current */}
+        }
+        return;
+      }
       if(!playedReward.current.has(rewardKey)&&now<endsAt-1000){
         // Keep remaining notes in sync; if the normal window passed, let a
         // brief catch-up sting acknowledge the reward rather than omit it.
@@ -175,7 +182,7 @@ export function useGameSound(state: State | null,{tv=false,compact=false,rewardV
       }
     };
     tick();const timer=setInterval(tick,75);return()=>clearInterval(timer);
-  },[tv,silent,enabled,armed,visible,rewardKey,rewardAt,endsAt,splitReward,rewardVisible,gain]);
+  },[tv,silent,enabled,armed,visible,rewardKey,rewardAt,endsAt,splitReward,rewardVisible,gain,lossOnly]);
   useEffect(()=>{
     const play=(event:Event)=>{
       const audio=context.current;if(silent||!enabled||!armed||!audio||audio.state!=='running'||document.hidden||announcer.current?.active)return;

@@ -27,7 +27,8 @@ export function showEvent(s:State):ShowEvent|null{
  const r=s.room,base=r.code+':'+r.round,match=s.matchup?.id??r.questionNumber??'';
  if(r.gameMode==='quiz'){
   if(r.phase==='theme_roll')return {key:base+':quiz-intro',cue:'intro',clip:r.round===1?'round-one':r.round===2?'round-two':undefined};
-  if(r.phase==='write')return {key:base+':quiz-question:'+match,cue:'vote'};
+  if(r.phase==='setup'&&s.quiz?.kind==='gamble')return {key:base+':quiz-wager:'+match,cue:'intro'};
+  if(r.phase==='write')return {key:base+':quiz-question:'+match,cue:s.quiz?.kind&&s.quiz.kind!=='normal'&&s.quiz.kind!=='gamble'?'round':'vote'};
   if(r.phase==='results')return {key:base+':quiz-reveal:'+match,cue:'reveal'};
  }
  switch(r.phase){
