@@ -3,7 +3,7 @@ import { Music2, Music4, Volume2, VolumeX } from 'lucide-react';
 import { useLocale } from './locale';
 import type { State } from './game-types';
 import {setLobbyMusic,retryLobbyMusic,setLobbyDuck} from './lobby-music';
-import {setStartMusic,retryStartMusic} from './start-music';
+import {setStartMusic,retryStartMusic,setStartDuck} from './start-music';
 import {claimBackgroundMusic,releaseBackgroundMusic} from './background-music-owner';
 import { GameMusic } from './game-music';
 import {playShowCue,showEvent,showMusicMode} from './show-audio';
@@ -42,7 +42,7 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
         music.current=new GameMusic(audio,()=>{if(mounted.current)setMusicFailed(true);});
       }
       // Construct the voice engine before marking the context armed.
-      if(tv&&!announcer.current){announcer.current=new Announcer(audio,active=>{setLobbyDuck(active);music.current?.setDuck(active);});announcer.current.preload();}
+      if(tv&&!announcer.current){announcer.current=new Announcer(audio,active=>{setLobbyDuck(active);setStartDuck(active);music.current?.setDuck(active);});announcer.current.preload();}
       if(audio.state!=='running')await audio.resume();
       if(mounted.current)setArmed(audio.state==='running');
     } catch { if(mounted.current)setUnavailable(true); }
@@ -50,12 +50,12 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
   useEffect(()=>{if(enabled&&!silent&&getShowAudioContext())void arm();},[enabled,silent,arm]);
   useEffect(()=>{if(silent||!enabled||!visible||!musicEnabled)return;const id=setInterval(()=>{if(!document.hidden){retryLobbyMusic();retryStartMusic();}},3000);return()=>clearInterval(id);},[silent,enabled,visible,musicEnabled]);
   useEffect(() => {
-    if (!enabled || armed || unavailable) return;
-    const unlock = (event: Event) => { if ((event.target as Element)?.closest?.('[data-sound-toggle],[data-music-toggle]')) return; retryLobbyMusic();retryStartMusic();void arm(); };
+    if (!enabled || unavailable || silent) return;
+    const unlock = (event: Event) => { if ((event.target as Element)?.closest?.('[data-sound-toggle],[data-music-toggle]')) return; retryLobbyMusic();retryStartMusic();if(!armed)void arm(); };
     window.addEventListener('pointerdown', unlock);
     window.addEventListener('keydown', unlock);
     return () => { window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock); };
-  }, [enabled, armed, unavailable, arm]);
+  }, [enabled, armed, unavailable, arm,silent]);
   async function toggle() {
     const value = !enabled || !armed;
     if (value) await arm();
