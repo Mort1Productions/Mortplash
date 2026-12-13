@@ -1,5 +1,13 @@
 # Changelog
 
+## 6.8.0 – 2026-12-13
+
+- Keep background music during voting, shortlisting and question results, crossfade round/minigame transitions, and recover interrupted playback.
+- Share the unlocked host audio context across navigation, restore round-number and type announcements, duck music, and preserve mute preferences.
+- Use fully opaque round title interstitials and English illustrated theme editions while retaining original art.
+- Add rotating coin showers during intros, theme reveal and finale, and one metallic reward burst cue before the results transition.
+- Add deterministic presentation and audio checks to the build.
+
 ## 6.7.1 – 2026-12-12
 
 - Fix the blank purple player screen during room loading by removing an obsolete reference to the removed language switch.
