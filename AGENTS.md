@@ -51,4 +51,10 @@ When the owner says Deploy, implement all approved outstanding changes, run avai
 ## Presentation language
 All interface labels, menus, instructions, results, error messages, artwork and announcer cues must remain English regardless of question language. Norwegian and English content selection remains independent. Retain legacy Norwegian translations and artwork for future use. Test both question languages on TV and mobile.
 
-Exception approved by owner: always display the original 21 illustrated theme logos, including their original Norwegian lettering. Surrounding UI remains English.
+Use the English illustrated theme editions throughout the interface, including the roulette. Keep the original Norwegian atlases on the server for recovery. Do not substitute text-only theme cards. Question language remains independent.
+
+## Gameshow audio and presentation
+- Only the host/TV plays gameplay audio. Keep background music running through writing, voting, shortlisting and results. Crossfade when changing tracks; respect sound preferences and hidden-tab behavior.
+- Keep a single shared audio context across host navigation. Announcements use retained recordings, play once per event and duck background music; the fanfare is reserved for a completed game.
+- Round announcements use a completely opaque background with English round artwork. Do not shorten player answering time to accommodate a TV interstitial.
+- Coin reward audio must be once per results transition, not once per player/particle. Bound particle counts and respect reduced motion.
