@@ -6,7 +6,7 @@ import {setLobbyMusic,retryLobbyMusic,setLobbyDuck} from './lobby-music';
 import {setStartMusic,retryStartMusic} from './start-music';
 import {claimBackgroundMusic,releaseBackgroundMusic} from './background-music-owner';
 import { GameMusic } from './game-music';
-import {playShowCue,showEvent} from './show-audio';
+import {playShowCue,showEvent,showMusicMode} from './show-audio';
 import {playScoreReward} from './score-reward';
 import {Announcer} from './announcer';
 import {getShowAudioContext,unlockShowAudio} from './show-audio-context';
@@ -71,7 +71,7 @@ export function useGameSound(state: State | null,{tv=false,preGame=false,silent=
   }
   useEffect(()=>{const update=()=>setVisible(!document.hidden);document.addEventListener('visibilitychange',update);return()=>document.removeEventListener('visibilitychange',update);},[]);
   const phase=state?.room.phase;
-  const musicMode=preGame||!state||phase==='lobby'?'lobby':phase==='finished'||phase==='theme_roll'?null:['mini','mini_results'].includes(phase??'')||phase==='results'&&state.room.resultKind==='round'?'results':'writing';
+  const musicMode=showMusicMode(state,preGame);
   const sharedLobby=musicMode!==null;
   useEffect(()=>{if(silent)return;setLobbyMusic(enabled&&visible&&musicEnabled&&sharedLobby,musicMode==='writing'?.075:musicMode==='results'?.105:.12,musicMode==='results'?'results':'lobby',!sharedLobby&&enabled&&visible&&musicEnabled);},[enabled,visible,musicEnabled,musicMode,sharedLobby,retry,armed]);
   const startKey=state?.room.phase==='theme_roll'?state.room.code+':'+state.room.deadline:null;
