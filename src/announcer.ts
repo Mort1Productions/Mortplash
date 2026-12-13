@@ -9,10 +9,10 @@ export class Announcer {
  constructor(private audio:AudioContext,private duck:(active:boolean)=>void){}
  private load(clip:string){
   let pending=this.cache.get(clip);
-  if(!pending){pending=fetch('/announcer/'+clip+'.mp3?v=6.3.0').then(r=>{if(!r.ok)throw Error('Announcement unavailable');return r.arrayBuffer();}).then(b=>this.audio.decodeAudioData(b)).catch(e=>{this.cache.delete(clip);throw e;});this.cache.set(clip,pending);}
+  if(!pending){pending=fetch(clip==='mortplash-intro'?'/intro/sfx/mortplash-announcer.mp3':'/announcer/'+clip+'.mp3?v=6.3.0').then(r=>{if(!r.ok)throw Error('Announcement unavailable');return r.arrayBuffer();}).then(b=>this.audio.decodeAudioData(b)).catch(e=>{this.cache.delete(clip);throw e;});this.cache.set(clip,pending);}
   return pending;
  }
- preload(){for(const clip of ANNOUNCER_CLIPS)void this.load(clip).catch(()=>{});}
+ preload(){for(const clip of ['mortplash-intro',...ANNOUNCER_CLIPS])void this.load(clip).catch(()=>{});}
  play(clips:string|string[]){
   if(this.disposed)return;
   const list=(Array.isArray(clips)?clips:[clips]).filter(clip=>/^[a-z0-9-]+$/.test(clip));
