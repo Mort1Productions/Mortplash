@@ -17,6 +17,12 @@ assert.match(restrictedPick,/<button[^>]*disabled=""[^>]*class="mode-locked"[^>]
 assert.match(restrictedPick,/class="[^"]*mode-lock/);assert.match(restrictedPick,/CLASSIC/);
 assert.match(restrictedPick,/<button[^>]*class="selected"[^>]*aria-pressed="true"/);
 assert.doesNotMatch(pick,/mode-locked|Classic — locked/);
+for(const menu of [pick,restrictedPick]){
+ assert.match(menu,/<button[^>]*disabled=""[^>]*class="mode-future"[^>]*aria-label="Future game mode — unavailable"/);
+ assert.match(menu,/class="mode-question"[^>]*>\?<\/span>/);
+ assert.equal((menu.match(/<button /g)||[]).length,3);
+ assert.doesNotMatch(menu,/3 rounds|COMING SOON/);
+}
 assert.equal(quizThemeIds.length,20);assert.ok(!quizThemeIds.includes('t19'));
 for(const asset of ['general-knowledge.webp','true-or-false.webp']){
  const webp=await readFile('public/quiz/'+asset);assert.equal(webp.toString('ascii',0,4),'RIFF');assert.equal(webp.toString('ascii',8,12),'WEBP');assert.equal(webp.toString('ascii',12,16),'VP8X');assert.ok(webp[20]&16,asset+' must have an alpha channel');

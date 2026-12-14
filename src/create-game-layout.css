@@ -1,0 +1,33 @@
+/* Last-loaded rules, scoped to game mode tiles and the desktop creation view. */
+.mort-app .quiz-game-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.4vw,16px)}
+.mort-app .quiz-game-options button{min-width:0;min-height:100px;position:relative;padding:12px 4px;justify-content:center;gap:10px}
+.mort-app .quiz-game-options strong{font-size:clamp(12px,2.7vw,25px);letter-spacing:-.02em}
+.mort-app .quiz-game-options button>svg{width:clamp(29px,5vw,50px);height:clamp(29px,5vw,50px)}
+.mort-app .quiz-game-options button.mode-locked,.mort-app .quiz-game-options button.mode-future{background:#22162f;border-color:#ffffff24;color:#b5a0c4;opacity:1;cursor:not-allowed;box-shadow:none;transform:none;animation:none}
+.mort-app .quiz-game-options button.mode-locked .mode-lock{position:static;width:clamp(32px,6vw,56px);height:clamp(32px,6vw,56px);color:#ffce72;filter:drop-shadow(0 0 7px #e3ad4650)}
+.mort-app .quiz-game-options button.mode-future .mode-question{font-size:clamp(42px,8vw,78px);line-height:1;font-weight:950;color:#ac83ca;text-shadow:0 0 16px #ba82e455}
+.mort-app .quiz-game-options button.mode-future:hover,.mort-app .quiz-game-options button.mode-locked:hover{box-shadow:none;transform:none}
+.create-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.create-heading h1{margin:0}
+.create-heading .active-room-count{margin:0;white-space:nowrap}
+.create-game-settings{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.create-game-settings fieldset{min-width:0;margin:0}
+.create-game-panel .quiz-game-picker{margin:0 0 16px}
+.create-game-panel .quiz-modifiers{margin:16px 0}
+.create-game-panel>.button.primary{margin-top:18px}
+@media(min-width:760px){
+ .mort-app.host-create-view>.mobile-shell{width:min(100%,860px);max-width:860px;padding:0 28px 30px}
+ .mort-app.host-create-view .topbar{height:clamp(100px,14vh,152px);position:relative;justify-content:center}
+ .mort-app.host-create-view .topbar .image-logo-small{width:clamp(260px,30vw,340px);flex-basis:auto;max-width:70%}
+ .mort-app.host-create-view .topbar>.icon-link{position:absolute;left:0}
+ .mort-app.host-create-view .host-screen{width:100%;max-width:none;margin:0 auto}
+ .mort-app.host-create-view .create-game-panel{padding:clamp(20px,3vw,30px);margin-top:14px}
+ .mort-app.host-create-view .session-line{margin-bottom:10px}
+ .mort-app.host-create-view .quiz-game-options button{min-height:150px}
+ .mort-app.host-create-view .create-game-settings{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:stretch}
+ .mort-app.host-create-view .create-game-settings fieldset{display:flex;flex-direction:column;justify-content:center}
+ .mort-app.host-create-view .create-game-settings .bot-stepper{margin:auto 0}
+ .mort-app.host-create-view .create-game-panel>.button.primary{min-height:60px;font-size:19px}
+}
+@media(max-width:359px){.mort-app .quiz-game-options{gap:5px}.mort-app .quiz-game-options button{min-height:86px;padding:8px 2px}.mort-app .quiz-game-options strong{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.mode-question{animation:none}}

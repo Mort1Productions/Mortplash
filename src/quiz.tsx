@@ -17,10 +17,10 @@ export function QuizModifiers({value,onChange,disabled=false}:{value:string[];on
 }
 export const quizThemeIds=Array.from({length:21},(_,i)=>'t'+i).filter(id=>id!=='t19');
 export function GameModePicker({value,onChange,disabled=false,quizOnly=false}:{value:GameMode;onChange:(v:GameMode)=>void;disabled?:boolean;quizOnly?:boolean}){
- return <div className="quiz-game-picker"><span className="field-label">SELECT GAME</span><div className="quiz-game-options">{(['classic','quiz'] as const).map(mode=>{
+ return <div className="quiz-game-picker" role="group" aria-label="Select game"><div className="quiz-game-options">{(['classic','quiz'] as const).map(mode=>{
   const locked=quizOnly&&mode==='classic',selected=!locked&&value===mode;
-  return <button key={mode} type="button" disabled={disabled||locked} className={locked?'mode-locked':selected?'selected':''} aria-pressed={selected} aria-label={locked?'Classic — locked':undefined} onClick={()=>{if(!disabled&&!locked)onChange(mode);}}>{locked&&<Lock className="mode-lock" size={19} aria-hidden="true"/>}{mode==='classic'?<MessageCircle size={27}/>:<Brain size={27}/>}<strong>{mode==='classic'?'CLASSIC':'QUIZ'}</strong><small>3 rounds</small></button>;
- })}</div></div>;
+  return <button key={mode} type="button" disabled={disabled||locked} className={locked?'mode-locked':selected?'selected':''} aria-pressed={selected} aria-label={locked?'Classic — locked':undefined} title={locked?'Classic is locked':undefined} onClick={()=>{if(!disabled&&!locked)onChange(mode);}}>{locked?<Lock className="mode-lock" size={44} aria-hidden="true"/>:mode==='classic'?<MessageCircle size={44} aria-hidden="true"/>:<Brain size={44} aria-hidden="true"/>}<strong>{mode==='classic'?'CLASSIC':'QUIZ'}</strong></button>;
+ })}<button type="button" disabled className="mode-future" aria-label="Future game mode — unavailable" title="Coming soon"><span className="mode-question" aria-hidden="true">?</span></button></div></div>;
 }
 export function QuizRoundName({state}:{state:State}){return <span>{state.room.round===1?'GENERAL KNOWLEDGE':state.room.round===2?(themeName(state.room.theme)||'THEME SPIN'):'TRUE OR FALSE'}</span>;}
 // One gameplay header on the public screen; player screens retain their own context.

@@ -2,6 +2,10 @@
 
 ## 7.5.0 – 2026-12-14 (unreleased frontend)
 
+- Visual-first three-card game menu: prominent gold lock for restricted Classic, Quiz, and a question-mark placeholder disabled for everyone. No redundant round descriptions.
+- Expand desktop host creation to 860px, enlarge logo and game tiles, place language and bots side by side; keep compact phone layout. Remove public front-page Word Bank control; authenticated Mort1 retains access.
+- Record the approved design philosophy and equal-priority mobile, desktop and TV testing requirements.
+
 - Stage PUBLIC/PRIVATE content classification: new and edited Quiz questions default to private, and the public Quiz selector only uses approved questions. Preserve the existing 384-question bank as an explicit compatibility snapshot. Migration and test staged, not yet applied.
 - Exclude retained colleague and inactive face/avatar assets from future public builds; source originals preserved. Verify the remaining mixed artwork atlases and repository visibility before treating material as confidential.
 

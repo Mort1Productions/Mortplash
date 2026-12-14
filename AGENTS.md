@@ -90,3 +90,8 @@ Use the English illustrated theme editions throughout the interface, including t
 - Use available space intelligently; avoid tiny controls, clipped content, horizontal scrolling, accidental document scrolling and overlap. Preserve readable text; permit intentional internal scrolling when content is long. Account for mobile browser toolbars, dynamic viewport, onscreen keyboard, rotation, resizing and browser zoom. Keep important actions reachable.
 - Every UI change must be verified on representative phone widths (320, 390 and 430 CSS px), desktop (1280x720 and 1920x1080) and TV where relevant, including long text, both question languages, 1–12 participants, restricted/owner accounts and keyboard/input states where applicable. Test real Chromium and mobile WebKit when available; distinguish emulation from physical iOS/Android checks. Report any untested cases; do not claim device verification that did not happen.
 - Fix cross-device regressions before release. No layout change may solve one platform by breaking another. Keep animation and network overhead low; respect reduced motion.
+
+## Mortplash design manifesto
+- Show, don't tell. Every screen matters. Less is more. Game, not website. Every action matters. Keep the flow. Easy to learn. Controlled chaos. Consistency is king. Performance first.
+- Privacy by default; quality over quantity; no regressions; fair gameplay across devices; audio-visual harmony. Provide immediate feedback, keep ordinary gameplay calm and readable, reserve spectacle for milestones. Avoid needless waits, manual transitions and redundant confirmation prompts, without compromising important actions or security.
+- Simple to play. Spectacular to watch. Fun to master.
