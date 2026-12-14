@@ -75,6 +75,30 @@ $migration$;
 create or replace function mortplash_private.quiz_content_review() returns trigger
 language plpgsql security invoker set search_path='' as $function$
 begin
+ if tg_op='INSERT' then
+  if new.visibility='public' and new.category !~ '^(general|truth|closest|t([0-9]|1[0-8]|20)) is distinct from (old.id,old.category,old.en,old.nb,old.correct) then
+  if exists(select 1 from mortplash_private.quiz_schedule s join mortplash_private.rooms r on r.code=s.room_code where s.question_id=old.id and r.phase not in ('lobby','finished')) then
+   raise exception 'Cannot edit a question in an active game';
+  end if;
+  new.visibility:='private';
+ end if;
+ if new.visibility='public' and new.category !~ '^(general|truth|closest|t([0-9]|1[0-8]|20))$' then
+  raise exception 'Internal category cannot be public';
+ end if;
+ if old.visibility='public' and new.visibility='private' and exists(select 1 from mortplash_private.quiz_schedule s join mortplash_private.rooms r on r.code=s.room_code where s.question_id=old.id and r.phase not in ('lobby','finished')) then
+  raise exception 'Cannot withdraw a question in an active game';
+ end if;
+ return new;
+end
+$function$;
+revoke all on function mortplash_private.quiz_content_review() from public,anon,authenticated;
+drop trigger if exists quiz_content_review on mortplash_private.quiz_questions;
+create trigger quiz_content_review before insert or update on mortplash_private.quiz_questions for each row execute function mortplash_private.quiz_content_review();
+do $check$ begin if (select count(*) from mortplash_private.quiz_questions where visibility='public')<>384 then raise exception 'Existing Quiz bank must remain complete'; end if; end $check$;
+commit;
+ then raise exception 'Internal category cannot be public';end if;
+  return new;
+ end if;
  if (new.id,new.category,new.en,new.nb,new.correct) is distinct from (old.id,old.category,old.en,old.nb,old.correct) then
   if exists(select 1 from mortplash_private.quiz_schedule s join mortplash_private.rooms r on r.code=s.room_code where s.question_id=old.id and r.phase not in ('lobby','finished')) then
    raise exception 'Cannot edit a question in an active game';
