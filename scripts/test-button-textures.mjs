@@ -7,7 +7,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 const require=createRequire(import.meta.url);
 const css=await readFile('src/button-textures.css','utf8');
 for(const selector of ['.quiz-game-options','.quiz-option','.answer-option','.quiz-double','.quiz-wager-presets','.button.primary','data-motion-paused','prefers-reduced-motion'])assert.ok(css.includes(selector),selector);
-assert.match(css,/translate3d\(96px,96px,0\)/);
+assert.match(css,/translate3d\(var\(--tile-size\),var\(--tile-size\),0\)/);assert.match(css,/\.mort-app :where\(/);assert.match(css,/data-mode=classic/);assert.match(css,/data-mode=quiz/);assert.match(css,/\.mode-future/);assert.doesNotMatch(css,/\.quiz-tv \.quiz-option::before\{animation:none\}/);
 assert.doesNotMatch(css,/url\(["']?https?:/);
 const code=(await build({entryPoints:['src/studio-backdrop.tsx'],bundle:true,write:false,format:'cjs',platform:'node',packages:'external',jsx:'automatic',loader:{'.css':'empty'},define:{'import.meta.env':'{}'}})).outputFiles[0].text;
 const mod={exports:{}};new Function('require','module','exports',code)(require,mod,mod.exports);
@@ -18,3 +18,5 @@ assert.match(render(null,'quiz'),/class="lobby-decor" data-mode="quiz"/);
 assert.match(render({room:{phase:'lobby',gameMode:'classic'}}),/class="lobby-decor" data-mode="classic"/);
 assert.doesNotMatch(render({room:{phase:'write',gameMode:'quiz'}}),/lobby-decor/);
 console.log('PASS animated button textures and menu/lobby background scope');
+
+const logo=await readFile('public/intro/mort1-productions-d20.webp');assert.equal(logo.toString('ascii',0,4),'RIFF');assert.equal(logo.toString('ascii',8,12),'WEBP');assert.equal(logo.toString('ascii',12,16),'VP8X');assert.ok(logo[20]&16,'approved D20 logo must have alpha');const {createHash}=await import('node:crypto');assert.equal(createHash('sha256').update(logo).digest('hex'),'8a41b795be1a639c1f398d22e9e782f3ff47061fd25374309592414346fba9c9');const intro=await readFile('src/royal-intro.tsx','utf8');assert.match(intro,/\/intro\/mort1-productions-d20\.webp/);assert.doesNotMatch(intro,/wizard-d20/);console.log('PASS approved non-wizard D20 logo and alpha');

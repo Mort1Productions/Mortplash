@@ -103,3 +103,8 @@ Use the English illustrated theme editions throughout the interface, including t
 
 ## Animated textures
 - Give Classic, Quiz and the unavailable mystery tile distinct seamless CSS/SVG patterns behind fixed icons and labels. Use the same low-cost visual vocabulary on primary actions, Quiz choices, Classic votes and wagers. Keep locked/disabled controls legible and preserve gameplay state colours. Give all equivalent answer options the same motion treatment; never hint at the correct answer. No external texture requests, videos, new sprites, animation libraries or server processing. Respect reduced motion and hidden tabs. Keep gameplay backgrounds stable and TV answer reveal static.
+
+## Vibrant motion and artwork transfer
+- Prefer vivid purple Classic, rich gold Quiz, muted charcoal/purple mystery; MC answers blue/purple/orange/gold, true green and false red. Keep readable text, equal motion across equivalent answers, clear locked/chosen/correct/wrong states. Make motion apparent at rest on both phone and PC, not only on hover. Read-only TV answer tiles animate while the question is active, then settle on reveal. Keep secondary controls quieter but consistent.
+- Use :where for low-specificity shared texture defaults; test computed pattern, opacity and transform in a real browser, not just source string checks. Respect hidden tabs and reduced-motion preferences. Do not override accessibility settings.
+- Preserve exact approved artwork; verify the binary Git blob SHA matches the local optimized image and check the alpha channel. When direct binary transfer is unavailable, use an authorized text transport with base64, verify the decoded blob checksum, and never silently substitute artwork. Delete only temporary transfer files created for the task.

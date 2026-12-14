@@ -1,5 +1,13 @@
 # Changelog
 
+## 7.5.3 – 2026-12-14
+
+- Fix specificity conflict that overrode game-specific texture settings. Brighter and faster seamless motion, with visible Classic speech bubbles, Quiz Mortcoins and mystery stripes. Extend textures to secondary actions and lobby controls. Remove old competing sheen layers. Keep reduced-motion support.
+- Apply agreed quiz palette (blue, purple, orange, gold; green/red True/False), preserve answer reveal colours and lock semantics. Animate read-only TV answer choices during active questions, settle at reveal.
+- Increase visibility of pre-game and lobby decorations without affecting gameplay backgrounds.
+- Add verified approved transparent non-wizard D20 studio logo and preserve the original fallback. Existing avatars and audio timing untouched.
+- Chromium fixture: desktop and 390px mobile animated control transform changes verified, plus hidden-tab and reduced-motion behavior. Full app/physical device testing pending.
+
 ## 7.5.2 – 2026-12-14
 
 - Nintendo-inspired seamlessly moving Classic, Quiz and mystery card textures. Preserve the Classic lock and disabled mystery card.

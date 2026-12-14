@@ -40,5 +40,5 @@ export function IntroGate({children,player=false}:{children:React.ReactNode;play
 
 function StudioLogo(){
  const [fallback,setFallback]=useState(false);
- return <div className="studio-logo-motion">{fallback?<svg viewBox="22 32 1419 704" role="img" aria-label="Mort1 Productions"><image href="/intro/productions.webp" width="1500" height="750"/></svg>:<img className="studio-logo-approved" src="/intro/mort1-productions-wizard-d20.webp" alt="Mort1 Productions" onError={()=>setFallback(true)}/>}<span className="studio-logo-spark" aria-hidden="true"/></div>;
+ return <div className="studio-logo-motion">{fallback?<svg viewBox="22 32 1419 704" role="img" aria-label="Mort1 Productions"><image href="/intro/productions.webp" width="1500" height="750"/></svg>:<img className="studio-logo-approved" src="/intro/mort1-productions-d20.webp" alt="Mort1 Productions" onError={()=>setFallback(true)}/>}<span className="studio-logo-spark" aria-hidden="true"/></div>;
 }

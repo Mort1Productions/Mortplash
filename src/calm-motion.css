@@ -36,3 +36,8 @@ html[data-motion-paused] :is(.studio-logo-motion,.studio-logo-approved,.studio-l
 .lobby-decor>span{opacity:.38;transform:translate(-50%,-50%)}
 @keyframes lobby-decor-drift{0%,100%{transform:translate(-50%,-50%) rotate(-9deg)}50%{transform:translate(-50%,calc(-50% - 20px)) rotate(9deg)}}
 @media(max-width:600px){.lobby-decor>span{opacity:.26;width:34px;height:34px}}
+
+/* Bright accents, limited to pre-game/lobby. Gameplay palette and sprite art stay unchanged. */
+.lobby-decor>span{opacity:.58;filter:drop-shadow(0 0 4px #bd8ae944)}
+.lobby-decor[data-mode=quiz]>span{filter:drop-shadow(0 0 4px #f9c75d55)}
+@media(max-width:600px){.lobby-decor>span{opacity:.43;width:38px;height:38px}}
