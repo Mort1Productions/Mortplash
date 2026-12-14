@@ -61,3 +61,5 @@ import './calm-motion.css';
 import './button-textures.css';
 
 import './player-colours.css';
+
+import './menu-classic-colours.css';

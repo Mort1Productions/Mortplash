@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const css=await readFile('src/menu-classic-colours.css','utf8');
+const menu=await readFile('src/main-menu.tsx','utf8');
+assert.match(menu,/href:'\/host',icon:Monitor/);
+assert.match(menu,/menu-host/);
+assert.match(css,/\.main-menu-card\.menu-host/);
+const palettes=[...css.matchAll(/\.answer-option:nth-child\(4n\+([1-4])\)\{background:linear-gradient\(155deg,(#[0-9a-f]{6}),(#[0-9a-f]{6})\)/g)];
+assert.equal(palettes.length,4);
+assert.equal(new Set(palettes.map(p=>p[2])).size,4);
+assert.match(css,/\.answer-options,\.tv-answers/);
+assert.match(css,/\.answer-selected/);
+assert.doesNotMatch(css,/var\(--player-|data-player-colour/);
+console.log('PASS: vivid Host card, position-based Classic answer palette shared by player and TV, anonymous authors');

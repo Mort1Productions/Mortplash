@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.5.5 – 2026-12-14 (unreleased)
+
+- Restyle Host a game as a vivid purple card with a monitor icon, readable text, animated diamond pattern and matching Play card depth.
+- Give Classic voting separate blue, purple, orange and gold answer-position colours, consistent on TV and player screens; preserve anonymous authors and personal player colours separately.
+- No gameplay, audio, database or network changes. Automated palette and menu checks added; browser and physical device checks pending.
+
 ## 7.5.4 – 2026-12-14
 
 - Quiz correct-answer reveal: luminous green highlight, large checkmark, short bounce/shine; dim and stop textures on incorrect choices, distinguish a player's incorrect selection. Preserve reward/audio timing and answer layout.

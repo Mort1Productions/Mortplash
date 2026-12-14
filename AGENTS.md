@@ -111,3 +111,6 @@ Use the English illustrated theme editions throughout the interface, including t
 
 ## Player identity and answer reveal
 - Assign a stable vivid personal colour from the existing unique room slot (12 slots), shared across personal action buttons, lobby avatars and score accents. Never infer it from score, avatar or nickname, never use it to identify an unrevealed Classic answer, and never replace Quiz option palette or correct/wrong states with player colours. Preserve avatar art, answer layouts, reward and audio timing. Correct Quiz answer must stand out through contrast, a large accessible checkmark and a short local animation; dim incorrect choices and stop their moving textures. Keep reduced-motion and hidden-tab behavior.
+
+## Main menu and Classic vote palette
+- Host action must look inviting and as polished as Play; use its own vibrant purple treatment and a host-screen icon, not a padlock. Keep real access restrictions on restricted game modes. Classic choices use distinct blue, purple, orange and gold by displayed answer position, consistently on TV/mobile, including special votes. Never bind an unrevealed answer colour to its author. Preserve identical texture treatment and selected/own/disabled feedback.

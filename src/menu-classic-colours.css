@@ -1,0 +1,35 @@
+/* Host is a welcoming main action, not a locked feature. Keep the route and auth intact. */
+.mort-app.main-menu .main-menu-card.menu-host{
+ background:linear-gradient(150deg,#a94cf0 0%,#8234c4 48%,#58249e 100%);
+ border:2px solid #d6a2ff;color:#fff8ec;
+ box-shadow:inset 0 1px 0 #ffffff55,0 6px 0 #38156a,0 14px 25px #130c2e66;
+ --texture:var(--texture-diamond);--texture-opacity:.31;--texture-duration:9s;
+}
+.mort-app.main-menu .menu-host>svg:first-child{
+ width:46px;height:46px;padding:8px;border-radius:12px;background:#f1d3ff27;
+ color:#fff1d7;stroke-width:2.3;flex-shrink:0;
+}
+.mort-app.main-menu .menu-host>svg:last-child{color:#f9e7ff}
+.mort-app.main-menu .menu-host p{color:#f7e7ff}
+@media(hover:hover){.mort-app.main-menu .main-menu-card.menu-host:hover{
+ border-color:#f2d5ff;box-shadow:inset 0 1px 0 #ffffff70,0 8px 0 #38156a,0 15px 30px #a950e94d;
+ --texture-opacity:.40;
+}}
+.mort-app.main-menu .main-menu-card.menu-host:active{transform:translateY(3px) scale(.99)}
+/* Position-based Classic choice palettes. Same A/B/C/D on TV and phone;
+   no dependency on the author, player slot, avatar, scores or nickname. */
+.mort-app :is(.answer-options,.tv-answers)>.answer-option:nth-child(4n+1){background:linear-gradient(155deg,#267ee5,#194ca5);--classic-border:#91c9ff}
+.mort-app :is(.answer-options,.tv-answers)>.answer-option:nth-child(4n+2){background:linear-gradient(155deg,#a14fdf,#6528a1);--classic-border:#d7a8ff}
+.mort-app :is(.answer-options,.tv-answers)>.answer-option:nth-child(4n+3){background:linear-gradient(155deg,#d77a30,#a03f16);--classic-border:#ffb76d}
+.mort-app :is(.answer-options,.tv-answers)>.answer-option:nth-child(4n+4){background:linear-gradient(155deg,#be8b23,#805006);--classic-border:#f9d676}
+.mort-app :is(.answer-options,.tv-answers)>.answer-option{
+ color:#fff9ed;border-color:var(--classic-border);--texture:var(--texture-stripe);
+ --texture-opacity:.21;text-shadow:0 1px 2px #0008;
+}
+.mort-app :is(.answer-options,.tv-answers)>.answer-option .answer-letter{background:#0003;color:#fff}
+.mort-app .answer-options>.answer-option.answer-selected{
+ border-color:#ffe59b;box-shadow:inset 0 0 0 2px #ffe59b,0 0 14px #ffd76566;
+}
+.mort-app .answer-options>.answer-option.answer-own{border-style:dashed}
+@media(max-width:600px){.mort-app :is(.answer-options,.tv-answers)>.answer-option{--texture-opacity:.19}}
+@media(prefers-reduced-motion:reduce){.mort-app.main-menu .main-menu-card.menu-host:active{transform:none}}
