@@ -72,3 +72,9 @@ Use the English illustrated theme editions throughout the interface, including t
 
 ## Host access and private content
 - Only authenticated Mort1 may host Classic or access internal/custom themes and word administration. Every other host is Quiz-only, including guest. Enforce server-side; reject legacy create routes and never trust client identities. Classic remains visible with a padlock but disabled. Default to Quiz unless the server grants Classic. Never commit passwords or password hashes. Test mode and theme switching, word access and authorized Quiz and Mort1 Classic creation.
+
+## PUBLIC / PRIVATE classification
+- PRIVATE by default: all new custom questions, words, answers, internal jokes, personal references, user suggestions, identifiable colleague portraits and sensitive artwork. Preserve private material; never automatically publish it.
+- PUBLIC: reviewed general Quiz content, approved shared branding and generic poo avatars. Quiz must select only explicitly public database questions, including numerical questions; editing approved content resets approval. Existing public Quiz bank is a compatibility snapshot, not a blanket approval of future additions.
+- Mort1 is the sole private-content host. Private assets must not be published as static public files or embedded in public JS. Preserve their originals in private storage/source control. Do not rely on CSS, hidden menus or unlisted URLs as access control.
+- Never commit credentials or user-specific content to a public repository. Public assets may be inspected without playing. Review source, build output and deployment access before public release. Full content review and public repository visibility must be checked separately.

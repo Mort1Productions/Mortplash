@@ -2,6 +2,9 @@
 
 ## 7.5.0 – 2026-12-14 (unreleased frontend)
 
+- Stage PUBLIC/PRIVATE content classification: new and edited Quiz questions default to private, and the public Quiz selector only uses approved questions. Preserve the existing 384-question bank as an explicit compatibility snapshot. Migration and test staged, not yet applied.
+- Exclude retained colleague and inactive face/avatar assets from future public builds; source originals preserved. Verify the remaining mixed artwork atlases and repository visibility before treating material as confidential.
+
 - Mort1 alone can host Classic or access private themes and word administration. All other hosts are Quiz-only, enforced by the authenticated database gateway, including rejection of legacy creation routes.
 - Classic remains visible with a padlock and is disabled for restricted hosts in creation, controller and TV lobbies. Default to Quiz until Classic is explicitly authorized.
 - Preserve private content; no credentials are committed. Frontend build/browser verification pending.
