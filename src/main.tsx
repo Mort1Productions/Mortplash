@@ -63,3 +63,5 @@ import './button-textures.css';
 import './player-colours.css';
 
 import './menu-classic-colours.css';
+
+import './admin-panel.css';

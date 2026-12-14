@@ -29,7 +29,7 @@
 .mort-app .button.secondary,.mort-app .language-choice,.mort-app .quiz-mod-option,.mort-app .bot-stepper>button,.mort-app .recent-room,.mort-app .bot-fill{--texture-opacity:.15;--texture-duration:14s}
 .mort-app .quiz-double,.mort-app .quiz-wager-presets>button,.mort-app .quiz-wager-controls>.button.primary{--texture:var(--texture-coin)}
 /* Read-only TV answers still animate while the question is open; revealed answers settle. */
-.mort-app[data-phase=results] .quiz-option::before,.mort-app .quiz-option.correct::before,.mort-app .quiz-option.wrong::before,.mort-app .quiz-option.dim::before,.mort-app .answer-option.answer-selected::before{animation:none;opacity:.12}
+.mort-app[data-phase=results] .quiz-option:not(.correct)::before,.mort-app .quiz-option.wrong::before,.mort-app .quiz-option.dim::before,.mort-app .answer-option.answer-selected::before{animation:none;opacity:.12}
 .mort-app :where(.button,.quiz-double,.quiz-wager-presets>button,.bot-stepper>button):disabled::before{animation:none;opacity:.09}
 .mort-app .quiz-game-options>button:disabled:not(.mode-future):not(.mode-locked)::before{animation:none;opacity:.16}
 @media(hover:hover){.mort-app .quiz-game-options>button:not(:disabled):hover{transform:translateY(-3px);border-color:#ffe3a0;--texture-opacity:.49}}

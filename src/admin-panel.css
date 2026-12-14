@@ -1,0 +1,13 @@
+.admin-page{min-height:100dvh;padding:clamp(14px,4vw,40px);background:radial-gradient(ellipse at top,#502674,#171127 75%);color:#fff4de}
+.admin-panel{width:min(100%,720px);margin:0 auto;padding:16px 20px;display:grid;gap:14px;color:#fff5df;text-align:left}
+.admin-panel>header,.admin-section h2,.admin-room{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.admin-panel h1,.admin-panel h2{display:flex;align-items:center;gap:8px;margin:0;line-height:1.2;text-align:left}
+.admin-panel h1{font-size:clamp(21px,4vw,28px)}.admin-panel h2{font-size:17px}.admin-panel p{margin:4px 0;overflow-wrap:anywhere}
+.admin-section{display:grid;gap:10px;background:linear-gradient(145deg,#513072,#302046);border:1px solid #b381d777;border-radius:16px;padding:16px;min-width:0}
+.admin-section small,.admin-room small{color:#e0cfe9;font-size:12px}.admin-section a,.admin-nav{color:#ffdc82;text-decoration:underline}
+.admin-panel button{display:inline-flex;gap:6px;align-items:center;justify-content:center;color:#fff5df;background:#683e94;border:1px solid #c094ec;border-radius:9px;min-height:36px;padding:8px 12px;cursor:pointer;font:inherit}
+.admin-panel button:disabled{opacity:.5;cursor:default}.admin-panel button:focus-visible,.admin-panel a:focus-visible{outline:2px solid #a0ffdc;outline-offset:3px}
+.admin-room{padding:8px 0;border-top:1px solid #d0afe52b}.admin-room>div{display:grid;gap:4px}.admin-room strong{letter-spacing:.1em}
+.admin-login{display:grid;gap:12px}.admin-login label{display:grid;gap:6px}.admin-login input{background:#201532;color:#fff;border:1px solid #b18cd0;border-radius:8px;padding:12px;font:inherit}
+.admin-error{color:#ffadb9}.capacity-value{font-size:clamp(24px,5vw,36px);font-weight:900}.capacity-track{height:12px;background:#1b132b;border-radius:99px;overflow:hidden}.capacity-track i{display:block;height:100%;border-radius:99px}.host-admin-dialog .admin-panel{padding-top:0}
+@media(max-width:480px){.admin-panel{padding:12px}.admin-section{padding:12px}.admin-panel>header{align-items:flex-start}}

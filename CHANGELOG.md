@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.5.6 – 2026-12-14
+
+- Dedicated admin panel replaces embedded game controller: room list, authorized end/delete actions, existing word/prompt moderation, account and room-list statistics; no duplicate room sync or game audio.
+- Add Mort1-only Cloudflare capacity panel and narrow protected analytics route with daily reset and cache. Live analytics credentials still required. Static assets and gameplay unchanged.
+- Continuous bright green checkerboard correct-answer reveal, stronger glow, bounce; wrong answers remain static. Existing timing preserved.
+- User/Premium write management and full Quiz catalog editing remain pending a safe API. Third game remains placeholder. Automated authorization and visual-scope tests added; full browser tests pending.
+
 ## 7.5.5 – 2026-12-14 (unreleased)
 
 - Restyle Host a game as a vivid purple card with a monitor icon, readable text, animated diamond pattern and matching Play card depth.

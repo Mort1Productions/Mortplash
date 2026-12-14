@@ -1,5 +1,16 @@
 # Mortplash – Oppgavebank
 
+## Administrasjon og kapasitet – 7.5.6 (delvis fullført) (2026-12-14)
+
+- [x] Skill Admin Controls fra spillvisningen: erstatt innebygd full host-komponent med et lett administrasjonspanel, uten spillavvikling eller ekstra romsynkronisering. Vanlig host/TV og spillerflater beholder spillfunksjonene.
+- [ ] Behold aktiv romoversikt og autorisert romadministrasjon, bruker-/Premium-administrasjon, ordbank/spørsmålsadministrasjon, spillstatistikk og versjonsinformasjon. Respekter eksisterende Mort1- og Quiz-tilgangsregler; ikke gi delt TV-lenke administratortilgang.
+- [ ] Cloudflare-kapasitet: vis faktisk kontoomfattende daglig Worker-forbruk, gjenstående kvote/prosent og neste nullstilling i Mort1-administrasjon. Verifiser gjeldende Free-kvote og hvilke forespørsler som teller; marker forsinkede/ufullstendige målinger og tidspunkt for siste oppdatering. Les kun når panelet er åpent, høyst hvert tiende minutt, med cache og feiltilstand. Serverbeskyttet read-only Analytics-token (aldri i klienten/repo); ingen ekstra spillpolling eller betalt oppgradering uten godkjenning.
+- [ ] Test at åpning/lukking av admin ikke starter eller dupliserer spill, lyd eller romsynkronisering, at vanlig host/TV-flyt fortsatt fungerer, og at tilgang/kvotevisning er korrekt på PC og mobil. Automatiserte kilde-/API-tester lagt til; full nettlesertest gjenstår.
+
+## Implementert – Quiz: tydeligere svaravsløring (nettlesertest gjenstår) (2026-12-14)
+
+- [x] Rett CSS-reglene som stopper animasjonen på riktig svar i resultatfasen. Bruk et levende, tydelig grønt sjakkbrettmønster som beveger seg kontinuerlig mens riktig svar vises, med mer uttrykksfull grønn glød, stort hakemerke og kort feiringseffekt. Feil svar forblir dempet og statiske. Behold lesbarhet, mobil/TV-layout, eksisterende poeng- og lydtiming, redusert bevegelse og pause i skjulte faner. Ingen ekstra nettverkskall. Verifiser faktisk animasjon i nettleser på mobil- og TV-størrelse, ikke bare CSS-kildetekst.
+
 ## Implementert i v6.1.2 – etter gjennomgang
 
 - [x] Eierens bekreftede avbryting fungerer også under runde-/minispillresultater; vanlig resultatpause og highscore-beskyttelse beholdes.
@@ -56,3 +67,9 @@ Opprinnelig bevis og avgrensning: `docs/audit-6.1.1.md`.
 - [x] Sentrering i introen: teppene møtes ved midten uten overlapp, og produksjonslogoen er sentrert etter synlig motiv. Teksten under logoen forskyver ikke lenger motivet. Kontrollert på mobil, liggende skjerm og TV.
 - [x] Mort1/Mortplash-logoen er sentrert i lobbyen på spiller- og host-visningen, med menyen i en egen sidekolonne.
 - [x] Logoansiktet har grønne øyne og vanlig uttrykk som standard. Et kort tannsmil vises som animasjon, omtrent som blinkingen. Blinkebildet er oppdatert til det samme ansiktet, med samsvarende dimensjoner og gjennomsiktig bakgrunn.
+
+## Gjenstår etter 7.5.6
+- [ ] Konfigurer og verifiser Cloudflare Analytics-hemmelighet; ikke vis oppdiktede tall.
+- [ ] Sikker API for administrasjon av brukere/Premium og full Quiz-spørsmålsbank; eksisterende ord-/spørsmålsforslag og romadministrasjon er sentralisert. Ingen endring av felles database før separat verifikasjon.
+- [ ] Full nettleser- og fysisk enhetstest av administrasjon og kontinuerlig sjakkbrettanimasjon.
+- [ ] Tredje spillmodus avventer beslutning. Behold ?-plassholder.

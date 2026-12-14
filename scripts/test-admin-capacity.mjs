@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {capacity,dayBounds} from '../worker/admin-capacity.js';
+const now=new Date('2026-12-14T16:00:00Z'),token='a'.repeat(64),req=new Request('https://mortplash.example/api/admin/capacity',{headers:{'x-mortplash-host':token}}),env={CF_ANALYTICS_ACCOUNT_ID:'b'.repeat(32),CF_ANALYTICS_TOKEN:'mock-secret'};
+let authCalls=0,metricCalls=0;
+const stub=async(url,init)=>{if(url.includes('supabase.co')){authCalls++;assert.equal(init.headers['x-mortplash-host'],token);return Response.json({loggedIn:true,username:'Mort1',capabilities:{wordBank:true,quizOnly:false}});}metricCalls++;assert.equal(init.headers.authorization,'Bearer mock-secret');assert.doesNotMatch(JSON.parse(init.body).query,/scriptName|dimensions/);return Response.json({data:{viewer:{accounts:[{workersInvocationsAdaptive:[{sum:{requests:1234}}]}]}}});};
+assert.equal((await capacity(new Request(req.url),env,stub,now)).status,401);assert.equal(authCalls,0);
+assert.equal((await capacity(req,env,async()=>Response.json({loggedIn:true,username:'Guest',capabilities:{quizOnly:true}}),now)).status,403);
+assert.equal((await (await capacity(req,{},stub,now)).json()).status,'unconfigured');
+const data=await(await capacity(req,env,stub,now)).json();assert.equal(data.remaining,98766);assert.equal(data.resetAt,'2026-12-15T00:00:00.000Z');assert.equal(data.estimated,true);
+await capacity(req,env,stub,new Date(now.getTime()+1000));assert.equal(metricCalls,1);
+assert.equal(dayBounds(new Date('2026-12-15T00:00:00Z')).start,'2026-12-15T00:00:00.000Z');
+const panel=await readFile('src/admin-panel.tsx','utf8'),tv=await readFile('src/tv-screen.tsx','utf8'),wr=JSON.parse(await readFile('wrangler.jsonc','utf8')),css=await readFile('src/player-colours.css','utf8');
+assert.doesNotMatch(panel,/useRoomSync|useGameSound|<Game\b|<QuizStage|gameApi\(['"]create/);assert.doesNotMatch(tv,/<Game initialHost embeddedHost/);assert.match(tv,/<AdminPanel/);
+assert.deepEqual(wr.assets.run_worker_first,['/api/admin/capacity']);assert.match(css,/mort-correct-checker 2.5s linear infinite/);assert.match(css,/correct::before\{animation:none!important\}/);
+console.log('PASS admin isolation, Mort1-only analytics authorization, UTC reset, cache, narrow Worker routing and correct-answer checker animation rules');

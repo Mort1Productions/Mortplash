@@ -1,3 +1,4 @@
 import Game from './mortplash';
 import TvScreen from './tv-screen';
-export default function HostPage(){return new URLSearchParams(location.search).has('room')?<TvScreen/>:<Game initialHost/>;}
+import {AdminPanel} from './admin-panel';
+export default function HostPage(){const query=new URLSearchParams(location.search);return query.has('room')?<TvScreen/>:query.get('view')==='admin'||query.get('controls')==='1'?<main className="admin-page"><AdminPanel standalone/></main>:<Game initialHost/>;}

@@ -114,3 +114,6 @@ Use the English illustrated theme editions throughout the interface, including t
 
 ## Main menu and Classic vote palette
 - Host action must look inviting and as polished as Play; use its own vibrant purple treatment and a host-screen icon, not a padlock. Keep real access restrictions on restricted game modes. Classic choices use distinct blue, purple, orange and gold by displayed answer position, consistently on TV/mobile, including special votes. Never bind an unrevealed answer colour to its author. Preserve identical texture treatment and selected/own/disabled feedback.
+
+## Administration and capacity
+- Never embed the full Game controller in an admin panel; no game sync, bot driver, gameplay actions or additional soundtrack. Reuse existing server authorization for room and content management. Cloudflare analytics route must check the Mort1 session on the server; no tokens in source/client/logs, no broad Worker-first routing, no fake zero for missing analytics; cache for ten minutes and stop polling when hidden or closed. Cloudflare static assets and Supabase gameplay remain independent. Keep correct Quiz answer checker animation active until reward transition; incorrect answers static; respect reduced motion, hidden tabs and existing audio clock.
