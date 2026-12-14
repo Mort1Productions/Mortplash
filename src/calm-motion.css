@@ -31,3 +31,8 @@ html[data-motion-paused] :is(.studio-logo-motion,.studio-logo-approved,.studio-l
 .studio-backdrop[data-motion-paused] .lobby-decor>span{animation-play-state:paused!important}
 
 .mort-app[data-motion-paused] :is(.player-avatar,.avatar-frames,.lobby-decor>span){animation-play-state:paused!important}
+
+/* Clear but quiet background accents: keep the centre free for content. */
+.lobby-decor>span{opacity:.38;transform:translate(-50%,-50%)}
+@keyframes lobby-decor-drift{0%,100%{transform:translate(-50%,-50%) rotate(-9deg)}50%{transform:translate(-50%,calc(-50% - 20px)) rotate(9deg)}}
+@media(max-width:600px){.lobby-decor>span{opacity:.26;width:34px;height:34px}}

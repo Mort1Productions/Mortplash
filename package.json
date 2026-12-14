@@ -1,13 +1,13 @@
 {
   "name": "mortplash-direct-upload",
-  "version": "7.5.1",
+  "version": "7.5.2",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22.13.0"
   },
   "scripts": {
-    "build": "node scripts/test-show-polish.mjs && node scripts/test-quiz-ui.mjs && node scripts/test-calm-motion.mjs && node scripts/build.mjs",
+    "build": "node scripts/test-show-polish.mjs && node scripts/test-quiz-ui.mjs && node scripts/test-calm-motion.mjs && node scripts/test-button-textures.mjs && node scripts/build.mjs",
     "check": "tsc --noEmit",
     "test:db": "node scripts/test-matchups.mjs && node scripts/test-bots.mjs && node scripts/test-round-reveal.mjs && node scripts/test-question-flow.mjs",
     "test:browser": "node scripts/test-browser.mjs && node scripts/test-question-browser.mjs",
@@ -31,7 +31,8 @@
     "test:quiz": "node scripts/test-quiz-ui.mjs",
     "test:show": "node scripts/test-show-polish.mjs",
     "test:sync": "node scripts/test-room-sync.mjs",
-    "test:motion": "node scripts/test-calm-motion.mjs"
+    "test:motion": "node scripts/test-calm-motion.mjs",
+    "test:textures": "node scripts/test-button-textures.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.0",

@@ -11,7 +11,7 @@ async function load(entry){
 }
 const {GameModePicker,QuizStage,QuizIntro,QuizModifiers,QUIZ_MODIFIERS,quizThemeIds,QuizGameplayHeader,QuizRoomDetails,usesQuizGameplayHeader}=await load('src/quiz.tsx');
 const pick=renderToStaticMarkup(createElement(GameModePicker,{value:'quiz',onChange(){}}));
-assert.match(pick,/CLASSIC/);assert.match(pick,/QUIZ/);assert.doesNotMatch(pick,/5 rounds/);
+assert.match(pick,/data-mode="classic"/);assert.match(pick,/data-mode="quiz"/);assert.match(pick,/data-mode="future"/);assert.match(pick,/CLASSIC/);assert.match(pick,/QUIZ/);assert.doesNotMatch(pick,/5 rounds/);
 const restrictedPick=renderToStaticMarkup(createElement(GameModePicker,{value:'quiz',quizOnly:true,onChange(){}}));
 assert.match(restrictedPick,/<button[^>]*disabled=""[^>]*class="mode-locked"[^>]*aria-label="Classic — locked"/);
 assert.match(restrictedPick,/class="[^"]*mode-lock/);assert.match(restrictedPick,/CLASSIC/);

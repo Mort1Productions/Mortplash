@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.5.2 – 2026-12-14
+
+- Nintendo-inspired seamlessly moving Classic, Quiz and mystery card textures. Preserve the Classic lock and disabled mystery card.
+- Reuse small embedded SVG texture tiles for primary actions, Quiz answer buttons, True/False, Classic voting and wagers. Preserve reveal colours and reduced-motion support.
+- More visible game-specific lobby background decorations, also on the main menu and selected game creation screen.
+- Approved transparent studio artwork remains pending binary transfer; existing original logo remains active fallback. Existing avatar art and reward timing unchanged.
+
 ## 7.5.1 – 2026-12-14
 
 - Stable background palette and stage illustration through each round; final celebration retains its own scene.
