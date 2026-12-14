@@ -10,5 +10,6 @@
     "logs": {
       "invocation_logs": false
     }
-  }
+  },
+  "previews": {}
 }

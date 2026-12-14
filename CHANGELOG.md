@@ -1,17 +1,18 @@
 # Changelog
 
-## 7.5.0 – 2026-12-14 (unreleased frontend)
+## 7.5.0 – 2026-12-14
 
 - Visual-first three-card game menu: prominent gold lock for restricted Classic, Quiz, and a question-mark placeholder disabled for everyone. No redundant round descriptions.
 - Expand desktop host creation to 860px, enlarge logo and game tiles, place language and bots side by side; keep compact phone layout. Remove public front-page Word Bank control; authenticated Mort1 retains access.
 - Record the approved design philosophy and equal-priority mobile, desktop and TV testing requirements.
 
-- Stage PUBLIC/PRIVATE content classification: new and edited Quiz questions default to private, and the public Quiz selector only uses approved questions. Preserve the existing 384-question bank as an explicit compatibility snapshot. Migration and test staged, not yet applied.
+- Stage PUBLIC/PRIVATE content classification: new and edited Quiz questions default to private, and the public Quiz selector only uses approved questions. Preserve the existing 384-question bank as an explicit compatibility snapshot. Migration applied and rollback-only privacy checks passed on 2026-12-14.
 - Exclude retained colleague and inactive face/avatar assets from future public builds; source originals preserved. Verify the remaining mixed artwork atlases and repository visibility before treating material as confidential.
 
 - Mort1 alone can host Classic or access private themes and word administration. All other hosts are Quiz-only, enforced by the authenticated database gateway, including rejection of legacy creation routes.
 - Classic remains visible with a padlock and is disabled for restricted hosts in creation, controller and TV lobbies. Default to Quiz until Classic is explicitly authorized.
-- Preserve private content; no credentials are committed. Frontend build/browser verification pending.
+- Add Wrangler's required previews configuration; keep asset-only deployment.
+- Preserve private content; no credentials are committed. Cloudflare preview build passed the show-polish and Quiz UI suites; manual cross-device browser verification remains pending.
 
 ## 7.4.3 – 2026-12-13
 
