@@ -55,3 +55,5 @@ import "./shiny-menus.css";
 import './mortplash-identity.css';
 
 import './create-game-layout.css';
+
+import './calm-motion.css';

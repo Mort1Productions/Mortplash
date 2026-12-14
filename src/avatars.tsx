@@ -1,4 +1,5 @@
-import { useId, useState, useEffect } from "react";
+import { useId, useState, useEffect, useRef, type CSSProperties } from "react";
+import {avatarRewardArrival} from './mortcoin-timing';
 import { useLocale, type UiLanguage } from "./locale";
 import {AvatarPortrait} from "./avatar-portrait";
 import { Check } from "lucide-react";
@@ -6,10 +7,28 @@ import { Check } from "lucide-react";
 import {getAvatar,isAvatarId,pickAvatarOptions} from './avatar-catalog';
 export {avatarOptions,getAvatar,isAvatarId} from './avatar-catalog';
 export function avatarName(id: number | undefined,slot: number,language: UiLanguage){const a=getAvatar(id,slot);return language==="nb"?a.nb:a.name;}
-export function Avatar({ id, slot = 0, size = 64, premium=false }: { id?: number | null; slot?: number; size?: number;premium?:boolean }) {
+export function Avatar({ id, slot = 0, size = 64, premium=false,rewardAt,rewardSteps=0 }: { id?: number | null; slot?: number; size?: number;premium?:boolean;rewardAt?:number;rewardSteps?:number }) {
   const avatar = getAvatar(id, slot);
+  const root=useRef<HTMLSpanElement>(null);
+  const played=useRef<number|null>(null);
+  useEffect(()=>{
+    const arrival=avatarRewardArrival(rewardSteps);
+    if(!rewardAt||arrival===null||played.current===rewardAt||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const at=rewardAt+arrival;
+    if(Date.now()>at+150)return;
+    let animation:Animation|undefined;
+    const jump=()=>{
+      if(document.hidden||Date.now()>at+150||!root.current||typeof root.current.animate!=='function')return;
+      played.current=rewardAt;
+      animation=root.current.animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY(-7px) rotate(-3deg)',offset:.42},{transform:'translateY(0) rotate(0)'}],{duration:320,easing:'ease-in-out'});
+    };
+    const timer=setTimeout(jump,Math.max(0,at-Date.now()));
+    const visibility=()=>{if(document.hidden){clearTimeout(timer);animation?.cancel();}};
+    document.addEventListener('visibilitychange',visibility);
+    return()=>{clearTimeout(timer);animation?.cancel();document.removeEventListener('visibilitychange',visibility);};
+  },[rewardAt,rewardSteps]);
   const hue=['#ffb94f','#73dcf4','#f6d462','#fc967d','#c7a1ff','#6fe6cf','#ff89c3','#e7b471','#aff087','#82aaff'][avatar.id%10];
-  return <span className="mascot player-avatar" data-avatar-id={avatar.id} data-premium={premium||undefined} aria-hidden="true" style={{width:size,height:size}}><svg className="avatar-sparkles" viewBox="0 0 100 100" fill={hue} style={{color:hue}}>{[[13,25],[86,29],[12,68],[88,71],[49,8],[50,89]].map(([px,py],i)=><g key={i} className="avatar-spark" style={{animationDelay:`${i*.5+(avatar.id%10)*.13}s`}} transform={`translate(${px} ${py})`}><path d="M0-4L1-1L4 0L1 1L0 4L-1 1L-4 0L-1-1Z"/></g>)}</svg><AvatarPortrait id={avatar.id}/></span>;
+  return <span ref={root} className="mascot player-avatar" data-avatar-id={avatar.id} data-premium={premium||undefined} aria-hidden="true" style={{width:size,height:size,'--avatar-wobble-delay':-(avatar.id%13)*.71+'s'} as CSSProperties}><svg className="avatar-sparkles" viewBox="0 0 100 100" fill={hue} style={{color:hue}}>{[[13,25],[86,29],[12,68],[88,71],[49,8],[50,89]].map(([px,py],i)=><g key={i} className="avatar-spark" style={{animationDelay:`${i*.5+(avatar.id%10)*.13}s`}} transform={`translate(${px} ${py})`}><path d="M0-4L1-1L4 0L1 1L0 4L-1 1L-4 0L-1-1Z"/></g>)}</svg><AvatarPortrait id={avatar.id}/></span>;
 
 }
 export function AvatarPicker({ value, onChange, disabled = false }: { value: number | null; onChange: (id: number) => void; disabled?: boolean }) {

@@ -95,3 +95,8 @@ Use the English illustrated theme editions throughout the interface, including t
 - Show, don't tell. Every screen matters. Less is more. Game, not website. Every action matters. Keep the flow. Easy to learn. Controlled chaos. Consistency is king. Performance first.
 - Privacy by default; quality over quantity; no regressions; fair gameplay across devices; audio-visual harmony. Provide immediate feedback, keep ordinary gameplay calm and readable, reserve spectacle for milestones. Avoid needless waits, manual transitions and redundant confirmation prompts, without compromising important actions or security.
 - Simple to play. Spectacular to watch. Fun to master.
+
+## Calm motion
+- Keep the background illustration and palette stable during a round. Change palette at round boundaries; reserve major scene changes for lobby and final celebration. Do not cycle colors by question number.
+- Reuse existing artwork and three-frame avatar sprites. Only small whole-avatar wobbles in the lobby and jumps when coins arrive or the game is won; no replacement sprites, new facial frames, or distracting movement during questions. Derive reward motion from the shared coin-arrival timeline. No extra network requests or server timers.
+- Use at most eight quiet game-specific lobby decorations (four on phones); pause decorative motion in hidden tabs and respect reduced motion. The approved transparent Mort1 Productions WebP must retain its exact artwork and alpha; keep the original studio logo as recovery fallback. Use subtle entrance, float, glint and sparkle, without changing intro audio timing.

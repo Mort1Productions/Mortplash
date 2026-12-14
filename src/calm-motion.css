@@ -1,0 +1,21 @@
+/* Keep artwork intact. All movement is local, small, and decorative. */
+.royal-studio{width:min(76vw,880px,70dvh)}
+.royal-studio .studio-logo-motion{position:relative;animation:studio-logo-float 3.5s ease-in-out both}
+.royal-studio .studio-logo-approved{display:block;width:100%;max-height:64dvh;object-fit:contain}
+.royal-studio .studio-logo-spark{position:absolute;top:13%;right:10%;width:19px;height:19px;background:#fff2ad;clip-path:polygon(50% 0,59% 39%,100% 50%,59% 61%,50% 100%,41% 61%,0 50%,41% 39%);opacity:0;animation:studio-logo-sparkle 3.5s ease-in-out both}
+@keyframes studio-logo-float{0%{transform:translateY(4px) scale(.98);opacity:0}15%{opacity:1;transform:translateY(-2px) scale(1.012)}34%{transform:translateY(0) scale(1)}72%{transform:translateY(-5px)}100%{transform:translateY(0)}}
+@keyframes studio-logo-sparkle{0%,38%,72%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1.1)}}
+.royal-studio .studio-logo-approved{animation:studio-logo-glint 3.5s ease-in-out both}
+@keyframes studio-logo-glint{0%,38%,70%,100%{filter:none}50%{filter:brightness(1.13)}}
+.lobby-decor{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict}
+.lobby-decor>span{position:absolute;left:var(--decor-x);top:var(--decor-y);width:var(--decor-size);height:var(--decor-size);opacity:.22;animation:lobby-decor-drift 9s ease-in-out infinite;animation-delay:var(--decor-delay);color:#d3a9fb}
+.lobby-decor>span>svg{width:100%;height:100%}
+.lobby-decor[data-mode=quiz]>span{color:#ffe08a}
+@keyframes lobby-decor-drift{0%,100%{transform:translateY(0) rotate(-9deg)}50%{transform:translateY(-15px) rotate(9deg)}}
+.mort-app[data-phase=lobby] .player-avatar:not(.avatar-choice .player-avatar){animation:avatar-lobby-wobble 7s ease-in-out infinite;animation-delay:var(--avatar-wobble-delay,0s)}
+@keyframes avatar-lobby-wobble{0%,76%,100%{transform:translateY(0) rotate(0)}82%{transform:translateY(-2px) rotate(-3deg)}89%{transform:translateY(0) rotate(3deg)}95%{transform:rotate(0)}}
+.mort-app[data-phase=finished] .winner-avatars .player-avatar{animation:avatar-win-hop 1s ease-in-out 1 both}
+@keyframes avatar-win-hop{0%,48%,100%{transform:translateY(0)}24%,74%{transform:translateY(-7px)}}
+html[data-motion-paused] :is(.studio-logo-motion,.studio-logo-approved,.studio-logo-spark,.lobby-decor>span,.player-avatar){animation-play-state:paused!important}
+@media(max-width:600px){.royal-studio{width:min(86vw,70dvh)}.lobby-decor>span:nth-child(n+5){display:none}.lobby-decor>span{opacity:.12;width:22px;height:22px}}
+@media(prefers-reduced-motion:reduce){.studio-logo-motion,.studio-logo-approved,.studio-logo-spark,.lobby-decor>span,.mort-app[data-phase=lobby] .player-avatar,.mort-app[data-phase=finished] .winner-avatars .player-avatar{animation:none!important}}

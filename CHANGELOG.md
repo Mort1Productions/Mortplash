@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.5.1 – 2026-12-14 (unreleased)
+
+- Stable background palette and stage illustration through each round; final celebration retains its own scene.
+- Low-opacity game-specific lobby decoration, using existing Mortcoin and icon artwork; four on mobile and eight on wider screens.
+- Existing avatar sprites unchanged; gentle lobby wobble, first-coin synchronized small reward hop and two final winner hops. No extra server calls.
+- Stage approved transparent Mort1 Productions logo integration with subtle float, glint and sparkle; retain original logo as fallback. Binary artwork upload and browser verification pending.
+
 ## 7.5.0 – 2026-12-14
 
 - Visual-first three-card game menu: prominent gold lock for restricted Classic, Quiz, and a question-mark placeholder disabled for everyone. No redundant round descriptions.

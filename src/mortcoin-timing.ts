@@ -12,6 +12,7 @@ export const coinArrival=(index:number,count:number)=>{
  for(let i=0;i<count;i++){const w=weight(i);total+=w;if(i<=index)partial+=w;}
  return .22+.78*partial/total;
 };
+export const avatarRewardArrival=(count:number)=>count>0?coinArrival(0,count)*COIN_REWARD_MS:null;
 export function coinProgress(progress:number,count:number){
  if(!count)return 1;
  let n=0;while(n<count&&progress>=coinArrival(n,count)-1e-7)n++;
