@@ -69,3 +69,6 @@ Use the English illustrated theme editions throughout the interface, including t
 - New games have three rounds. Classic and Quiz share room codes, authentication, avatars, bots, audio, premium rules and lobby settings, but scoring and all-time records are isolated.
 - Quiz uses only static bilingual server-side content; never send the correct key, explanation or other players' current answer/score before reveal. Server clocks determine speed points. Do not include private/internal themes in the Quiz roulette. Reuse broadcasts, deadline reads and existing hosting; no per-second network timers or AI generation during a game.
 - Apply backend/quiz-update.sql then backend/quiz-seed.sql before the 7.0.0 frontend deployment. Verify backend/test-quiz-live.sql and Classic regressions; preserve existing rooms.
+
+## Host access and private content
+- Only authenticated Mort1 may host Classic or access internal/custom themes and word administration. Every other host is Quiz-only, including guest. Enforce server-side; reject legacy create routes and never trust client identities. Classic remains visible with a padlock but disabled. Default to Quiz unless the server grants Classic. Never commit passwords or password hashes. Test mode and theme switching, word access and authorized Quiz and Mort1 Classic creation.

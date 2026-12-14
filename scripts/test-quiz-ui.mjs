@@ -12,6 +12,11 @@ async function load(entry){
 const {GameModePicker,QuizStage,QuizIntro,QuizModifiers,QUIZ_MODIFIERS,quizThemeIds,QuizGameplayHeader,QuizRoomDetails,usesQuizGameplayHeader}=await load('src/quiz.tsx');
 const pick=renderToStaticMarkup(createElement(GameModePicker,{value:'quiz',onChange(){}}));
 assert.match(pick,/CLASSIC/);assert.match(pick,/QUIZ/);assert.doesNotMatch(pick,/5 rounds/);
+const restrictedPick=renderToStaticMarkup(createElement(GameModePicker,{value:'quiz',quizOnly:true,onChange(){}}));
+assert.match(restrictedPick,/<button[^>]*disabled=""[^>]*class="mode-locked"[^>]*aria-label="Classic — locked"/);
+assert.match(restrictedPick,/class="[^"]*mode-lock/);assert.match(restrictedPick,/CLASSIC/);
+assert.match(restrictedPick,/<button[^>]*class="selected"[^>]*aria-pressed="true"/);
+assert.doesNotMatch(pick,/mode-locked|Classic — locked/);
 assert.equal(quizThemeIds.length,20);assert.ok(!quizThemeIds.includes('t19'));
 for(const asset of ['general-knowledge.webp','true-or-false.webp']){
  const webp=await readFile('public/quiz/'+asset);assert.equal(webp.toString('ascii',0,4),'RIFF');assert.equal(webp.toString('ascii',8,12),'WEBP');assert.equal(webp.toString('ascii',12,16),'VP8X');assert.ok(webp[20]&16,asset+' must have an alpha channel');

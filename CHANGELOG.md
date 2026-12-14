@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.5.0 – 2026-12-14 (unreleased frontend)
+
+- Mort1 alone can host Classic or access private themes and word administration. All other hosts are Quiz-only, enforced by the authenticated database gateway, including rejection of legacy creation routes.
+- Classic remains visible with a padlock and is disabled for restricted hosts in creation, controller and TV lobbies. Default to Quiz until Classic is explicitly authorized.
+- Preserve private content; no credentials are committed. Frontend build/browser verification pending.
+
 ## 7.4.3 – 2026-12-13
 
 - Preserve the full-width Quiz gameplay header introduced in 7.4.2, including centred category and question information.
