@@ -1,11 +1,11 @@
 # Changelog
 
-## 7.5.1 – 2026-12-14 (unreleased)
+## 7.5.1 – 2026-12-14
 
 - Stable background palette and stage illustration through each round; final celebration retains its own scene.
 - Low-opacity game-specific lobby decoration, using existing Mortcoin and icon artwork; four on mobile and eight on wider screens.
 - Existing avatar sprites unchanged; gentle lobby wobble, first-coin synchronized small reward hop and two final winner hops. No extra server calls.
-- Stage approved transparent Mort1 Productions logo integration with subtle float, glint and sparkle; retain original logo as fallback. Binary artwork upload and browser verification pending.
+- Add subtle studio logo float, glint and sparkle. The approved transparent replacement is not yet in GitHub; the original logo remains the active fallback. Preview build is online; physical device and audio-visual browser verification remain pending.
 
 ## 7.5.0 – 2026-12-14
 
