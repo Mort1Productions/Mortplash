@@ -24,7 +24,7 @@ function App(){
  const [route,setRoute]=useState(readRoute);
  useEffect(()=>{const update=()=>setRoute(readRoute());window.addEventListener('popstate',update);return()=>window.removeEventListener('popstate',update);},[]);
  const path=route.split('?')[0];
- return path==='/host'||path==='/play'?<IntroGate key={path} player={path==='/play'}>{path==='/host'?<HostPage key={route}/>:<Game key={route}/>}</IntroGate>:<MainMenu/>;
+ return path==='/host'?<HostPage key={route}/>:path==='/play'?<Game key={route}/>:<IntroGate oncePerSession continueLobby={false}><MainMenu/></IntroGate>;
 }
 
 createRoot(document.getElementById("root")!).render(

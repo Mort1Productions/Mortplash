@@ -56,7 +56,7 @@ async function context({hostToken='',token='',code='',tv=false,width=390,uiLangu
   return c;
 }
 
-async function skipIntro(page){await page.locator('.royal-skip').click();if(new URL(page.url()).pathname==='/play'){await page.waitForTimeout(2100);await page.evaluate(()=>{window.__audioCreates=0;window.__audioPlays=0;});}}
+async function skipIntro(page){assert.equal(await page.locator('.royal-intro').count(),0,'Direct host/player/admin routes must not play the intro');}
 
 async function inspectAudio(c){await c.addInitScript(()=>{window.__audioCreates=0;window.__audioPlays=0;const A=window.Audio;window.Audio=function(...args){window.__audioCreates++;return new A(...args);};HTMLMediaElement.prototype.play=function(){window.__audioPlays++;return Promise.resolve();};});}
 async function refreshPage(p){await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));}

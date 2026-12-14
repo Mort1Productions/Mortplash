@@ -16,5 +16,6 @@
     }
   },
   "previews": {},
-  "main": "worker/admin-capacity.js"
+  "main": "worker/admin-capacity.js",
+  "keep_vars": true
 }

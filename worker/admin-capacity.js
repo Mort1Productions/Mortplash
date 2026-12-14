@@ -16,7 +16,8 @@ export async function capacity(request,env,fetcher=fetch,now=new Date()){
  if(session.loggedIn!==true||session.username!=='Mort1'||session.capabilities?.wordBank!==true||session.capabilities?.quizOnly!==false)return json({error:'Forbidden'},403);
  const {start,resetAt}=dayBounds(now);
  const base={limit:LIMIT,resetAt,estimated:true};
- if(!env.CF_ANALYTICS_TOKEN||!env.CF_ANALYTICS_ACCOUNT_ID)return json({...base,status:'unconfigured'});
+ const missing=['CF_ANALYTICS_TOKEN','CF_ANALYTICS_ACCOUNT_ID'].filter(name=>typeof env[name]!=='string'||!env[name].trim());
+ if(missing.length)return json({...base,status:'unconfigured',missing});
  if(!/^[a-f0-9]{32}$/.test(env.CF_ANALYTICS_ACCOUNT_ID))return json({...base,status:'unavailable'});
  const key=env.CF_ANALYTICS_ACCOUNT_ID+':'+start;
  if(cached?.key===key&&now.getTime()-cached.at<TTL)return json(cached.data);

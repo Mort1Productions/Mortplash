@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.5.8 – 2026-12-14
+
+- Royal intro only on main menu, once per browser-tab session; direct host, player, TV and admin routes bypass it. Fade intro to quiet menu; normal host controls retain existing game music. Respect mute and blocked autoplay.
+- Preserve dashboard-managed runtime variables with Wrangler keep_vars. Mort1-only capacity error identifies missing binding names, not values. Restoring existing missing credentials requires Cloudflare dashboard; live usage remains unverified.
+- Updated intro route/source and missing-binding tests. Browser regression tests updated but not yet run.
+
 ## 7.5.7 – 2026-12-14
 
 - Admin Controls reuses the actual Words dialog shell, gold tabs, typography, form inputs, compact rows and close control; removes the competing purple dashboard and legacy dialog overrides.

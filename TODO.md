@@ -73,3 +73,7 @@ Opprinnelig bevis og avgrensning: `docs/audit-6.1.1.md`.
 - [ ] Sikker API for administrasjon av brukere/Premium og full Quiz-spørsmålsbank; eksisterende ord-/spørsmålsforslag og romadministrasjon er sentralisert. Ingen endring av felles database før separat verifikasjon.
 - [ ] Full nettleser- og fysisk enhetstest av administrasjon og kontinuerlig sjakkbrettanimasjon.
 - [ ] Tredje spillmodus avventer beslutning. Behold ?-plassholder.
+
+## 7.5.8 follow-up
+- [ ] Restore missing Cloudflare runtime bindings in dashboard and verify actual usage. keep_vars and missing-binding names prepared.
+- [ ] Verify intro only once on main menu; direct host/player/TV/admin routes, normal host audio and browser/device tests.
