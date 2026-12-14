@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.5.4 – 2026-12-14
+
+- Quiz correct-answer reveal: luminous green highlight, large checkmark, short bounce/shine; dim and stop textures on incorrect choices, distinguish a player's incorrect selection. Preserve reward/audio timing and answer layout.
+- Twelve stable player colours from the existing unique room slot. Personal action buttons, lobby avatar backplates and scoreboard accents match the player. Keep Quiz option colours independent and Classic voting anonymous.
+- No database changes, extra gameplay requests or avatar artwork changes. Automated colour and reveal checks added; physical device testing pending.
+
 ## 7.5.3 – 2026-12-14
 
 - Fix specificity conflict that overrode game-specific texture settings. Brighter and faster seamless motion, with visible Classic speech bubbles, Quiz Mortcoins and mystery stripes. Extend textures to secondary actions and lobby controls. Remove old competing sheen layers. Keep reduced-motion support.
