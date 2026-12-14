@@ -117,3 +117,5 @@ Use the English illustrated theme editions throughout the interface, including t
 
 ## Administration and capacity
 - Never embed the full Game controller in an admin panel; no game sync, bot driver, gameplay actions or additional soundtrack. Reuse existing server authorization for room and content management. Cloudflare analytics route must check the Mort1 session on the server; no tokens in source/client/logs, no broad Worker-first routing, no fake zero for missing analytics; cache for ten minutes and stop polling when hidden or closed. Cloudflare static assets and Supabase gameplay remain independent. Keep correct Quiz answer checker animation active until reward transition; incorrect answers static; respect reduced motion, hidden tabs and existing audio clock.
+
+- Admin UI must reuse the actual Words dialog, tab, form and row styling instead of creating a separate dashboard aesthetic. Keep content inline and lazy-mounted; keep admin access, capacity cache and room ownership restrictions unchanged.

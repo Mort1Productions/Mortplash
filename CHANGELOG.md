@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.5.7 – 2026-12-14
+
+- Admin Controls reuses the actual Words dialog shell, gold tabs, typography, form inputs, compact rows and close control; removes the competing purple dashboard and legacy dialog overrides.
+- Overview, Rooms and privileged Content tabs; existing Words functionality is rendered inline, only when opened, without a nested dialog. Capacity mounted only on Overview; existing cache and authorization unchanged. Direct room link opens Rooms. Norwegian/English labels retained.
+- No database, Worker, gameplay or sound changes. Automated shared-style and isolation checks; authenticated browser/device verification pending.
+
 ## 7.5.6 – 2026-12-14
 
 - Dedicated admin panel replaces embedded game controller: room list, authorized end/delete actions, existing word/prompt moderation, account and room-list statistics; no duplicate room sync or game audio.

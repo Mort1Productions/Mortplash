@@ -1,13 +1,19 @@
-.admin-page{min-height:100dvh;padding:clamp(14px,4vw,40px);background:radial-gradient(ellipse at top,#502674,#171127 75%);color:#fff4de}
-.admin-panel{width:min(100%,720px);margin:0 auto;padding:16px 20px;display:grid;gap:14px;color:#fff5df;text-align:left}
-.admin-panel>header,.admin-section h2,.admin-room{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.admin-panel h1,.admin-panel h2{display:flex;align-items:center;gap:8px;margin:0;line-height:1.2;text-align:left}
-.admin-panel h1{font-size:clamp(21px,4vw,28px)}.admin-panel h2{font-size:17px}.admin-panel p{margin:4px 0;overflow-wrap:anywhere}
-.admin-section{display:grid;gap:10px;background:linear-gradient(145deg,#513072,#302046);border:1px solid #b381d777;border-radius:16px;padding:16px;min-width:0}
-.admin-section small,.admin-room small{color:#e0cfe9;font-size:12px}.admin-section a,.admin-nav{color:#ffdc82;text-decoration:underline}
-.admin-panel button{display:inline-flex;gap:6px;align-items:center;justify-content:center;color:#fff5df;background:#683e94;border:1px solid #c094ec;border-radius:9px;min-height:36px;padding:8px 12px;cursor:pointer;font:inherit}
-.admin-panel button:disabled{opacity:.5;cursor:default}.admin-panel button:focus-visible,.admin-panel a:focus-visible{outline:2px solid #a0ffdc;outline-offset:3px}
-.admin-room{padding:8px 0;border-top:1px solid #d0afe52b}.admin-room>div{display:grid;gap:4px}.admin-room strong{letter-spacing:.1em}
-.admin-login{display:grid;gap:12px}.admin-login label{display:grid;gap:6px}.admin-login input{background:#201532;color:#fff;border:1px solid #b18cd0;border-radius:8px;padding:12px;font:inherit}
-.admin-error{color:#ffadb9}.capacity-value{font-size:clamp(24px,5vw,36px);font-weight:900}.capacity-track{height:12px;background:#1b132b;border-radius:99px;overflow:hidden}.capacity-track i{display:block;height:100%;border-radius:99px}.host-admin-dialog .admin-panel{padding-top:0}
-@media(max-width:480px){.admin-panel{padding:12px}.admin-section{padding:12px}.admin-panel>header{align-items:flex-start}}
+/* Admin uses the same word-dialog shell, typography, gold tabs and word-row list as Words. */
+.admin-page{min-height:100dvh;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at top,#20344f,#111c31 80%);color:#fff1d5}
+.word-dialog.admin-standalone{position:relative;inset:auto;margin:0;max-height:none}
+.word-dialog.host-admin-dialog{width:min(640px,calc(100vw - 24px))}
+.admin-panel{display:grid;gap:12px;text-align:left;min-width:0}
+.word-dialog .admin-tabs{margin:0 0 2px;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:7px}
+.word-dialog .admin-tabs button{min-width:0;line-height:1.2;padding:12px 8px}
+.admin-group{display:grid;gap:8px;min-width:0;padding:12px 0;border-bottom:1px solid #ffffff14}
+.admin-group h3{display:flex;align-items:center;gap:8px;font-size:18px;margin:0 0 4px}
+.admin-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.admin-group .word-row{margin:0;min-width:0}.admin-group .word-row:last-child{border-bottom:0}
+.admin-panel p{line-height:1.45;overflow-wrap:anywhere}.admin-panel small{color:#a7b6ca;font-size:12px;line-height:1.4}
+.admin-panel .word-row small{margin:4px 0}
+.admin-panel .room-manage{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.capacity-value{font-size:clamp(22px,5vw,32px);font-weight:900}.capacity-track{height:10px;background:#0e1e35;border-radius:99px;overflow:hidden}.capacity-track i{display:block;height:100%;border-radius:99px}
+.admin-panel a{color:#f4c779;text-decoration:underline;text-underline-offset:2px}.admin-panel .admin-error{color:#ffadb9}
+.admin-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px;font-size:12px;color:#a7b6ca}
+.admin-panel .release-version{position:static;inset:auto;margin:0;transform:none;opacity:1}
+@media(max-width:600px){.admin-page{padding:12px}.word-dialog .admin-tabs button{padding:10px 6px;font-size:13px}.admin-group h3{font-size:16px}}
