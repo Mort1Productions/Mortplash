@@ -19,3 +19,13 @@
 html[data-motion-paused] :is(.studio-logo-motion,.studio-logo-approved,.studio-logo-spark,.lobby-decor>span,.player-avatar){animation-play-state:paused!important}
 @media(max-width:600px){.royal-studio{width:min(86vw,70dvh)}.lobby-decor>span:nth-child(n+5){display:none}.lobby-decor>span{opacity:.12;width:22px;height:22px}}
 @media(prefers-reduced-motion:reduce){.studio-logo-motion,.studio-logo-approved,.studio-logo-spark,.lobby-decor>span,.mort-app[data-phase=lobby] .player-avatar,.mort-app[data-phase=finished] .winner-avatars .player-avatar{animation:none!important}}
+
+/* Interpolate only the three palette variables, not the layout. */
+@property --round-start{syntax:"<color>";inherits:true;initial-value:#182344}
+@property --round-end{syntax:"<color>";inherits:true;initial-value:#10182d}
+@property --round-glow{syntax:"<color>";inherits:true;initial-value:#3c6b9a}
+.mort-app{transition:--round-start .65s ease,--round-end .65s ease,--round-glow .65s ease}
+.royal-intro[data-motion-paused] :is(.studio-logo-motion,.studio-logo-approved,.studio-logo-spark){animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.mort-app{transition:none!important}}
+
+.studio-backdrop[data-motion-paused] .lobby-decor>span{animation-play-state:paused!important}

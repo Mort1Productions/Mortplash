@@ -7,7 +7,9 @@ import {useLocale} from './locale';
 export const INTRO_DURATION_MS=18000;
 const OPEN_AT=3500,REVEAL_AT=7500,FADE_AT=15500;
 export function IntroGate({children,player=false}:{children:React.ReactNode;player?:boolean}){
- const {t}=useLocale();const [show,setShow]=useState(true),[stage,setStage]=useState('studio'),[muted,setMuted]=useState(()=>{try{return localStorage.getItem('mortplash-sound')==='off';}catch{return false;}}),[blocked,setBlocked]=useState(false);
+ const {t}=useLocale();const [motionPaused,setMotionPaused]=useState(()=>document.hidden);
+ useEffect(()=>{const update=()=>setMotionPaused(document.hidden);document.addEventListener('visibilitychange',update);return()=>document.removeEventListener('visibilitychange',update);},[]);
+ const [show,setShow]=useState(true),[stage,setStage]=useState('studio'),[muted,setMuted]=useState(()=>{try{return localStorage.getItem('mortplash-sound')==='off';}catch{return false;}}),[blocked,setBlocked]=useState(false);
  const audio=useRef<HTMLAudioElement|null>(null),effects=useRef<HTMLAudioElement[]>([]),audioReady=useRef(false),handedOff=useRef(false);
  const finish=()=>{if(!handedOff.current&&audio.current){handedOff.current=true;handoffIntroMusic(audio.current,1.8,!player);}effects.current.forEach(f=>f.pause());setShow(false);};
  useEffect(()=>{
@@ -23,7 +25,7 @@ export function IntroGate({children,player=false}:{children:React.ReactNode;play
  },[show]);
  function toggleSound(){if(!player){unlockShowAudio();preloadShowMusic();retryLobbyMusic();}const value=blocked?false:!muted;setMuted(value);try{localStorage.setItem('mortplash-sound',value?'off':'on');}catch{}if(audio.current){audio.current.muted=value;if(value)setLobbyMusic(false);effects.current.forEach(f=>f.muted=value);if(handedOff.current&&!player){let enabled=!value;try{enabled=enabled&&localStorage.getItem('mortplash-music-tv')!=='off';}catch{}setLobbyMusic(enabled);setBlocked(false);}else if(!value)void audio.current.play().then(()=>{audioReady.current=true;setBlocked(false);}).catch(()=>setBlocked(true));}}
  if(!show)return <>{children}</>;
- return <section className="royal-intro royal-playing" data-stage={stage} role="dialog" aria-modal="true" aria-label={t('Mortplash-intro','Mortplash intro')}>
+ return <section className="royal-intro royal-playing" data-stage={stage} data-motion-paused={motionPaused||undefined} role="dialog" aria-modal="true" aria-label={t('Mortplash-intro','Mortplash intro')}>
  <img className="royal-stage" src="/intro/royal-stage.webp" alt=""/>
  <div className="royal-beams" aria-hidden="true">{Array.from({length:6},(_,i)=><i key={i} style={{'--i':i} as React.CSSProperties}/>)}</div>
  <div className="royal-curtain royal-left"/><div className="royal-curtain royal-right"/>
