@@ -29,3 +29,5 @@ html[data-motion-paused] :is(.studio-logo-motion,.studio-logo-approved,.studio-l
 @media(prefers-reduced-motion:reduce){.mort-app{transition:none!important}}
 
 .studio-backdrop[data-motion-paused] .lobby-decor>span{animation-play-state:paused!important}
+
+.mort-app[data-motion-paused] :is(.player-avatar,.avatar-frames,.lobby-decor>span){animation-play-state:paused!important}

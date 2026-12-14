@@ -7,7 +7,7 @@ import {useLocale} from './locale';
 export const INTRO_DURATION_MS=18000;
 const OPEN_AT=3500,REVEAL_AT=7500,FADE_AT=15500;
 export function IntroGate({children,player=false}:{children:React.ReactNode;player?:boolean}){
- const {t}=useLocale();const [motionPaused,setMotionPaused]=useState(()=>document.hidden);
+ const {t}=useLocale();const [motionPaused,setMotionPaused]=useState(()=>typeof document!=='undefined'&&document.hidden);
  useEffect(()=>{const update=()=>setMotionPaused(document.hidden);document.addEventListener('visibilitychange',update);return()=>document.removeEventListener('visibilitychange',update);},[]);
  const [show,setShow]=useState(true),[stage,setStage]=useState('studio'),[muted,setMuted]=useState(()=>{try{return localStorage.getItem('mortplash-sound')==='off';}catch{return false;}}),[blocked,setBlocked]=useState(false);
  const audio=useRef<HTMLAudioElement|null>(null),effects=useRef<HTMLAudioElement[]>([]),audioReady=useRef(false),handedOff=useRef(false);

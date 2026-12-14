@@ -4,7 +4,7 @@ import {Mortcoin} from './mortcoins';
 import {MessageCircle,Sparkles,HelpCircle} from 'lucide-react';
 import type {State} from './game-types';
 export function StudioBackdrop({state,lights=false}:{state:State|null;lights?:boolean}){
- const [motionPaused,setMotionPaused]=useState(()=>document.hidden);
+ const [motionPaused,setMotionPaused]=useState(()=>typeof document!=='undefined'&&document.hidden);
  useEffect(()=>{const update=()=>setMotionPaused(document.hidden);document.addEventListener('visibilitychange',update);return()=>document.removeEventListener('visibilitychange',update);},[]);
  const phase=state?.room.phase??'lobby',scene=phase==='lobby'?'lounge':phase==='finished'?'stage':'quiz';
  const hues:Record<string,number>={t0:275,t1:42,t2:205,t3:280,t10:28,t11:352,t12:45,t13:160,t16:20,t17:150};
