@@ -1,5 +1,12 @@
 # Mortplash – Oppgavebank
 
+## Planlagt – administrasjon og kapasitet (2026-12-14)
+
+- [ ] Skill Admin Controls fra spillvisningen: erstatt innebygd full host-komponent med et lett administrasjonspanel, uten spillavvikling eller ekstra romsynkronisering. Vanlig host/TV og spillerflater beholder spillfunksjonene.
+- [ ] Behold aktiv romoversikt og autorisert romadministrasjon, bruker-/Premium-administrasjon, ordbank/spørsmålsadministrasjon, spillstatistikk og versjonsinformasjon. Respekter eksisterende Mort1- og Quiz-tilgangsregler; ikke gi delt TV-lenke administratortilgang.
+- [ ] Cloudflare-kapasitet: vis faktisk kontoomfattende daglig Worker-forbruk, gjenstående kvote/prosent og neste nullstilling i Mort1-administrasjon. Verifiser gjeldende Free-kvote og hvilke forespørsler som teller; marker forsinkede/ufullstendige målinger og tidspunkt for siste oppdatering. Les kun når panelet er åpent, høyst hvert tiende minutt, med cache og feiltilstand. Serverbeskyttet read-only Analytics-token (aldri i klienten/repo); ingen ekstra spillpolling eller betalt oppgradering uten godkjenning.
+- [ ] Test at åpning/lukking av admin ikke starter eller dupliserer spill, lyd eller romsynkronisering, at vanlig host/TV-flyt fortsatt fungerer, og at tilgang/kvotevisning er korrekt på PC og mobil. Implementering og produksjonsdeploy avventes.
+
 ## Implementert i v6.1.2 – etter gjennomgang
 
 - [x] Eierens bekreftede avbryting fungerer også under runde-/minispillresultater; vanlig resultatpause og highscore-beskyttelse beholdes.
