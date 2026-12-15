@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.5.9 – 2026-12-15
+
+- Live backend: global 10-room admission limit, one reserved Mort1 slot, existing 3-room per-host limit and transaction-level admission lock. No interruption of ongoing games on admission failure.
+- Mort1-only server capacity API, active room overview, estimated Realtime connections, warnings and explicit inactive-room cleanup after 15 minutes. Rollback-only production integration test passed; fixtures removed.
+- Frontend source: server capacity panel alongside Cloudflare usage, manual refresh and Supabase usage dashboard link. Actual Supabase account usage and 50–100 simultaneous client load test still pending. Frontend build/device and deployment verification pending.
+
 ## 7.5.8 – 2026-12-14
 
 - Royal intro only on main menu, once per browser-tab session; direct host, player, TV and admin routes bypass it. Fade intro to quiet menu; normal host controls retain existing game music. Respect mute and blocked autoplay.

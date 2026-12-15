@@ -1,5 +1,13 @@
 # Mortplash – Oppgavebank
 
+## Capacity – 7.5.9 (2026-12-15)
+
+- [x] Deploy global 10-game limit, one Mort1-reserved slot, preserve three games per host. Reject new games rather than interrupt existing rooms.
+- [x] Mort1-only capacity and abandoned-room management API; rollback-only production verification passed.
+- [ ] Publish and verify server capacity panel, connection estimate, warning and inactive-room control on mobile and desktop (source implemented).
+- [ ] Connect actual Supabase monthly usage metrics and verify Cloudflare analytics bindings; distinguish estimates from measured usage.
+- [ ] Run controlled 50–100 concurrent-client load test outside active production play, measure latency, request volume and Realtime reliability.
+
 ## Administrasjon og kapasitet – 7.5.6 (delvis fullført) (2026-12-14)
 
 - [x] Skill Admin Controls fra spillvisningen: erstatt innebygd full host-komponent med et lett administrasjonspanel, uten spillavvikling eller ekstra romsynkronisering. Vanlig host/TV og spillerflater beholder spillfunksjonene.
