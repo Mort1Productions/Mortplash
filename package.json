@@ -1,6 +1,6 @@
 {
   "name": "mortplash-direct-upload",
-  "version": "7.5.11",
+  "version": "7.6.0-preview.1",
   "private": true,
   "type": "module",
   "engines": {
