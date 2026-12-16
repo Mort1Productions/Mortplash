@@ -4,7 +4,7 @@ import { useLocale } from './locale';
 import type { State } from './game-types';
 import {setShowMusic,retryLobbyMusic,setLobbyDuck,preloadShowMusic,musicDiagnostics,duckMusicForReward} from './lobby-music';
 import {claimBackgroundMusic,releaseBackgroundMusic} from './background-music-owner';
-import {playShowCue,showEvent,showMusicMode} from './show-audio';
+import {playShowCue,playMiniCue,stopShowCue,showEvent,showMusicMode} from './show-audio';
 import {playScoreReward} from './score-reward';
 import {Announcer} from './announcer';
 import {getShowAudioContext,unlockShowAudio} from './show-audio-context';
@@ -26,7 +26,7 @@ export function useGameSound(state: State | null,{tv=false,compact=false,rewardV
   const stateListener=useRef<(()=>void)|null>(null);
   const suspendTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),mounted=useRef(true);
   const announcer=useRef<Announcer|null>(null);
-  const showPlayed=useRef(new Set<string>()),voicePending=useRef(''),voiceAttempts=useRef(new Map<string,number>()),currentVoiceEvent=useRef(''),[voiceRetry,setVoiceRetry]=useState(0), previous=useRef<{code:string;phase:string;round:number;players:number;answers:number;votes:number}|null>(null);
+  const showPlayed=useRef(new Set<string>()),voicePending=useRef(''),voiceAttempts=useRef(new Map<string,number>()),currentVoiceEvent=useRef(''),[voiceRetry,setVoiceRetry]=useState(0), previous=useRef<{code:string;phase:string;round:number;players:number;answers:number;votes:number;event:string}|null>(null);
   const exploded=useRef(new Set<number>());
   const played = useRef(new Set<string>()),musicOwner=useRef(Symbol('game-audio'));
   const arm = useCallback(async () => {
@@ -60,7 +60,7 @@ export function useGameSound(state: State | null,{tv=false,compact=false,rewardV
     const value = !enabled || !armed;
     if(value){setEnabled(true);void arm();if(musicEnabled){applyMusic();retryLobbyMusic(true);}}else setEnabled(false);
     try { localStorage.setItem('mortplash-sound', value ? 'on' : 'off'); } catch {}
-    if (!value) {announcer.current?.stop();setShowMusic(null);suspendTimer.current=setTimeout(()=>{void context.current?.suspend().catch(()=>{});},500);}
+    if (!value) {stopShowCue(context.current);announcer.current?.stop();setShowMusic(null);suspendTimer.current=setTimeout(()=>{void context.current?.suspend().catch(()=>{});},500);}
   }
   async function toggleMusic(){
     const value=musicFailed||!musicEnabled||!enabled;
@@ -80,8 +80,9 @@ export function useGameSound(state: State | null,{tv=false,compact=false,rewardV
     preloadShowMusic();
     if(phase==='theme_roll'&&startKey&&state?.room.gameMode!=='quiz')setShowMusic('start',.35,startKey,state?.room.deadline??0,state?.serverTime);
     else if(phase==='finished')setShowMusic('fanfare',.24,musicKeyForRoom);
+    else if(musicMode==='results')setShowMusic('results',.105,'results:'+musicKeyForRoom+':'+state?.room.round);
     else if(state&&state.room.round>0&&!['lobby','mini','mini_results'].includes(phase??''))setShowMusic('round',.085,'round:'+state.room.code+':'+state.room.round);
-    else if(musicMode)setShowMusic(musicMode==='results'?'results':'lobby',musicMode==='writing'?.075:musicMode==='results'?.105:.12);
+    else if(musicMode)setShowMusic('lobby',musicMode==='writing'?.075:.12);
   }
   useEffect(()=>{
     if(silent)return;
@@ -118,26 +119,27 @@ export function useGameSound(state: State | null,{tv=false,compact=false,rewardV
   useEffect(()=>{
     if(!tv||silent||!state||state.room.aborted||!enabled||!armed||!visible||context.current?.state!=='running')return;
     const audio=context.current,r=state.room,event=showEvent(state),seen=showPlayed.current;
-    currentVoiceEvent.current=event?.key??'';
+    const eventKey=event?.key??'';
+    if(currentVoiceEvent.current!==eventKey){stopShowCue(audio);if(voicePending.current){seen.add(voicePending.current);voicePending.current='';}announcer.current?.stop();currentVoiceEvent.current=eventKey;}
     if(event&&!seen.has(event.key)){
       if(!event.clip){seen.add(event.key);if(r.phase!=='finished'||!musicEnabled)playShowCue(audio,event.cue);}
       else if(announcer.current&&voicePending.current!==event.key&&(voiceAttempts.current.get(event.key)??0)<2){
         const key=event.key;voicePending.current=key;voiceAttempts.current.set(key,(voiceAttempts.current.get(key)??0)+1);
-        void announcer.current.play(event.clip).then(ok=>{if(voicePending.current===key)voicePending.current='';if(ok)seen.add(key);else if(mounted.current&&currentVoiceEvent.current===key)setVoiceRetry(n=>n+1);});
+        void announcer.current.play(event.clip).then(ok=>{if(voicePending.current===key)voicePending.current='';if(ok)seen.add(key);else if(mounted.current&&currentVoiceEvent.current===key){if((voiceAttempts.current.get(key)??0)>=2){seen.add(key);if(context.current===audio&&audio.state==='running'&&!document.hidden)playShowCue(audio,event.cue);}else setVoiceRetry(n=>n+1);}});
       }
     }
-    const before=previous.current,after={code:r.code,phase:r.phase,round:r.round,players:state.stats.players,answers:state.stats.answers,votes:state.stats.votes};
+    const before=previous.current,after={code:r.code,phase:r.phase,round:r.round,players:state.stats.players,answers:state.stats.answers,votes:state.stats.votes,event:eventKey};
     previous.current=after;
-    if(before&&before.code===after.code&&before.phase===after.phase&&before.round===after.round){
+    if(before&&before.code===after.code&&before.phase===after.phase&&before.round===after.round&&before.event===after.event){
       if(r.phase==='lobby'&&after.players>before.players)playShowCue(audio,'join');
-      if(!announcer.current?.active&&(r.phase==='write'&&after.answers>before.answers||r.phase==='vote'&&after.votes>before.votes))playShowCue(audio,'progress');
+      if(!announcer.current?.active&&(!r.deadline||r.deadline-state.serverTime>5000)&&(r.phase==='write'&&after.answers>before.answers||r.phase==='vote'&&after.votes>before.votes))playShowCue(audio,'progress');
     }
     if(!r.deadline||!['write','vote','mini','setup','shortlist'].includes(r.phase))return;
     const offset=state.serverTime-Date.now(),timerKey=r.code+':'+r.round+':'+r.phase+':'+r.deadline;
     const tick=()=>{if(document.hidden||audio.state!=='running'||announcer.current?.active)return;const seconds=Math.ceil((r.deadline!-Date.now()-offset)/1000);if(seconds<0||seconds>5)return;const k=timerKey+':'+seconds;if(seen.has(k))return;seen.add(k);playShowCue(audio,seconds===0?'timeout':'tick');};
     tick();const timer=setInterval(tick,150);return()=>clearInterval(timer);
   },[tv,silent,state,enabled,armed,visible,musicEnabled,voiceRetry]);
-  useEffect(()=>{if(!enabled||!visible||!armed||silent||!state||state.room.aborted){if(voicePending.current){voiceAttempts.current.delete(voicePending.current);voicePending.current='';}announcer.current?.stop();}},[enabled,visible,armed,silent,state?.room.code,state?.room.aborted]);
+  useEffect(()=>{if(!enabled||!visible||!armed||silent||!state||state.room.aborted){stopShowCue(context.current);previous.current=null;if(voicePending.current){voiceAttempts.current.delete(voicePending.current);voicePending.current='';}announcer.current?.stop();}},[enabled,visible,armed,silent,state?.room.code,state?.room.aborted]);
   // A result snapshot may arrive before its gains; use actual gain and a stable
   // presentation identity. Retry while the screen is visible and audio can run.
   const inReward=!!state&&!state.room.aborted&&['results','mini_results'].includes(state.room.phase);
@@ -149,8 +151,8 @@ export function useGameSound(state: State | null,{tv=false,compact=false,rewardV
   const playedReward=useRef(new Set<string>()),rewardStop=useRef<(()=>void)|null>(null);
   useEffect(()=>()=>{rewardStop.current?.();rewardStop.current=null;},[rewardKey]);
   useEffect(()=>{
-    if(!enabled||silent){rewardStop.current?.();rewardStop.current=null;}
-  },[enabled,silent]);
+    if(!enabled||silent||!visible||!armed){rewardStop.current?.();rewardStop.current=null;}
+  },[enabled,silent,visible,armed]);
   useEffect(()=>{
     if(!tv||silent||!enabled||!visible||!rewardKey||!rewardAt||!endsAt||(gain<=0&&!lossOnly)||(splitReward&&!rewardVisible))return;
     const tick=()=>{
@@ -187,14 +189,11 @@ export function useGameSound(state: State | null,{tv=false,compact=false,rewardV
     const play=(event:Event)=>{
       const audio=context.current;if(silent||!enabled||!armed||!audio||audio.state!=='running'||document.hidden||announcer.current?.active)return;
       const kind=(event as CustomEvent<{kind:string}>).detail.kind;
-      const low=kind==='panser',oscillator=audio.createOscillator(),gain=audio.createGain(),start=audio.currentTime;
-      oscillator.type=low?'triangle':'sine';oscillator.frequency.setValueAtTime(low?145:kind==='spinTick'?180:kind==='spinReveal'?1046:kind==='cat'?420:660,start);oscillator.frequency.exponentialRampToValueAtTime(low?45:kind==='cat'?250:900,start+.16);
-      gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(kind==='spinTick'?.012:.035,start+.012);gain.gain.exponentialRampToValueAtTime(.001,start+.2);
-      oscillator.connect(gain);gain.connect(audio.destination);oscillator.start(start);oscillator.stop(start+.22);oscillator.onended=()=>{oscillator.disconnect();gain.disconnect();};
+      playMiniCue(audio,kind);
     };
     window.addEventListener('mortplash-mini',play);return()=>window.removeEventListener('mortplash-mini',play);
-  },[enabled,armed]);
-  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;announcer.current?.dispose();announcer.current=null;clearTimeout(suspendTimer.current);if(context.current&&stateListener.current)context.current.removeEventListener('statechange',stateListener.current);stateListener.current=null;context.current=null;};},[]);
+  },[enabled,armed,silent]);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;stopShowCue(context.current);announcer.current?.dispose();announcer.current=null;clearTimeout(suspendTimer.current);if(context.current&&stateListener.current)context.current.removeEventListener('statechange',stateListener.current);stateListener.current=null;context.current=null;};},[]);
   return { enabled, armed, unavailable, toggle, musicEnabled, musicFailed, toggleMusic };
 }
 function AudioDiagnostics(){

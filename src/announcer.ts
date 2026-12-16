@@ -2,6 +2,7 @@ import {ANNOUNCER_CLIPS} from './show-audio';
 export class Announcer {
  private cache=new Map<string,Promise<AudioBuffer>>();
  private source:AudioBufferSourceNode|null=null;
+ private sourceGain:GainNode|null=null;
  private generation=0;
  private disposed=false;
  private speaking=false;
@@ -31,8 +32,8 @@ export class Announcer {
     const played=await new Promise<boolean>(resolve=>{
      const source=this.audio.createBufferSource(),gain=this.audio.createGain(),limiter=this.audio.createDynamicsCompressor();
      source.buffer=buffer;gain.gain.value=.8;limiter.threshold.value=-8;limiter.ratio.value=6;
-     source.connect(gain);gain.connect(limiter);limiter.connect(this.audio.destination);this.source=source;
-     let finished=false;const finish=(ok:boolean)=>{if(finished)return;finished=true;clearTimeout(watchdog);source.disconnect();gain.disconnect();limiter.disconnect();if(this.source===source)this.source=null;resolve(ok);};
+     source.connect(gain);gain.connect(limiter);limiter.connect(this.audio.destination);this.source=source;this.sourceGain=gain;
+     let finished=false;const finish=(ok:boolean)=>{if(finished)return;finished=true;clearTimeout(watchdog);source.disconnect();gain.disconnect();limiter.disconnect();if(this.source===source){this.source=null;this.sourceGain=null;}resolve(ok);};
      const watchdog=setTimeout(()=>{this.lastFailure='Announcement playback timed out';try{source.stop();}catch{}finish(false);},Math.max(2000,(buffer.duration||4)*1000+1500));
      source.onended=()=>finish(valid());
      try{source.start();}catch{this.lastFailure='Announcement start failed';finish(false);}
@@ -43,6 +44,6 @@ export class Announcer {
   };
   return run().catch(()=>{this.lastFailure='Announcement playback failed';return false;}).finally(()=>{if(generation===this.generation){this.speaking=false;this.duck(false);}});
  }
- stop(){this.generation++;const source=this.source;this.source=null;if(source){try{source.stop();}catch{}}this.speaking=false;this.duck(false);}
+ stop(){this.generation++;const source=this.source,gain=this.sourceGain;this.source=null;this.sourceGain=null;if(source){try{const t=this.audio.currentTime;gain?.gain.cancelScheduledValues(t);gain?.gain.setTargetAtTime(0,t,.008);source.stop(t+.035);}catch{try{source.stop();}catch{}}}this.speaking=false;this.duck(false);}
  dispose(){this.disposed=true;this.stop();this.cache.clear();}
 }
