@@ -47,7 +47,7 @@ export async function createLocalDb({flow=false,party=false,remix=false,studio=f
   // Explicit current-schema opt-in; keep legacy suites on their original fixture.
   if(current){
     for(const file of [
-      'quiz-update.sql','quiz-seed.sql','quiz-verified-721.sql','question-rotation-723.sql',
+      'premium-update.sql','quiz-update.sql','quiz-seed.sql','quiz-verified-721.sql','question-rotation-723.sql',
       'quiz-verified-730.sql','quiz-modifiers-740.sql','quiz-bots-741.sql',
       'mort1-private-host-750.sql','content-visibility-750.sql','global-capacity-759.sql',
       'content-refresh-20261216.sql'
