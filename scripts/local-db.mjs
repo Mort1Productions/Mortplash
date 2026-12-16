@@ -4,7 +4,9 @@ import { createHash, randomBytes } from 'node:crypto';
 const { PGlite } = await import(process.env.MORTPLASH_PGLITE_MODULE || '@electric-sql/pglite');
 const root = new URL('../', import.meta.url);
 export const hash = value => createHash('md5').update(value).digest('hex').repeat(2);
-export async function createLocalDb({flow=false,party=false,remix=false,studio=false,traffic=true,reliability=true}={}) {
+export async function createLocalDb({flow=false,party=false,remix=false,studio=false,traffic=true,reliability=true,current=false,release760=current}={}) {
+  if(current&&!studio) throw new Error('Current database fixture requires studio:true');
+  if(release760&&!current) throw new Error('7.6.0 fixture requires current:true');
   const db = new PGlite();
   // PGlite omits pgcrypto and Supabase Realtime. These fixture-only substitutes
   // exercise game authorization and state transitions, not crypto or broadcasts.
@@ -42,6 +44,22 @@ export async function createLocalDb({flow=false,party=false,remix=false,studio=f
   if(studio)await db.exec(await readFile(new URL('backend/content-610.sql',root),'utf8'));
   if(studio&&traffic)await db.exec(await readFile(new URL('backend/traffic-update.sql',root),'utf8'));
   if(studio&&traffic&&reliability)await db.exec(await readFile(new URL('backend/reliability-update.sql',root),'utf8'));
+  // Explicit current-schema opt-in; keep legacy suites on their original fixture.
+  if(current){
+    for(const file of [
+      'quiz-update.sql','quiz-seed.sql','quiz-verified-721.sql','question-rotation-723.sql',
+      'quiz-verified-730.sql','quiz-modifiers-740.sql','quiz-bots-741.sql',
+      'mort1-private-host-750.sql','content-visibility-750.sql','global-capacity-759.sql',
+      'content-refresh-20261216.sql'
+    ]) await db.exec(await readFile(new URL('backend/'+file,root),'utf8'));
+  }
+  if(release760){
+    for(const file of [
+      'word-submission-retirement-760.sql','question-bank-editor-760.sql',
+      'classic-theme-round-two-760.sql','quiz-gamble-difficulty-760.sql',
+      'question-bank-publish-760.sql'
+    ]) await db.exec(await readFile(new URL('backend/'+file,root),'utf8'));
+  }
   const gateway = randomBytes(32).toString('hex');
   await db.query("insert into mortplash_private.settings(key,value) values('web_gateway_key',$1),('gateway_sha256',$2)", [gateway,hash(gateway)]);
   async function call(body, { hostToken='', token='',clientIp='local-test' }={}) {
