@@ -1,12 +1,12 @@
 import {coinCount,coinArrival,coinNoise} from './mortcoin-timing';
 // One reward sequence per presentation, never one per scoreboard row.
-export function playScoreReward(audio:AudioContext,startedAt:number,duration:number,points=750,level=1):()=>void {
+export function playScoreReward(audio:AudioContext,startedAt:number,duration:number,points=750,level=1,compact=false):()=>void {
  const elapsed=Date.now()-startedAt;
  if(elapsed>=duration||audio.state!=='running')return ()=>{};
  const origin=audio.currentTime-elapsed/1000;
  const bus=audio.createGain(), limiter=audio.createDynamicsCompressor();
  const intensity=Math.max(.7,Math.min(1,points/750));
- bus.gain.value=1.45*intensity*level;limiter.threshold.value=-12;limiter.ratio.value=12;bus.connect(limiter);limiter.connect(audio.destination);
+ bus.gain.value=(compact?1.05:1.45)*intensity*level;limiter.threshold.value=-12;limiter.ratio.value=12;bus.connect(limiter);limiter.connect(audio.destination);
  const nodes=new Set<OscillatorNode>();let stopped=false;
  function note(f:number,offset:number,length:number,volume:number,type:OscillatorType='triangle',endHz?:number){
   const t=origin+offset;if(t<audio.currentTime)return;
@@ -26,13 +26,13 @@ export function playScoreReward(audio:AudioContext,startedAt:number,duration:num
  for(let i=0;i<count;i++){
   const t=coinArrival(i,count)*seconds;
   const f=261.63*Math.pow(2,scale[Math.floor(i*scale.length/count)]/12)*(0.94+coinNoise(i,count,6)*.12);
-  const v=.75+coinNoise(i,count,7)*.5;note(f,t,.11+coinNoise(i,count,8)*.09,(.11+i*.001)*v);note(f*2.01,t,.10,.06*v,'sine');note(f*3.14,t,.07,.028*v,'sine');
+  const v=.75+coinNoise(i,count,7)*.5;note(f,t,.11+coinNoise(i,count,8)*.09,(.11+i*.001)*v);if(!compact){note(f*2.01,t,.10,.06*v,'sine');note(f*3.14,t,.07,.028*v,'sine');}
  }
  note(115,seconds,.38,.25,'sine',48);
  (points>=500?[261.63,329.63,392,523.25,659.25,783.99]:[261.63,392,523.25]).forEach((f,i)=>note(f,seconds+i*.025,.48,.072,'sawtooth'));
  [523.25,659.25,783.99,1046.5].forEach((f,i)=>note(f,seconds+.04+i*.08,.29,.095));
  const timer=setTimeout(cleanup,Math.max(0,duration-elapsed)+1000);
- function cleanup(){if(stopped)return;stopped=true;clearTimeout(timer);for(const osc of nodes){try{osc.stop();}catch{}}bus.disconnect();limiter.disconnect();}
+ function cleanup(){if(stopped)return;stopped=true;clearTimeout(timer);const t=audio.currentTime;try{bus.gain.cancelScheduledValues(t);bus.gain.setTargetAtTime(0,t,.008);}catch{}for(const osc of nodes){try{osc.stop(t+.035);}catch{}}setTimeout(()=>{bus.disconnect();limiter.disconnect();},80);}
  return cleanup;
 }
 

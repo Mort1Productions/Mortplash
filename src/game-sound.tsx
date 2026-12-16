@@ -172,7 +172,7 @@ export function useGameSound(state: State | null,{tv=false,compact=false,rewardV
         if(duration>=100){
           try{
             rewardStop.current?.();
-            rewardStop.current=playScoreReward(audio,late?now:rewardAt,duration,gain,announcer.current?.active?.7:1);
+            rewardStop.current=playScoreReward(audio,late?now:rewardAt,duration,gain,announcer.current?.active?.7:1,compact);
             playedReward.current.add(rewardKey);
             if(playedReward.current.size>256){const first=playedReward.current.values().next().value;if(first!==undefined)playedReward.current.delete(first);}
             duckMusicForReward(Math.min(endsAt-now,late?duration+200:Math.max(0,rewardAt+duration-now)+500));
