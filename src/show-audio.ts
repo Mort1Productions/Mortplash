@@ -1,13 +1,23 @@
 import {THEME_DRAW_MS} from './start-timing';
 import type { State } from './game-types';
+import {createCueGate} from './cue-gate.mjs';
 
 type Cue='intro'|'vote'|'reveal'|'round'|'mini'|'max'|'join'|'progress'|'tick'|'timeout'|'win'|'tie';
 const patterns:Record<Cue,number[]>={intro:[110,165,220,330,440],vote:[330,495,660],reveal:[130,260,520,780],round:[196,294,392,587],mini:[220,440,330,660],max:[392,523,659,784],join:[440,660],progress:[660,880],tick:[880],timeout:[160,110],win:[262,392,523,659,784],tie:[330,330,440]};
+const lanes=new WeakMap<AudioContext,ReturnType<typeof createCueGate>>();
+function lane(audio:AudioContext){let g=lanes.get(audio);if(!g){g=createCueGate();lanes.set(audio,g);}return g;}
+export function stopShowCue(audio:AudioContext|null){if(audio)lanes.get(audio)?.stop();}
+function release(audio:AudioContext,bus:GainNode){const t=audio.currentTime;try{bus.gain.cancelScheduledValues(t);bus.gain.setTargetAtTime(0,t,.008);}catch{}}
 export function playShowCue(audio:AudioContext,cue:Cue){
- const now=audio.currentTime+.015, bus=audio.createGain(), compressor=audio.createDynamicsCompressor();
- bus.gain.value=['progress','tick','join'].includes(cue)?.16:.38;bus.connect(compressor);compressor.connect(audio.destination);
+ if(audio.state!=='running')return;
+ const quiet=['progress','tick','join'].includes(cue),large=['intro','round','mini','max','win'].includes(cue);
+ const duration=Math.max(quiet?.55:0,(patterns[cue].length-1)*(large?.095:.055)+(large?.24:.11)+.06);
+ let bus:GainNode|undefined;
+ if(!lane(audio).claim(audio.currentTime,duration,quiet?0:2,()=>{if(bus)release(audio,bus);}))return;
+ bus=audio.createGain();const output=bus, now=audio.currentTime+.015, compressor=audio.createDynamicsCompressor();
+ output.gain.value=quiet?.13:.30;output.connect(compressor);compressor.connect(audio.destination);
  const variation=['vote','reveal','progress','join'].includes(cue)?[.9439,1,1.0595][Math.floor(Math.random()*3)]:1;
- const notes=patterns[cue].map(f=>f*variation),large=['intro','round','mini','max','win'].includes(cue);
+ const notes=patterns[cue].map(f=>f*variation);
  let remaining=notes.length;
  notes.forEach((frequency,i)=>{
   const osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();
@@ -16,9 +26,19 @@ export function playShowCue(audio:AudioContext,cue:Cue){
   if(cue==='timeout')osc.frequency.exponentialRampToValueAtTime(frequency*.65,at+duration);
   filter.type='lowpass';filter.frequency.value=large?1800:3000;
   gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(large?.16:.09,at+.014);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
-  osc.connect(filter);filter.connect(gain);gain.connect(bus);osc.start(at);osc.stop(at+duration+.02);
-  osc.onended=()=>{osc.disconnect();filter.disconnect();gain.disconnect();if(--remaining===0){bus.disconnect();compressor.disconnect();}};
+  osc.connect(filter);filter.connect(gain);gain.connect(output);osc.start(at);osc.stop(at+duration+.02);
+  osc.onended=()=>{osc.disconnect();filter.disconnect();gain.disconnect();if(--remaining===0){output.disconnect();compressor.disconnect();}};
  });
+}
+export function playMiniCue(audio:AudioContext,kind:string){
+ if(audio.state!=='running')return;
+ let gain:GainNode|undefined;
+ if(!lane(audio).claim(audio.currentTime,.25,kind==='spinReveal'?2:0,()=>{if(gain)release(audio,gain);}))return;
+ const low=kind==='panser',osc=audio.createOscillator(),output=audio.createGain(),start=audio.currentTime+.01;gain=output;
+ osc.type=low?'triangle':'sine';osc.frequency.setValueAtTime(low?145:kind==='spinTick'?180:kind==='spinReveal'?1046:kind==='cat'?420:660,start);
+ osc.frequency.exponentialRampToValueAtTime(low?45:kind==='cat'?250:900,start+.16);
+ output.gain.setValueAtTime(0,start);output.gain.linearRampToValueAtTime(kind==='spinTick'?.012:.035,start+.012);output.gain.exponentialRampToValueAtTime(.001,start+.2);
+ osc.connect(output);output.connect(audio.destination);osc.onended=()=>{osc.disconnect();output.disconnect();};osc.start(start);osc.stop(start+.22);
 }
 const rounds:Record<string,string>={duel:'duel',all:'all-against-all',rewrite:'rewrite',partners:'secret-partners',smuggle:'word-smuggling',comeback:'comeback',reverse:'answers-first',finale:'triple-finale'};
 export const ANNOUNCER_CLIPS=['duel','all-against-all','rewrite','secret-partners','word-smuggling','comeback','answers-first','triple-finale','panser','cat','hand','milk','shorts','vote','results','tie','game-winner','max-score','round-one','round-two','total-domination','highscore'] as const;

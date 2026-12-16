@@ -19,14 +19,16 @@ const completed=new Set<string>();
 const urlFor=(s:Scene,key:string)=>s==='lobby'?playlist[index]:s==='round'?roundMusicUrl(key):urls[s];
 const level=()=> (intent?.level??0)*duck;
 function volume(t:HTMLAudioElement,v:number){try{t.volume=Math.max(0,Math.min(1,v));}catch{}}
+// iOS may ignore element volume; use a single media voice there.
+function canFade(t:HTMLAudioElement){if(typeof navigator!=='undefined'&&(/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return false;const v=t.volume;try{const probe=v===.31?.32:.31;t.volume=probe;const ok=Math.abs(t.volume-probe)<.01;t.volume=v;return ok;}catch{return false;}}
 function clearRetry(){if(retryTimer!==null)clearTimeout(retryTimer);retryTimer=null;}
 function later(){if(!intent||retryTimer!==null)return;retryTimer=setTimeout(()=>{retryTimer=null;retryLobbyMusic();},1200);}
 function clearStop(){if(stopFade!==null)clearInterval(stopFade);stopFade=null;}
-function cancelPending(){const p=pending;if(!p)return;pending=null;clearTimeout(p.timer);if(p.fade!==undefined)clearInterval(p.fade);if(p.voice.audio!==current?.audio)p.voice.audio.pause();if(current&&intent)volume(current.audio,current.scene==='intro'?.35*duck:level());}
+function cancelPending(){const p=pending;if(!p)return;pending=null;clearTimeout(p.timer);if(p.fade!==undefined)clearInterval(p.fade);if(!intent||p.voice.audio!==current?.audio)p.voice.audio.pause();if(current&&intent)volume(current.audio,current.scene==='intro'?.35*duck:level());}
 function record(message:string){lastError=message;status='recovering';}
 function get(url:string){
  const existing=pool.get(url);if(existing)return existing;
- const t=new Audio(url);t.preload='auto';t.autoplay=false;t.loop=false;volume(t,0);pool.set(url,t);
+ const t=new Audio(url);t.preload='metadata';t.autoplay=false;t.loop=false;volume(t,0);pool.set(url,t);
  t.addEventListener('ended',()=>{
   if(current?.audio!==t||!intent)return;
   if(current.scene==='fanfare'){completed.add(current.key);try{sessionStorage.setItem('mortplash-fanfare:'+current.key,'played');}catch{}status='complete';return;}
@@ -39,7 +41,7 @@ function get(url:string){
  return t;
 }
 // Only the host calls this; reuse the same media elements across all screens.
-export function preloadShowMusic(){for(const url of [...playlist,...Object.values(urls),writingTrack])get(url);}
+export function preloadShowMusic(){get(playlist[index]);}
 function complete(v:Voice){current=v;lastTime=v.audio.currentTime;lastProgress=performance.now();lastError='';status='playing';}
 function fail(p:Pending,message:string){
  if(pending!==p)return;
@@ -57,12 +59,12 @@ function start(v:Voice,resume=false){
   if(v.scene==='start'){try{t.currentTime=Math.max(0,(intent.offset??0)+(performance.now()-(intent.at??performance.now()))/1000);}catch{}}
   else if(v.scene==='fanfare'||t.ended){try{t.currentTime=0;}catch{}}
  }
- if(t!==old?.audio)volume(t,0);
+ if(t!==old?.audio){volume(t,0);if(old&&(!canFade(t)||!canFade(old.audio)))old.audio.pause();}
  const p:Pending={voice:v,timer:setTimeout(()=>fail(p,'Playback timed out'),4000)};pending=p;status='loading';
  let promise:Promise<void>;
  try{promise=t.play();}catch(e){fail(p,e instanceof Error?e.name:'Playback failed');return;}
  void Promise.resolve(promise).then(()=>{
-  if(pending!==p){if(!intent||current?.audio!==t&&pending?.voice.audio!==t)t.pause();return;}
+  if(pending!==p){if(!intent||pending?.voice.audio!==t&&(current?.audio!==t||current.key!==intent.key))t.pause();return;}
   if(!intent||document.hidden){cancelPending();return;}
   if(t.paused||t.ended){fail(p,'Track did not start');return;}
   clearTimeout(p.timer);
@@ -78,9 +80,9 @@ function start(v:Voice,resume=false){
   },40);
  }).catch(e=>fail(p,e instanceof Error?e.name:'Playback rejected'));
 }
-export function retryLobbyMusic(gesture=false){
+export function retryLobbyMusic(_gesture=false){
  if(!intent||document.hidden)return;
- if(pending){if(!gesture||pending.fade!==undefined)return;cancelPending();}
+ if(pending)return; // Rapid taps must not restart unresolved play().
  const wanted=intent;
  if(wanted.scene==='fanfare'&&(completed.has(wanted.key)||(!current||current.key!==wanted.key)&&heard(wanted.key))){status='complete';return;}
  const url=urlFor(wanted.scene,wanted.key),same=current?.url===url&&current.key===wanted.key;
@@ -93,7 +95,7 @@ export function retryLobbyMusic(gesture=false){
    if(typeof t.readyState==='number'&&performance.now()-lastProgress>5000){record('Playback stalled');t.pause();start(current,true);}
    return;
   }
-  start(current,true);return;
+  if(t.ended){try{t.currentTime=0;}catch{}}start(current,true);return;
  }
  start({audio:get(url),url,key:wanted.key,scene:wanted.scene});
 }
@@ -106,9 +108,9 @@ function request(next:Intent){
  retryLobbyMusic();
 }
 function stop(seconds=0){
- intent=null;clearRetry();cancelPending();clearStop();status='idle';lastError='';
+ intent=null;clearRetry();cancelPending();clearStop();status='idle';lastError='';if(rewardTimer!==null)clearTimeout(rewardTimer);rewardTimer=null;rewardDuck=false;duck=voiceDuck?.25:1;
  const v=current;if(!v)return;
- if(seconds>0&&!v.audio.paused){const from=v.audio.volume,at=performance.now();stopFade=setInterval(()=>{const p=Math.min(1,(performance.now()-at)/(seconds*1000));volume(v.audio,from*(1-p));if(p>=1){clearStop();v.audio.pause();}},40);}
+ if(seconds>0&&!v.audio.paused&&canFade(v.audio)){const from=v.audio.volume,at=performance.now();stopFade=setInterval(()=>{const p=Math.min(1,(performance.now()-at)/(seconds*1000));volume(v.audio,from*(1-p));if(p>=1){clearStop();v.audio.pause();}},40);}
  else v.audio.pause();
 }
 function updateDuck(){duck=Math.min(voiceDuck?.25:1,rewardDuck?.50:1);if(current&&!pending&&!stopFade&&intent)volume(current.audio,level());}
