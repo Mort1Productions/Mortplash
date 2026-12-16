@@ -53,8 +53,9 @@ export function useGameSound(state: State | null,{tv=false,compact=false,rewardV
     if (!enabled || unavailable || silent) return;
     const unlock = (event: Event) => { if ((event.target as Element)?.closest?.('[data-sound-toggle],[data-music-toggle]')) return; retryLobbyMusic(true);if(!armed)void arm(); };
     window.addEventListener('pointerdown', unlock);
+    window.addEventListener('touchend', unlock);
     window.addEventListener('keydown', unlock);
-    return () => { window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock); };
+    return () => { window.removeEventListener('pointerdown', unlock); window.removeEventListener('touchend', unlock); window.removeEventListener('keydown', unlock); };
   }, [enabled, armed, unavailable, arm,silent]);
   async function toggle() {
     const value = !enabled || !armed;
