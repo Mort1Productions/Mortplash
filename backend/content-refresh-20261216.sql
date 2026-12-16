@@ -219,8 +219,7 @@ begin
  'mortplash_private.seed_word_catalog_original(text)',
  'mortplash_private.seed_word_catalog(text)',
  'mortplash_private.remix_begin(text,integer)',
- 'mortplash_private.party_prompt(integer,text,boolean)',
- 'mortplash_private.classic_matchup_api(jsonb,text)'
+ 'mortplash_private.party_prompt(integer,text,boolean)'
  ] loop
  d:=pg_get_functiondef(signature::regprocedure); original:=d;
  if signature='mortplash_private.bot_answer(text)' then
@@ -246,18 +245,14 @@ begin
  d:=replace(d,'Three secret features of an old Opel Corsa','Three secret features of an old shopping cart');
  d:=replace(d,'En overraskende funksjon i en Opel Corsa','En overraskende funksjon i en handlevogn');
  d:=replace(d,'A surprising feature in an Opel Corsa','A surprising feature in a shopping cart');
- elsif signature='mortplash_private.classic_matchup_api(jsonb,text)' then
- -- Keep the existing premium flag and five-percent bonus. Use a neutral star marker instead.
- d:=replace(d,'🍆','⭐');
  end if;
  if d<>original then execute d; end if;
- if signature in ('mortplash_private.bot_answer(text)','mortplash_private.seed_word_catalog_original(text)','mortplash_private.remix_begin(text,integer)','mortplash_private.party_prompt(integer,text,boolean)','mortplash_private.classic_matchup_api(jsonb,text)') and d=original then
+ if signature in ('mortplash_private.bot_answer(text)','mortplash_private.seed_word_catalog_original(text)','mortplash_private.remix_begin(text,integer)','mortplash_private.party_prompt(integer,text,boolean)') and d=original then
   -- Repeatable: already-updated function definitions must contain their new markers.
   if (signature like '%bot_answer%' and position('confused penguin' in d)=0)
   or (signature like '%seed_word_catalog_original%' and position('confused penguin' in d)=0)
   or (signature like '%remix_begin%' and position('penguin' in d)=0)
-  or (signature like '%party_prompt%' and position('old shopping cart' in d)=0)
-  or (signature like '%classic_matchup_api%' and position('⭐' in d)=0) then
+  or (signature like '%party_prompt%' and position('old shopping cart' in d)=0) then
    raise exception 'Unexpected function body: %',signature;
   end if;
  end if;

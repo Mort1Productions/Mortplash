@@ -1,6 +1,6 @@
 # General-audience content refresh
 
-Owner approved all 61 review entries for replacement. Keep the full game: same word-bank rows and moderation status, 50+50 Mortplash Universe prompts, two bilingual Classic prompts, bot answer/fallback pools, premium scoring, all minigames, art, assets and game modes. Existing dismissed entries remain dismissed. The new premium nickname marker is ⭐, with the same bonus; the old marker is no longer a trigger. No player history or account is edited.
+Owner approved all 61 review entries for replacement. Keep the full game: same word-bank rows and moderation status, 50+50 Mortplash Universe prompts, two bilingual Classic prompts, bot answer/fallback pools, premium scoring, all minigames, art, assets and game modes. Existing dismissed entries remain dismissed. The existing eggplant (🍆) premium nickname trigger, badge, hidden marker and five-percent bonus remain unchanged. No player history or account is edited.
 
 Apply `backend/content-refresh-20261216.sql` after the existing database migrations, with no active/lobby rooms. Run the verification SQL and existing gameplay regression checks. Historical migrations are kept intact to preserve their upgrade order; the final refresh replaces their seeded content and live routines. A successful commit is not a deployment.
 

@@ -12,7 +12,7 @@ begin
  insert into mortplash_private.web_sessions values(encode(extensions.digest(ht,'sha256'),'hex'),host_name,now_ms+600000);
  response:=public.mortplash_web_api('{"action":"create","rounds":3,"flowVersion":4}',ht,'','remix-release');assert response->>'status'='200',response::text;code:=response->'data'->>'code';
  for k in 1..4 loop
-  response:=public.mortplash_web_api(jsonb_build_object('action','join','flowVersion',4,'code',code,'nickname','RemixHuman'||k||case when k=1 then ' ⭐⭐' else '' end),'','','remix-release');assert response->>'status'='200',response::text;assert response->'data'->>'nickname'='RemixHuman'||k;tokens:=array_append(tokens,response->'data'->>'token');
+  response:=public.mortplash_web_api(jsonb_build_object('action','join','flowVersion',4,'code',code,'nickname','RemixHuman'||k||case when k=1 then ' 🍆🍆' else '' end),'','','remix-release');assert response->>'status'='200',response::text;assert response->'data'->>'nickname'='RemixHuman'||k;tokens:=array_append(tokens,response->'data'->>'token');
   response:=public.mortplash_web_api(jsonb_build_object('action','state','flowVersion',4,'code',code),'',tokens[k],'remix-release');player_ids:=array_append(player_ids,(response->'data'->'me'->>'id')::uuid);
   assert (select (p->>'isPremium')::boolean from jsonb_array_elements(response->'data'->'players') p where p->>'id'=player_ids[k]::text)=(k=1);
  end loop;

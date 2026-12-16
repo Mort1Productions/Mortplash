@@ -89,6 +89,6 @@ select count(*) old_rows from mortplash_private.remix_words w join (values
 ('user','verb','nb','accepted','4b88193d1952bf6a8637b2748cd3be9f'),
 ('user','verb','nb','accepted','c51271e2e42bcdcca94faa2a479cebc7')
 ) r(source,category,language,status,digest) on w.source=r.source and w.category=r.category and w.language=r.language and w.status=r.status and md5(w.content)=r.digest;
-select p.proname, (p.prosrc ~* 'splosh|chubb|humlepung|renzo|susanne.style|verneforhud|pregante|fillefrans|fudge pilots|rød melk|short shorts|opel corsa|barten til ole|mortens venstre|🍆') has_old_content
+select p.proname, (p.prosrc ~* 'splosh|chubb|humlepung|renzo|susanne.style|verneforhud|pregante|fillefrans|fudge pilots|rød melk|short shorts|opel corsa|barten til ole|mortens venstre') has_old_content
 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
-where n.nspname='mortplash_private' and p.proname in ('bot_answer','seed_word_catalog_original','seed_word_catalog','remix_begin','party_prompt','classic_matchup_api');
+where n.nspname='mortplash_private' and p.proname in ('bot_answer','seed_word_catalog_original','seed_word_catalog','remix_begin','party_prompt');
