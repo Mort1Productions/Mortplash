@@ -7,7 +7,7 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "build": "node scripts/test-audio-stability.mjs && node scripts/test-show-polish.mjs && node scripts/test-quiz-ui.mjs && node scripts/test-calm-motion.mjs && node scripts/test-button-textures.mjs && node scripts/test-player-colours.mjs && node scripts/test-menu-classic-colours.mjs && node scripts/test-admin-capacity.mjs && node scripts/build.mjs",
+    "build": "node scripts/test-audio-stability.mjs && node scripts/test-show-polish.mjs && node scripts/test-quiz-ui.mjs && node scripts/test-calm-motion.mjs && node scripts/test-button-textures.mjs && node scripts/test-player-colours.mjs && node scripts/test-menu-classic-colours.mjs && node scripts/test-admin-capacity.mjs && node scripts/test-question-bank-workbook.mjs && node scripts/build.mjs",
     "check": "tsc --noEmit",
     "test:db": "node scripts/test-matchups.mjs && node scripts/test-bots.mjs && node scripts/test-round-reveal.mjs && node scripts/test-question-flow.mjs",
     "test:browser": "node scripts/test-browser.mjs && node scripts/test-question-browser.mjs",
@@ -33,7 +33,8 @@
     "test:sync": "node scripts/test-room-sync.mjs",
     "test:motion": "node scripts/test-calm-motion.mjs",
     "test:textures": "node scripts/test-button-textures.mjs",
-    "test:player-colours": "node scripts/test-player-colours.mjs"
+    "test:player-colours": "node scripts/test-player-colours.mjs",
+    "test:question-bank": "node scripts/test-question-bank-workbook.mjs && node scripts/test-question-bank-editor.mjs && node scripts/test-question-bank-import.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.0",

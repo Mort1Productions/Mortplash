@@ -2,6 +2,7 @@ import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {gameApi} from './game-api';
 import {newBankRecord,validateBankRecord,type BankRecord,type BankLanguage} from './question-bank-model';
 import {useLocale} from './locale';
+import {QuestionBankExchange} from './question-bank-exchange';
 const size=25;
 type Filter={mode:string;pool:string;status:string;difficulty:string;search:string};
 const initial:Filter={mode:'',pool:'',status:'',difficulty:'',search:''};
@@ -34,6 +35,7 @@ export function QuestionBank(){
  return <section className="admin-group question-bank">
   <div className="admin-group-head"><h3>Question Bank</h3><button type="button" className="room-manage" disabled={busy} onClick={()=>select(newBankRecord())}>+ {t('Ny','New')}</button></div>
   <small>{t('Kladdebank · ikke aktivt i spillet','Editorial bank · not active in gameplay')}</small>
+  <QuestionBankExchange disabled={busy||dirty} onBusyChange={value=>{pending.current=value;setBusy(value);}} onImported={()=>{setRecord(null);setDirty(false);void load(applied,['']);}}/>
   <form className="question-bank-filters" onSubmit={e=>{e.preventDefault();void load(filters,['']);}}>
    <label>{t('Søk','Search')}<input value={filters.search} maxLength={200} onChange={e=>filter('search',e.target.value)} placeholder="ID / question / category"/></label>
    <label>Mode<select value={filters.mode} onChange={e=>filter('mode',e.target.value)}>{opts(['','quiz','classic'])}</select></label>

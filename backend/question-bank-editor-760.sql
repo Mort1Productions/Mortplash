@@ -41,7 +41,7 @@ begin
    where b.id>after_id and (f_mode='' or b.mode=f_mode) and (f_pool='' or b.pool=f_pool)
     and (f_status='' or b.status=f_status) and (f_diff='' or b.difficulty=f_diff)
     and (query_text='' or strpos(lower(concat_ws(' ',b.id,b.category,b.content#>>'{en,question}',b.content#>>'{nb,question}')),lower(query_text))>0)
-   order by b.id limit 26
+   order by b.id limit (case when req->>'exportPage'='true' then 101 else 26 end)
   ) x;
   return jsonb_build_object('status',200,'data',jsonb_build_object('rows',items,'total',total));
  end if;
