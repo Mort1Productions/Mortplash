@@ -35,7 +35,7 @@
     "test:textures": "node scripts/test-button-textures.mjs",
     "test:player-colours": "node scripts/test-player-colours.mjs",
     "test:question-bank": "node scripts/test-question-bank-workbook.mjs && node scripts/test-question-bank-editor.mjs && node scripts/test-question-bank-import.mjs && node scripts/test-question-bank-publish.mjs && node scripts/test-word-submission-retirement.mjs",
-    "test:content-expansion": "npm run check && npm run test:question-bank && node scripts/test-theme-spin.mjs && npm run build"
+    "test:content-expansion": "npm run check && npm run test:question-bank && node scripts/test-theme-spin.mjs && node scripts/test-gamble-760.mjs && npm run build"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.0",
