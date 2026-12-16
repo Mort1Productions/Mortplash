@@ -12,7 +12,9 @@ const headers = {
 };
 const respond = (data: unknown, status = 200) => Response.json(data, { status, headers });
 async function readBody(request: Request): Promise<Record<string, unknown>> {
-  if (Number(request.headers.get("content-length"))>4096) throw new RangeError();
+  const token=request.headers.get('x-mortplash-host')||'';
+  const limit=/^[a-f0-9]{64}$/.test(token)?262144:4096;
+  if (Number(request.headers.get("content-length"))>limit) throw new RangeError();
   const reader=request.body?.getReader();
   if (!reader) throw new SyntaxError();
   let raw="",length=0;
@@ -22,13 +24,14 @@ async function readBody(request: Request): Promise<Record<string, unknown>> {
       const { done,value }=await reader.read();
       if (done) break;
       length+=value.byteLength;
-      if (length>4096) { await reader.cancel(); throw new RangeError(); }
+      if (length>limit) { await reader.cancel(); throw new RangeError(); }
       raw+=decoder.decode(value,{stream:true});
     }
     raw+=decoder.decode();
   } finally { reader.releaseLock(); }
   const body=JSON.parse(raw);
   if (!body||typeof body!=="object"||Array.isArray(body)||typeof body.action!=="string") throw new SyntaxError();
+  if(length>4096&&!['question_bank_save','question_bank_import_preview','question_bank_import_apply'].includes(body.action))throw new RangeError();
   return body;
 }
 Deno.serve(async (request: Request) => {

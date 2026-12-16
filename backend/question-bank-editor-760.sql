@@ -45,6 +45,42 @@ begin
   ) x;
   return jsonb_build_object('status',200,'data',jsonb_build_object('rows',items,'total',total));
  end if;
+ if a='question_bank_import_preview' or a='question_bank_import_apply' then
+  -- Each bounded batch is atomic. Preview uses the identical save validator
+  -- inside a rolled-back subtransaction; no rows or revisions are changed.
+  if jsonb_typeof(req->'records') is distinct from 'array' then return mortplash_private.error_response(400,'Records must be an array.');end if;
+  if jsonb_array_length(req->'records') not between 1 and 20 or octet_length((req->'records')::text)>220000 then return mortplash_private.error_response(400,'Import batch limit exceeded.');end if;
+  if (select count(distinct z->>'id') from jsonb_array_elements(req->'records') z)<>jsonb_array_length(req->'records') then return mortplash_private.error_response(400,'Duplicate or missing IDs in import batch.');end if;
+  declare result jsonb; outcomes jsonb:='[]'::jsonb; candidate jsonb; existing mortplash_private.question_bank_760%rowtype; reason text; state text; current_id text;
+  begin
+   begin
+    for candidate in select value from jsonb_array_elements(req->'records') order by value->>'id' loop
+     current_id:=candidate->>'id';
+     select * into existing from mortplash_private.question_bank_760 where id=current_id for update;
+     if existing.id is not null and candidate->>'revision'=existing.revision::text and
+       candidate->>'mode'=existing.mode and candidate->>'pool'=existing.pool and candidate->>'category'=existing.category and
+       candidate->>'difficulty'=existing.difficulty and candidate->>'visibility'=existing.visibility and candidate->>'status'=existing.status and candidate->'content'=existing.content then
+      outcomes:=outcomes||jsonb_build_array(jsonb_build_object('id',current_id,'change','unchanged','revision',existing.revision));
+      continue;
+     end if;
+     state:=case when existing.id is null then 'add' when candidate->>'status'='disabled' then 'disable' else 'edit' end;
+     -- Spreadsheet edits may never silently approve new or changed content.
+     if candidate->>'status'='reviewed' then candidate:=jsonb_set(candidate,'{status}','"draft"'::jsonb);end if;
+     result:=mortplash_private.question_bank_760_api(jsonb_build_object('action','question_bank_save','record',candidate),verified_host);
+     if (result->>'status')::integer<>200 then
+      reason:=coalesce(result#>>'{data,error}',result->>'error','Record validation failed.');
+      raise exception using errcode='P7601',message='Import rejected';
+     end if;
+     outcomes:=outcomes||jsonb_build_array(jsonb_build_object('id',current_id,'change',state,'revision',result#>>'{data,revision}'));
+    end loop;
+    if a='question_bank_import_preview' then raise exception using errcode='P7602',message='Preview rollback';end if;
+   exception when sqlstate 'P7601' then
+    return jsonb_build_object('status',400,'data',jsonb_build_object('error',concat(current_id,': ',reason)));
+   when sqlstate 'P7602' then null;
+   end;
+   return jsonb_build_object('status',200,'data',jsonb_build_object('outcomes',outcomes));
+  end;
+ end if;
  if a<>'question_bank_save' then return mortplash_private.error_response(400,'Unknown question bank action.'); end if;
  rec:=req->'record';
  if jsonb_typeof(rec) is distinct from 'object' or octet_length(rec::text)>21000 then return mortplash_private.error_response(400,'Invalid question record.');end if;
@@ -123,7 +159,7 @@ do $install$
 declare definition text; anchor text:=$anchor$select host_user into host_name from mortplash_private.web_sessions where token_hash=hashed_token and expires_at>now_ms;$anchor$;
  marker text:='-- mortplash-question-bank-760'; patch text:=$patch$
  -- mortplash-question-bank-760
- if action in ('question_bank_list','question_bank_save') then
+ if action in ('question_bank_list','question_bank_save','question_bank_import_preview','question_bank_import_apply') then
   return mortplash_private.question_bank_760_api(_request,host_name);
  end if;$patch$;
 begin
@@ -133,6 +169,8 @@ begin
   execute replace(definition,anchor,anchor||patch);
  elsif strpos(definition,'return mortplash_private.question_bank_760_api(_request,host_name);')=0 then
   raise exception 'Incomplete question bank gateway patch';
+ elsif strpos(definition,$old$if action in ('question_bank_list','question_bank_save') then$old$)>0 then
+  execute replace(definition,$old$if action in ('question_bank_list','question_bank_save') then$old$,$new$if action in ('question_bank_list','question_bank_save','question_bank_import_preview','question_bank_import_apply') then$new$);
  end if;
 end
 $install$;
