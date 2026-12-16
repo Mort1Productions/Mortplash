@@ -3,6 +3,11 @@ import {readFile} from 'node:fs/promises';
 import {createLocalDb} from './local-db.mjs';
 const {db}=await createLocalDb({studio:true,current:true});
 try{
+ const legacy=await readFile(new URL('../backend/test-quiz-modifiers-live.sql',import.meta.url),'utf8');
+ const legacyAnchor="if i=15 then";
+ assert.equal(legacy.split(legacyAnchor).length,2);
+ await db.exec(legacy.replace(legacyAnchor,()=>legacyAnchor+"\n   assert s->'quiz'->>'gambleCategory'='True or False',s::text;\n"));
+ console.log('PASS: empty harder catalogue preserves existing fifteen-question Quiz and wager scoring.');
  // Synthetic data only: never include the unpublished real question bank in CI.
  for(let i=0;i<12;i++){
   const id='test-gamble-'+i;
