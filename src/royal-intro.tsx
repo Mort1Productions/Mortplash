@@ -16,14 +16,14 @@ export function IntroGate({children,player=false,oncePerSession=false,continueLo
  useEffect(()=>{const update=()=>setMotionPaused(document.hidden);document.addEventListener('visibilitychange',update);return()=>document.removeEventListener('visibilitychange',update);},[]);
  const [show,setShow]=useState(()=>!oncePerSession||!hasSeenIntro()),[stage,setStage]=useState('studio'),[muted,setMuted]=useState(()=>{try{return localStorage.getItem('mortplash-sound')==='off';}catch{return false;}}),[blocked,setBlocked]=useState(false);
  const audio=useRef<HTMLAudioElement|null>(null),effects=useRef<HTMLAudioElement[]>([]),audioReady=useRef(false),handedOff=useRef(false),retryIntroAudio=useRef<(()=>void)|null>(null),stopIntroVoice=useRef<(()=>void)|null>(null);
- const finish=()=>{if(!handedOff.current&&audio.current){handedOff.current=true;handoffIntroMusic(audio.current,1.8,continueLobby);}effects.current.forEach(f=>f.pause());if(oncePerSession)markIntroSeen();setShow(false);};
+ const finish=()=>{stopIntroVoice.current?.();if(!handedOff.current&&audio.current){handedOff.current=true;handoffIntroMusic(audio.current,1.8,continueLobby);}effects.current.forEach(f=>f.pause());if(oncePerSession)markIntroSeen();setShow(false);};
  useEffect(()=>{
   if(!show)return;
-  handedOff.current=false;const start=performance.now(),track=new Audio('/music/mortplash-intro.mp3');audio.current=track;track.volume=.35;track.loop=false;track.autoplay=true;track.muted=muted;track.preload='auto';let disposed=false;audioReady.current=false;const fired=new Set<number>(),pending=new Set<number>();let voiceBuffer:AudioBuffer|null=null,voiceSource:AudioBufferSourceNode|null=null,voiceGain:GainNode|null=null,loadingVoice=false;const controller=new AbortController();const fx=[new Audio('/intro/sfx/curtain.mp3'),new Audio('/intro/sfx/mortplash-announcer.mp3')];effects.current=fx;fx.forEach(f=>{f.preload='auto';f.volume=.6;f.muted=muted;});
+  handedOff.current=false;const start=performance.now(),track=new Audio('/music/mortplash-intro.mp3');audio.current=track;track.volume=.35;track.loop=false;track.autoplay=true;track.muted=muted;track.preload='auto';let disposed=false;audioReady.current=false;const fired=new Set<number>(),pending=new Set<number>();let voiceBuffer:AudioBuffer|null=null,voiceSource:AudioBufferSourceNode|null=null,voiceGain:GainNode|null=null,loadingVoice=false,voiceLoads=0,lastVoiceAttempt=-Infinity,lastCurtainAttempt=-Infinity;const controller=new AbortController();const fx=[new Audio('/intro/sfx/curtain.mp3'),new Audio('/intro/sfx/mortplash-announcer.mp3')];effects.current=fx;fx.forEach(f=>{f.preload='auto';f.volume=.6;f.muted=muted;});
   // Decode the small spoken logo into the shared, gesture-unlocked audio context.
   // Unlike HTML media elements, its gain and start timing work on mobile Safari.
   const prepareVoice=(ctx:AudioContext)=>{
-   if(voiceBuffer||loadingVoice||disposed)return;loadingVoice=true;
+   if(voiceBuffer||loadingVoice||disposed||voiceLoads>=2)return;loadingVoice=true;voiceLoads++;
    void fetch('/intro/sfx/mortplash-announcer.mp3',{signal:controller.signal}).then(r=>{if(!r.ok)throw Error('Intro voice unavailable');return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b)).then(b=>{if(!disposed){voiceBuffer=b;playDue();}}).catch(()=>{}).finally(()=>{loadingVoice=false;});
   };
   const stopVoice=()=>{if(voiceSource){try{voiceSource.stop();}catch{}voiceSource=null;}voiceGain?.disconnect();voiceGain=null;};
@@ -31,8 +31,8 @@ export function IntroGate({children,player=false,oncePerSession=false,continueLo
   const playDue=()=>{
    if(disposed||handedOff.current||document.hidden||track.muted)return;
    const ms=performance.now()-start;
-   if(ms>=OPEN_AT&&ms<REVEAL_AT&&!fired.has(0)&&!pending.has(0)&&audioReady.current){
-    pending.add(0);void fx[0].play().then(()=>{if(!disposed)fired.add(0);}).catch(()=>{}).finally(()=>pending.delete(0));
+   if(ms>=OPEN_AT&&ms<REVEAL_AT&&!fired.has(0)&&!pending.has(0)&&audioReady.current&&ms-lastCurtainAttempt>=900){
+    lastCurtainAttempt=ms;pending.add(0);void fx[0].play().then(()=>{if(!disposed)fired.add(0);}).catch(()=>{}).finally(()=>pending.delete(0));
    }
    if(ms<REVEAL_AT||ms>=VOICE_RETRY_END||fired.has(1)||pending.has(1))return;
    const ctx=getShowAudioContext();
@@ -40,9 +40,10 @@ export function IntroGate({children,player=false,oncePerSession=false,continueLo
     try{const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=voiceBuffer;gain.gain.value=.8;source.connect(gain);gain.connect(ctx.destination);voiceSource=source;voiceGain=gain;source.onended=()=>{source.disconnect();gain.disconnect();if(voiceSource===source){voiceSource=null;voiceGain=null;}};source.start();fired.add(1);setBlocked(false);return;}catch{stopVoice();}
    }
    if(ctx&&!voiceBuffer)prepareVoice(ctx);
+   if(ctx?.state==='running'&&loadingVoice)return;
    // A desktop/browser that permits media autoplay can still use the original clip.
-   if(!audioReady.current)return;
-   pending.add(1);void fx[1].play().then(()=>{if(!disposed){fired.add(1);setBlocked(false);}}).catch(()=>{}).finally(()=>pending.delete(1));
+   if(!audioReady.current||ms-lastVoiceAttempt<750)return;
+   lastVoiceAttempt=ms;pending.add(1);void fx[1].play().then(()=>{if(!disposed){fired.add(1);setBlocked(false);}}).catch(()=>{}).finally(()=>pending.delete(1));
   };
   const attempt=()=>{
    if(disposed||handedOff.current||document.hidden||track.muted)return;
@@ -58,7 +59,7 @@ export function IntroGate({children,player=false,oncePerSession=false,continueLo
   const id=setInterval(()=>{const ms=performance.now()-start;playDue();if(ms>=FADE_AT&&!handedOff.current){handedOff.current=true;handoffIntroMusic(track,2.2,continueLobby);}setStage(ms<OPEN_AT?'studio':ms<REVEAL_AT?'opening':'reveal');if(ms>=INTRO_DURATION_MS)finish();},100);
   return()=>{disposed=true;controller.abort();retryIntroAudio.current=null;stopIntroVoice.current=null;stopVoice();fx.forEach(f=>{f.pause();f.removeAttribute('src');f.load();});effects.current=[];clearInterval(id);if(!handedOff.current)track.pause();if(audio.current===track)audio.current=null;document.removeEventListener('pointerdown',unlock);document.removeEventListener('touchend',unlock);document.removeEventListener('keydown',key);document.removeEventListener('visibilitychange',visibility);};
  },[show]);
- function toggleSound(){if(!player){unlockShowAudio();if(continueLobby){preloadShowMusic();retryLobbyMusic();}}const value=blocked?false:!muted;setMuted(value);try{localStorage.setItem('mortplash-sound',value?'off':'on');}catch{}if(audio.current){audio.current.muted=value;if(value){setLobbyMusic(false);audio.current.pause();effects.current.forEach(f=>f.pause());stopIntroVoice.current?.();}effects.current.forEach(f=>f.muted=value);if(handedOff.current&&continueLobby){let enabled=!value;try{enabled=enabled&&localStorage.getItem('mortplash-music-tv')!=='off';}catch{}setLobbyMusic(enabled);setBlocked(false);}else if(!value)retryIntroAudio.current?.();}}
+ function toggleSound(){if(!player){unlockShowAudio();if(continueLobby){preloadShowMusic();retryLobbyMusic();}}const value=blocked?false:!muted;setMuted(value);try{localStorage.setItem('mortplash-sound',value?'off':'on');}catch{}if(audio.current){audio.current.muted=value;if(value){setBlocked(false);setLobbyMusic(false);audio.current.pause();effects.current.forEach(f=>f.pause());stopIntroVoice.current?.();}effects.current.forEach(f=>f.muted=value);if(handedOff.current&&continueLobby){let enabled=!value;try{enabled=enabled&&localStorage.getItem('mortplash-music-tv')!=='off';}catch{}setLobbyMusic(enabled);setBlocked(false);}else if(!value)retryIntroAudio.current?.();}}
  if(!show)return <>{children}</>;
  return <section className="royal-intro royal-playing" data-stage={stage} data-motion-paused={motionPaused||undefined} role="dialog" aria-modal="true" aria-label={t('Mortplash-intro','Mortplash intro')}>
  <img className="royal-stage" src="/intro/royal-stage.webp" alt=""/>

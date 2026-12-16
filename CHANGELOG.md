@@ -1,5 +1,13 @@
 # Changelog
 
+## 7.5.11 – 2026-12-16
+
+- Extravagant floating avatars: vivid rotating player-colour lightbursts, soft halo, shadow, synchronized reward pulse and golden final-winner celebration. Original avatar portraits, animations, premium badges and anonymous voting retained. Pause lightburst motion in hidden tabs and respect reduced motion. No new assets or gameplay requests.
+- Restore the original spoken Mortplash logo cue: mark successful playback rather than attempts, use the shared gesture-unlocked audio context, retry during the visible reveal and unlock with mobile touch interactions. Sound defaults on; explicit mute and browser autoplay rules respected.
+- Prevent rapid Mortbot sound stacking, stale phase cues and overlapping music tracks on devices without writable media volume. Keep desktop fades, original music, announcements and scoring. Reduce mobile reward oscillator load and soften interruption envelopes; prioritize result music.
+- Reset the mobile viewport when the answer reveal transitions to the reward scene.
+- Executed isolated deterministic cue-gate and soundtrack tests against committed source logic (rapid four-bot events, fixed-volume media exclusivity, desktop fade/mute). Avatar styling and synchronized pulse source checks passed. Full project build, physical iOS/Android playback and Cloudflare publication need separate verification.
+
 ## 7.5.10 – 2026-12-16
 
 - Replaced 85 word-bank records (72 accepted, 13 dismissed), 100 bilingual private-theme prompts, two bilingual Classic prompts and internal bot/fallback content with general-purpose humour. No reduction in game content.

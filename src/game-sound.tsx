@@ -181,7 +181,7 @@ export function useGameSound(state: State | null,{tv=false,compact=false,rewardV
         }
       }
       if(now>=endsAt-1000&&!exploded.current.has(endsAt)){
-        try{playCoinExplosion(audio,announcer.current?.active?.7:1);exploded.current.add(endsAt);duckMusicForReward(950);}catch{/* retry before deadline */}
+        try{playCoinExplosion(audio,announcer.current?.active?.7:1,compact);exploded.current.add(endsAt);duckMusicForReward(950);}catch{/* retry before deadline */}
       }
     };
     tick();const timer=setInterval(tick,75);return()=>clearInterval(timer);

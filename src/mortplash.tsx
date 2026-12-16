@@ -58,7 +58,8 @@ export default function Game({ initialHost = false, embeddedHost = false }: { in
   const voteInFlight=useRef(false);
   const inFlight = useRef(false), lastRound = useRef(""), lastVote = useRef("");
   const presentation=useRoundPresentation(game),g=presentation.state;
-  const mobileScreenKey=[code,g?.room.phase,g?.room.round,g?.room.resultKind,g?.room.questionNumber,g?.room.questionOrdinal,g?.matchup?.id,g?.mini?.start].join(':');
+  const mobileRewardScene=g?.room.phase==='results'&&(g.room.gameMode==='quiz'||!!g.room.flowMode)&&presentation.seconds<=5;
+  const mobileScreenKey=[code,g?.room.phase,g?.room.round,g?.room.resultKind,g?.room.questionNumber,g?.room.questionOrdinal,g?.matchup?.id,g?.mini?.start,mobileRewardScene?'reward':''].join(':');
   useRoundViewport(!initialHost&&!embeddedHost&&view==='room'&&!!g,mobileScreenKey);
   useScreenScrollReset(initialHost&&!embeddedHost&&view==='room'&&!!g,mobileScreenKey,'.mort-app .mobile-shell');
   const sound = useGameSound(g,{preGame:view!=='room',silent:!initialHost||embeddedHost});
