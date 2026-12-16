@@ -21,7 +21,7 @@ create index if not exists bank_publications_760_select on mortplash_private.ban
 create or replace function mortplash_private.bank_publish_760(req jsonb,verified_host text)
 returns jsonb language plpgsql security invoker set search_path='' as $publish$
 declare b mortplash_private.question_bank_760%rowtype;p mortplash_private.bank_publications_760%rowtype;
- new_id text;cat text;theme text;en jsonb;nb jsonb;right_index integer:=0;
+ new_id text;cat text;theme text;v_en jsonb;v_nb jsonb;right_index integer:=0;
  action text:=req->>'action';eligible boolean:=false;label_en text;label_nb text;
 begin
  if verified_host is distinct from 'Mort1' then return mortplash_private.error_response(403,'Administrator access required.');end if;
@@ -54,20 +54,20 @@ begin
   eligible:=coalesce(req->>'gambleEligible','false')='true';
   label_en:=trim(coalesce(req->>'gambleCategoryEn',''));label_nb:=trim(coalesce(req->>'gambleCategoryNb',''));
   if eligible and (b.pool<>'truth' or b.difficulty not in ('medium','hard') or char_length(label_en) not between 1 and 80 or char_length(label_nb) not between 1 and 80) then return mortplash_private.error_response(400,'Gamble requires medium/hard True/False and two broad category labels.');end if;
-  en:=jsonb_build_object('question',b.content#>>'{en,question}','options',jsonb_build_array(b.content#>>'{en,answer}')||(b.content#>'{en,alternatives}'),'explanation',b.content#>>'{en,explanation}');
-  nb:=jsonb_build_object('question',b.content#>>'{nb,question}','options',jsonb_build_array(b.content#>>'{nb,answer}')||(b.content#>'{nb,alternatives}'),'explanation',b.content#>>'{nb,explanation}');
+  v_en:=jsonb_build_object('question',b.content#>>'{en,question}','options',jsonb_build_array(b.content#>>'{en,answer}')||(b.content#>'{en,alternatives}'),'explanation',b.content#>>'{en,explanation}');
+  v_nb:=jsonb_build_object('question',b.content#>>'{nb,question}','options',jsonb_build_array(b.content#>>'{nb,answer}')||(b.content#>'{nb,alternatives}'),'explanation',b.content#>>'{nb,explanation}');
   if b.pool='truth' then
-   en:=jsonb_set(en,'{options}','["True","False"]'::jsonb);
-   nb:=jsonb_set(nb,'{options}','["Sant","Usant"]'::jsonb);
+   v_en:=jsonb_set(v_en,'{options}','["True","False"]'::jsonb);
+   v_nb:=jsonb_set(v_nb,'{options}','["Sant","Usant"]'::jsonb);
    right_index:=case when lower(b.content#>>'{en,answer}')='true' then 0 else 1 end;
   end if;
-  if jsonb_array_length(en->'options')<>case when b.pool='truth' then 2 else 4 end or jsonb_array_length(nb->'options')<>jsonb_array_length(en->'options') then return mortplash_private.error_response(400,'Invalid Quiz option count.');end if;
+  if jsonb_array_length(v_en->'options')<>case when b.pool='truth' then 2 else 4 end or jsonb_array_length(v_nb->'options')<>jsonb_array_length(v_en->'options') then return mortplash_private.error_response(400,'Invalid Quiz option count.');end if;
   new_id:='qb760:'||b.id||':'||b.revision::text;
   -- Do not introduce an identical fact while another active question has it.
-  if exists(select 1 from mortplash_private.quiz_questions q where q.visibility='public' and q.id is distinct from p.quiz_id and q.id<>new_id and mortplash_private.rotation_key(q.en->>'question')=mortplash_private.rotation_key(en->>'question')) then
+  if exists(select 1 from mortplash_private.quiz_questions q where q.visibility='public' and q.id is distinct from p.quiz_id and q.id<>new_id and mortplash_private.rotation_key(q.en->>'question')=mortplash_private.rotation_key(v_en->>'question')) then
    return mortplash_private.error_response(409,'An active Quiz question already has this wording.');
   end if;
-  if exists(select 1 from mortplash_private.quiz_questions q where q.id=new_id and (q.en is distinct from en or q.nb is distinct from nb or q.category is distinct from cat or q.correct is distinct from right_index)) then
+  if exists(select 1 from mortplash_private.quiz_questions q where q.id=new_id and (q.en is distinct from v_en or q.nb is distinct from v_nb or q.category is distinct from cat or q.correct is distinct from right_index)) then
    return mortplash_private.error_response(409,'Published revision is immutable.');
   end if;
  elsif coalesce(req->>'gambleEligible','false')='true' then
@@ -81,7 +81,7 @@ begin
  end if;
  if b.mode='quiz' then
   insert into mortplash_private.quiz_questions(id,category,en,nb,correct,visibility)
-  values(new_id,cat,en,nb,right_index,'public') on conflict(id) do update set visibility='public';
+  values(new_id,cat,v_en,v_nb,right_index,'public') on conflict(id) do update set visibility='public';
   if eligible then
    insert into mortplash_private.quiz_gamble_catalog_760(question_id,difficulty,category_en,category_nb,enabled)
    values(new_id,b.difficulty,label_en,label_nb,true)

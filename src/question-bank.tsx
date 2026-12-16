@@ -3,6 +3,7 @@ import {gameApi} from './game-api';
 import {newBankRecord,validateBankRecord,type BankRecord,type BankLanguage} from './question-bank-model';
 import {useLocale} from './locale';
 import {QuestionBankExchange} from './question-bank-exchange';
+import {QuestionBankPublish} from './question-bank-publish';
 const size=25;
 type Filter={mode:string;pool:string;status:string;difficulty:string;search:string};
 const initial:Filter={mode:'',pool:'',status:'',difficulty:'',search:''};
@@ -45,6 +46,7 @@ export function QuestionBank(){
    <button className="room-manage" disabled={busy} type="submit">{t('Søk','Search')}</button>
   </form>
   {error&&<p role="alert" className="admin-error">{error}</p>}{message&&<p role="status">{message}</p>}
+  {record&&record.revision>0&&!dirty&&<QuestionBankPublish key={record.id+':'+record.revision} record={record} disabled={busy} onBusyChange={value=>{pending.current=value;setBusy(value);}}/>}
   {record&&<form className="question-bank-edit" onSubmit={save}>
    <div className="admin-group-head"><strong>{record.revision===0?'New draft':record.id}</strong><button className="room-manage" type="button" disabled={busy} onClick={()=>select(null)}>{t('Lukk','Close')}</button></div>
    <fieldset disabled={busy}><label>ID<input value={record.id} readOnly={record.revision>0} maxLength={96} onChange={e=>edit({id:e.target.value})} required/></label>
