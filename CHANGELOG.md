@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.6.0-preview.1 – 2026-12-16
+
+- Technical preview of the private Question Bank, editable Excel exchange, explicit publication/withdrawal, public word-submission retirement and Classic round-two theme selection.
+- Preserve all existing live Quiz questions and Classic prompts. The expanded candidate collection remains private and unapproved; no draft questions are activated. Final Gamble uses reviewed harder questions only when eligible records are available, otherwise retains the existing scheduled True/False question.
+- Isolated automated database, TypeScript, audio timing, UI source checks and build passed before version update. Production migrations rehearsed in a rolled-back transaction. Full device/browser verification and final content review remain outstanding.
+
 ## 7.5.11 – 2026-12-16
 
 - Extravagant floating avatars: vivid rotating player-colour lightbursts, soft halo, shadow, synchronized reward pulse and golden final-winner celebration. Original avatar portraits, animations, premium badges and anonymous voting retained. Pause lightburst motion in hidden tabs and respect reduced motion. No new assets or gameplay requests.
