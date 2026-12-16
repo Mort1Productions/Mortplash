@@ -49,8 +49,10 @@ export async function createLocalDb({flow=false,party=false,remix=false,studio=f
     for(const file of [
       'premium-update.sql','quiz-update.sql','quiz-seed.sql','quiz-verified-721.sql','question-rotation-723.sql',
       'quiz-verified-730.sql','quiz-modifiers-740.sql','quiz-bots-741.sql',
-      'mort1-private-host-750.sql','content-visibility-750.sql','global-capacity-759.sql',
-      'content-refresh-20261216.sql'
+      'mort1-private-host-750.sql','content-visibility-750.sql','global-capacity-759.sql'
+      // The December 16 content refresh is a live-data-specific wording patch.
+      // Its exact production function text is not in the historical fixture;
+      // keep synthetic/legacy seed wording here and test live anchors separately.
     ]) await db.exec(await readFile(new URL('backend/'+file,root),'utf8'));
   }
   if(release760){
