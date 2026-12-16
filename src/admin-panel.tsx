@@ -1,6 +1,7 @@
 import {useEffect,useState,useRef,type FormEvent} from 'react';
 import {gameApi} from './game-api';
 import {WordHub} from './word-hub';
+import {QuestionBank} from './question-bank';
 import {Version} from './version';
 import {navigate} from './navigation';
 import {Cloud,RefreshCw,LogOut,X} from 'lucide-react';
@@ -65,7 +66,7 @@ function ServerCapacityPanel(){
  </section>;
 }
 
-type Tab='overview'|'rooms'|'content';
+type Tab='overview'|'rooms'|'content'|'questions';
 export function AdminPanel({standalone=false,onClose,onRoomChanged}:{standalone?:boolean;onClose?:()=>void;onRoomChanged?:()=>void}){
  const {t}=useLocale();
  const [session,setSession]=useState<Session|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[user,setUser]=useState(''),[password,setPassword]=useState('');
@@ -78,7 +79,7 @@ export function AdminPanel({standalone=false,onClose,onRoomChanged}:{standalone?
  async function manage(r:Room){const remove=r.expired||r.phase==='finished'||r.phase==='lobby';if(!confirm(remove?t('Slette rom '+r.code+' permanent?','Delete room '+r.code+' permanently?'):t('Avslutte rom '+r.code+' for alle?','End room '+r.code+' for everyone?')))return;await run(async()=>{await gameApi(remove?'delete_room':'finish',{},r.code);await read();onRoomChanged?.();});}
  const privileged=session?.loggedIn&&session.username==='Mort1'&&session.capabilities?.wordBank===true&&session.capabilities?.quizOnly===false;
  const rooms=session?.rooms??[],active=rooms.filter(r=>!r.expired&&r.phase!=='finished');
- const tabs:{id:Tab;label:string}[]=[{id:'overview',label:t('Oversikt','Overview')},{id:'rooms',label:t('Rom','Rooms')},...(privileged?[{id:'content' as Tab,label:t('Innhold','Content')}]:[])];
+ const tabs:{id:Tab;label:string}[]=[{id:'overview',label:t('Oversikt','Overview')},{id:'rooms',label:t('Rom','Rooms')},...(privileged?[{id:'content' as Tab,label:t('Ord','Words')},{id:'questions' as Tab,label:t('Spørsmål','Questions')}]:[])];
  const current=tabs.some(x=>x.id===tab)?tab:'overview';
  return <><header><h2 id="admin-title">{t('Administrasjon','Admin controls')}</h2><button type="button" aria-label={t('Lukk administrasjon','Close admin controls')} onClick={onClose??(()=>navigate('/host'))}><X size={22}/></button></header><div className="admin-panel">
  {error&&<p role="alert" className="word-message admin-error">{error}</p>}
@@ -87,6 +88,7 @@ export function AdminPanel({standalone=false,onClose,onRoomChanged}:{standalone?
  {current==='overview'&&<>{privileged&&<CapacityPanel/>}{privileged&&<ServerCapacityPanel/>}<section className="admin-group"><div className="word-row"><div><strong>{t('Aktive rom','Active rooms')}</strong></div><b>{session.activeRooms??active.length}/{session.maxActiveRooms??3}</b></div><div className="word-row"><div>{t('Avsluttede rom i listen','Finished rooms in list')}</div><b>{rooms.filter(r=>r.phase==='finished').length}</b></div><div className="word-row"><div><strong>{session.username}</strong><small>{privileged?t('Administrator','Administrator'):t('Quiz-vert','Quiz host')}</small></div>{standalone&&<button type="button" className="room-manage" disabled={busy} onClick={()=>void run(async()=>{await gameApi('logout');capacityCache=undefined;setTab('overview');setSession(null);await read();})}><LogOut size={14}/> {t('Logg ut','Sign out')}</button>}</div></section></>}
  {current==='rooms'&&<section className="admin-group"><div className="admin-group-head"><h3>{t('Dine rom','Your rooms')} · {session.activeRooms??active.length}/{session.maxActiveRooms??3}</h3><button type="button" className="room-manage" aria-label={t('Oppdater rom','Refresh rooms')} disabled={busy} onClick={()=>void run(read)}><RefreshCw size={15}/></button></div>{rooms.length===0?<p>{t('Ingen rom.','No rooms.')}</p>:rooms.map(r=><div className="word-row admin-room" key={r.code}><div><strong>{r.code}</strong><small>{r.expired?t('Utløpt','Expired'):r.phase==='lobby'?'Lobby':r.phase==='finished'?t('Avsluttet','Finished'):t('Runde ','Round ')+r.round+' · '+r.phase}</small></div><button type="button" className="room-manage" disabled={busy} onClick={()=>void manage(r)}>{r.expired||r.phase==='finished'||r.phase==='lobby'?t('Slett','Delete'):t('Avslutt','End')}</button></div>)}</section>}
  {current==='content'&&privileged&&<WordHub host username={session.username} inline/>}
+ {current==='questions'&&privileged&&<QuestionBank/>}
  </>}
  <footer className="admin-footer"><Version/>{standalone&&<a href="/host" onClick={e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();navigate('/host');}}>{t('Til vertssiden','Back to host')}</a>}</footer>
  </div></>;
