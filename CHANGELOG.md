@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.5.10 – 2026-12-16
+
+- Replaced 85 word-bank records (72 accepted, 13 dismissed), 100 bilingual private-theme prompts, two bilingual Classic prompts and internal bot/fallback content with general-purpose humour. No reduction in game content.
+- Preserved all minigames, graphics, accounts, highscores, and the eggplant premium trigger with its existing five-percent bonus.
+- Applied and verified live database migration: 336 accepted words, 50 theme prompts per language, 384 Quiz questions; old targeted rows and fallback references absent. Privacy, host access, capacity and Quiz modifier regression tests passed. Older full-flow test fixtures require updated host permissions; full device/browser checks and Cloudflare publishing verification remain outstanding.
+
 ## 7.5.9 – 2026-12-15
 
 - Live backend: global 10-room admission limit, one reserved Mort1 slot, existing 3-room per-host limit and transaction-level admission lock. No interruption of ongoing games on admission failure.
