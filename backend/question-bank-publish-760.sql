@@ -90,7 +90,7 @@ begin
    v_nb:=jsonb_set(v_nb,'{options}','["Sant","Usant"]'::jsonb);
    right_index:=case when lower(b.content#>>'{en,answer}')='true' then 0 else 1 end;
   end if;
-  if jsonb_array_length(v_en->'options')<>case when b.pool='truth' then 2 else 4 end or jsonb_array_length(v_nb->'options')<>jsonb_array_length(v_en->'options') then return mortplash_private.error_response(400,'Invalid Quiz option count.');end if;
+  if jsonb_array_length(v_en->'options')<>(case when b.pool='truth' then 2 else 4 end) or jsonb_array_length(v_nb->'options')<>jsonb_array_length(v_en->'options') then return mortplash_private.error_response(400,'Invalid Quiz option count.');end if;
   new_id:='qb760:'||b.id||':'||b.revision::text;
   -- Do not introduce an identical fact while another active question has it.
   if exists(select 1 from mortplash_private.quiz_questions q where q.visibility='public' and q.id is distinct from p.quiz_id and q.id<>new_id and mortplash_private.rotation_key(q.en->>'question')=mortplash_private.rotation_key(v_en->>'question')) then
