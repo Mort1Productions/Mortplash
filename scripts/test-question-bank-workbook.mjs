@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {zipStore,unzipWorkbook,crc32} from '../src/question-bank-zip.mjs';
+import {buildWorkbook,recordCells,cellsRecord,sheetFor} from '../src/question-bank-workbook.mjs';
+const b={question:'=2+2 & <text> "æøå"',answer:'001',alternatives:['03/04','+1','√2'],explanation:'First line\nSecond line'};
+const r={id:'fixture-1',revision:2,mode:'quiz',pool:'general',category:'Science',difficulty:'hard',visibility:'private',status:'draft',content:{en:b,nb:b,source:'https://example.invalid'}};
+assert.deepEqual(cellsRecord(recordCells(r),sheetFor(r)),r);
+assert.throws(()=>cellsRecord(recordCells(r),'Quiz Themes'));
+const archive=buildWorkbook([r]),read=await unzipWorkbook(archive);
+const xml=await read('xl/worksheets/sheet1.xml');
+assert.ok(xml.includes('=2+2 &amp; &lt;text&gt; &quot;æøå&quot;'));assert.ok(xml.includes('>001</t>'));assert.ok(!xml.includes('<f>'));
+assert.ok((await read('xl/workbook.xml')).includes('Classic Themes'));
+assert.equal(crc32(new TextEncoder().encode('123456789')),0xcbf43926);
+const mini=zipStore({'test.xml':'Hello ÆØÅ'});assert.equal(await(await unzipWorkbook(mini))('test.xml'),'Hello ÆØÅ');
+const corrupt=mini.slice();corrupt[40]^=1;await assert.rejects(async()=>await(await unzipWorkbook(corrupt))('test.xml'));
+console.log('PASS: XLSX record mapping, text safety, sheet layout, ZIP CRC and corruption checks.');
