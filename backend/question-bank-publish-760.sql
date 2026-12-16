@@ -158,4 +158,37 @@ begin
  end if;
 end
 $patch$;
+
+-- All revisions of a newly published bank concept share a single history key.
+-- Legacy questions retain their original normalized-text keys.
+create or replace function mortplash_private.quiz_rotation_key_760(_id text,_question text)
+returns text language sql immutable security invoker set search_path='' as $key$
+ select case when _id ~ '^qb760:[A-Za-z0-9][A-Za-z0-9_-]{0,95}:[1-9][0-9]*$'
+  then 'bank:'||split_part(_id,':',2) else mortplash_private.rotation_key(_question) end
+$key$;
+revoke all on function mortplash_private.quiz_rotation_key_760(text,text) from public,anon,authenticated,service_role;
+grant execute on function mortplash_private.quiz_rotation_key_760(text,text) to service_role;
+do $rotation$
+declare d text;target text;
+begin
+ target:='mortplash_private.quiz_start(text)';
+ select pg_get_functiondef(target::regprocedure) into d;
+ if strpos(d,'quiz_rotation_key_760')=0 then
+  -- 5 live qualified references + 3 from Final Gamble, plus one unqualified theme count.
+  if (length(d)-length(replace(d,$a$mortplash_private.rotation_key(b.en->>'question')$a$,'')))/length($a$mortplash_private.rotation_key(b.en->>'question')$a$)<>8 then raise exception 'Quiz rotation qualified anchor changed';end if;
+  if (length(d)-length(replace(d,$a$mortplash_private.rotation_key(used.en->>'question')$a$,'')))/length($a$mortplash_private.rotation_key(used.en->>'question')$a$)<>2 then raise exception 'Gamble rotation anchor changed';end if;
+  if (length(d)-length(replace(d,$a$mortplash_private.rotation_key(en->>'question')$a$,'')))/length($a$mortplash_private.rotation_key(en->>'question')$a$)<>1 then raise exception 'Quiz rotation theme anchor changed';end if;
+  d:=replace(d,$a$mortplash_private.rotation_key(b.en->>'question')$a$,$b$mortplash_private.quiz_rotation_key_760(b.id,b.en->>'question')$b$);
+  d:=replace(d,$a$mortplash_private.rotation_key(used.en->>'question')$a$,$b$mortplash_private.quiz_rotation_key_760(used.id,used.en->>'question')$b$);
+  d:=replace(d,$a$mortplash_private.rotation_key(en->>'question')$a$,$b$mortplash_private.quiz_rotation_key_760(id,en->>'question')$b$);
+  execute d;
+ end if;
+ target:='mortplash_private.quiz_rotation_mark()';
+ select pg_get_functiondef(target::regprocedure) into d;
+ if strpos(d,'quiz_rotation_key_760')=0 then
+  if (length(d)-length(replace(d,$a$mortplash_private.rotation_key(b.en->>'question')$a$,'')))/length($a$mortplash_private.rotation_key(b.en->>'question')$a$)<>1 then raise exception 'Quiz history marking anchor changed';end if;
+  execute replace(d,$a$mortplash_private.rotation_key(b.en->>'question')$a$,$b$mortplash_private.quiz_rotation_key_760(b.id,b.en->>'question')$b$);
+ end if;
+end
+$rotation$;
 commit;

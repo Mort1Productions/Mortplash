@@ -10,6 +10,8 @@ try{
  const record={id:'QB-publish-fixture',mode:'quiz',pool:'truth',category:'Science',difficulty:'hard',visibility:'public',status:'reviewed',revision:0,content:{en:lang('Synthetic truth fixture A','False',['True']),nb:lang('Syntetisk fakta A','Usant',['Sant']),source:'Synthetic test source'}};
  const save=async r=>{const res=await call({action:'question_bank_save',record:r},admin);assert.equal(res.status,200,JSON.stringify(res));return res.data;};
  const publish=async(r,session=admin)=>call({action:'question_bank_publish',id:r.id,revision:r.revision,gambleEligible:true,gambleCategoryEn:'Science',gambleCategoryNb:'Naturfag'},session);
+ const identity=(await db.query("select mortplash_private.quiz_rotation_key_760('qb760:fixture:1','Original')=mortplash_private.quiz_rotation_key_760('qb760:fixture:2','Edited') as stable, mortplash_private.quiz_rotation_key_760('truth-1','Old wording')=mortplash_private.rotation_key('Old wording') as legacy")).rows[0];
+ assert.equal(identity.stable,true);assert.equal(identity.legacy,true);
  const first=await save(record);
  assert.equal((await publish(first,other)).status,403);
  assert.equal((await publish({...first,revision:0})).status,409);
