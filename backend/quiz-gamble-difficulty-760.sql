@@ -34,8 +34,11 @@ begin
     exists(select 1 from mortplash_private.quiz_schedule s join mortplash_private.quiz_questions used on used.id=s.question_id join mortplash_private.rooms other on other.code=s.room_code
       where other.host_user=host_name and other.code<>_code and other.game_mode='quiz' and other.phase not in ('lobby','finished') and mortplash_private.rotation_key(used.en->>'question')=mortplash_private.rotation_key(b.en->>'question')),
     h.last_seen_at nulls first,random() limit 1;
-  if gamble_id is null then raise exception 'Final Gamble requires reviewed medium or hard True/False questions';end if;
-  update mortplash_private.quiz_schedule set question_id=gamble_id,option_order=array[0,1] where room_code=_code and ordinal=15;
+  -- Preserve the existing final question if the editorial catalogue is not ready.
+  -- Never activate draft content or make a room unstartable because of an empty catalogue.
+  if gamble_id is not null then
+   update mortplash_private.quiz_schedule set question_id=gamble_id,option_order=array[0,1] where room_code=_code and ordinal=15;
+  end if;
   specials:=specials||jsonb_build_object('15','gamble');
  end if;$new$;
  select pg_get_functiondef(target::regprocedure) into definition;
