@@ -1,0 +1,3 @@
+# Classic round-two theme roulette — staged server transitions
+
+New Classic games: 9-second opening with no theme; general round one; existing minigame; 9-second theme roulette at round two; general finale. Preselected lobby theme is reserved; random choice deferred to the draw. Existing games without the version marker retain old behavior. Room lock and phase guard prevent duplicate draws. Existing special-round prompt format takes precedence over theme when necessary. Six exact SQL anchors checked against live function definitions by read-only inspection; no migration executed. Frontend compatibility, full gameplay tests and old fixture updates remain required. No new polling.
