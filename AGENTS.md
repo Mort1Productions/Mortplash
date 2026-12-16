@@ -121,3 +121,5 @@ Use the English illustrated theme editions throughout the interface, including t
 - Admin UI must reuse the actual Words dialog, tab, form and row styling instead of creating a separate dashboard aesthetic. Keep content inline and lazy-mounted; keep admin access, capacity cache and room ownership restrictions unchanged.
 
 - Royal intro is main-menu-only once per browser-tab session. Host/player/admin/TV routes never trigger it; preserve gameplay cues and mute. Keep dashboard runtime variables across GitHub deployments with keep_vars; never expose binding values. Verify authenticated capacity after credential restoration.
+
+- Mortplash is an extravagant, vibrant gameshow: more spectacle is welcome where it celebrates players. Replace solid avatar colour tiles with floating, rotating coloured lightbursts; preserve the exact avatar portraits, use the established slot colours, pulse on synchronized rewards and go gold for the final winners. No new asset requests, no anonymous-vote identity leaks, no hidden-tab or reduced-motion animation. Keep names and controls readable even at 12 players.
