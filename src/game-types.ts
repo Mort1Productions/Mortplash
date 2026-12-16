@@ -4,7 +4,7 @@ export type Answer = { lines?:string[]; id: string; text: string; isOwn: boolean
 export type Matchup = { id: string; index: number; count: number; size: number; isContestant: boolean; canVote: boolean };
 export type MatchupSummary = { id: string; index: number; size: number; prompt: string; skipped: boolean };
 export type State = {
-  quiz?:{ordinal:number;options:string[];selected:number|null;duration:number;correct?:number;explanation?:string;counts?:number[];kind?:'normal'|'mystery'|'closest'|'underdog'|'gamble';doubleAvailable?:boolean;doubleUsed?:boolean;streak?:number;streakEnabled?:boolean;underdogEligible?:boolean;wager?:number|null;wagerMax?:number;wagersReady?:number;guess?:number|null;target?:number;guesses?:{name:string;guess:number;points:number}[];isCorrect?:boolean};
+  quiz?:{ordinal:number;options:string[];selected:number|null;duration:number;correct?:number;explanation?:string;counts?:number[];kind?:'normal'|'mystery'|'closest'|'underdog'|'gamble';doubleAvailable?:boolean;doubleUsed?:boolean;streak?:number;streakEnabled?:boolean;underdogEligible?:boolean;wager?:number|null;wagerMax?:number;wagersReady?:number;gambleCategory?:string;guess?:number|null;target?:number;guesses?:{name:string;guess:number;points:number}[];isCorrect?:boolean};
   nextBotAt?:number|null;
   syncDriver?:boolean;
   highscores?: {nickname:string;avatarId:number;score:number;rounds:number;players:number;achievedAt:number}[];
