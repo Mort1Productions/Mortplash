@@ -122,10 +122,10 @@ export function setLobbyMusic(active:boolean,level=.12,mode:'lobby'|'results'='l
  if(!active){stop(fade?.45:0);return;}
  request({scene:mode,key:mode,level});
 }
-export function setShowMusic(mode:Scene|null,level=.12,key:string=mode??'',deadline=0,serverTime=Date.now()){
+export function setShowMusic(mode:Scene|null,level=.12,key:string=mode??'',deadline=0,serverTime=Date.now(),startDuration=GAME_START_MS){
  if(!mode){stop();return;}
  if(mode==='fanfare'&&(completed.has(key)||heard(key))){stop();status='complete';return;}
- const offset=mode==='start'?Math.max(0,(GAME_START_MS-(deadline-serverTime))/1000):undefined;
+ const offset=mode==='start'?Math.max(0,(startDuration-(deadline-serverTime))/1000):undefined;
  request({scene:mode,key,level,offset,at:performance.now()});
 }
 export function handoffIntroMusic(intro:HTMLAudioElement,seconds=3,continueLobby=true){

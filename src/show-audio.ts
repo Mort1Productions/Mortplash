@@ -52,7 +52,7 @@ export function showEvent(s:State):ShowEvent|null{
   if(r.phase==='results')return {key:base+':quiz-reveal:'+match,cue:'reveal'};
  }
  switch(r.phase){
- case 'theme_roll':return (r.deadline??0)-s.serverTime>THEME_DRAW_MS?{key:base+':start:'+r.deadline,cue:'intro',clip:'mortplash-intro'}:null;
+ case 'theme_roll':return (r.classicThemeRound===2?r.round===0:(r.deadline??0)-s.serverTime>THEME_DRAW_MS)?{key:base+':start:'+r.deadline,cue:'intro',clip:'mortplash-intro'}:null;
  case 'setup':case 'write':{const kind=r.roundKind??(r.finalRound?'finale':'duel'),number=r.round===1?'round-one':r.round===2?'round-two':null;return {key:base+':round',cue:'intro',clip:[...(number?[number]:[]),...(rounds[kind]?[rounds[kind]]:[])]};}
  case 'vote':return {key:base+':vote:'+match,cue:'vote'};
  case 'results':return {key:base+':results:'+r.resultKind+':'+match,cue:(s.roundWinners?.length??0)>1?'tie':r.resultKind==='round'?'round':'reveal',clip:r.resultKind==='round'?(s.roundWinners?.length??0)>1?'tie':(s.roundWinners?.length??0)===1?'results':undefined:undefined};
