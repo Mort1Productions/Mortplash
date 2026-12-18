@@ -1,3 +1,4 @@
+import {playMedia} from './browser-compat';
 import {getShowAudioContext,unlockShowAudio} from './show-audio-context';
 import {CoinRain} from './mortcoins';
 import {handoffIntroMusic,setLobbyMusic,preloadShowMusic,retryLobbyMusic} from './lobby-music';
@@ -32,7 +33,7 @@ export function IntroGate({children,player=false,oncePerSession=false,continueLo
    if(disposed||handedOff.current||document.hidden||track.muted)return;
    const ms=performance.now()-start;
    if(ms>=OPEN_AT&&ms<REVEAL_AT&&!fired.has(0)&&!pending.has(0)&&audioReady.current&&ms-lastCurtainAttempt>=900){
-    lastCurtainAttempt=ms;pending.add(0);void fx[0].play().then(()=>{if(!disposed)fired.add(0);}).catch(()=>{}).finally(()=>pending.delete(0));
+    lastCurtainAttempt=ms;pending.add(0);void playMedia(fx[0]).then(()=>{if(!disposed)fired.add(0);}).catch(()=>{}).finally(()=>pending.delete(0));
    }
    if(ms<REVEAL_AT||ms>=VOICE_RETRY_END||fired.has(1)||pending.has(1))return;
    const ctx=getShowAudioContext();
@@ -43,12 +44,12 @@ export function IntroGate({children,player=false,oncePerSession=false,continueLo
    if(ctx?.state==='running'&&loadingVoice)return;
    // A desktop/browser that permits media autoplay can still use the original clip.
    if(!audioReady.current||ms-lastVoiceAttempt<750)return;
-   lastVoiceAttempt=ms;pending.add(1);void fx[1].play().then(()=>{if(!disposed){fired.add(1);setBlocked(false);}}).catch(()=>{}).finally(()=>pending.delete(1));
+   lastVoiceAttempt=ms;pending.add(1);void playMedia(fx[1]).then(()=>{if(!disposed){fired.add(1);setBlocked(false);}}).catch(()=>{}).finally(()=>pending.delete(1));
   };
   const attempt=()=>{
    if(disposed||handedOff.current||document.hidden||track.muted)return;
    if(!track.paused&&!track.ended){audioReady.current=true;playDue();return;}
-   void track.play().then(()=>{if(disposed&&!handedOff.current)track.pause();else if(!disposed){audioReady.current=true;setBlocked(false);playDue();}}).catch(()=>{if(!disposed)setBlocked(true);});
+   void playMedia(track).then(()=>{if(disposed&&!handedOff.current)track.pause();else if(!disposed){audioReady.current=true;setBlocked(false);playDue();}}).catch(()=>{if(!disposed)setBlocked(true);});
    playDue();
   };
   const unlock=(e:Event)=>{if((e.target as Element)?.closest?.('.royal-skip,.royal-sound'))return;if(!player&&!track.muted){const ctx=unlockShowAudio();if(ctx){prepareVoice(ctx);void ctx.resume().then(playDue).catch(()=>{});}if(continueLobby){preloadShowMusic();retryLobbyMusic(true);}}attempt();};

@@ -1,0 +1,18 @@
+/* TV-only compatibility: keep layouts, artwork and timing-bearing animations.
+   Stop only continuous decorative background effects and make remote focus clear. */
+html[data-smart-tv] .lobby-decor>span,
+html[data-smart-tv] .host-lights span,
+html[data-smart-tv] .main-menu-shell::before,
+html[data-smart-tv] .main-menu-shell::after {animation:none!important}
+html[data-smart-tv] .lobby-decor>span {filter:none}
+html[data-smart-tv] :is(button,a,input,select,textarea,summary,[tabindex]):focus {
+ outline:3px solid #ffd34e!important;outline-offset:4px
+}
+@supports not (height:100dvh) {
+ html[data-smart-tv] .mort-app,html[data-smart-tv] .mobile-shell {min-height:100vh}
+ html[data-smart-tv] .tv-display {min-height:100vh}
+}
+@supports not selector(:has(*)) {
+ html[data-smart-tv] .tv-display:not([data-phase=finished]):not([data-phase=results]) .tv-content.host-focus,
+ html[data-smart-tv] .tv-display[data-game-mode=quiz] .tv-content.host-focus {grid-template-columns:minmax(0,1fr);width:100%}
+}

@@ -7,9 +7,45 @@
     <meta name="description" content="Mortplash: skriv svar, stem og spill sammen på mobilen." />
     <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Mortplash</title>
+    <style>
+      #mortplash-startup-failure:not([hidden]){position:fixed;z-index:10000;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:#180b2b;color:#fff5df;font-family:Arial,sans-serif}
+      #mortplash-startup-failure h1{font-size:clamp(24px,4vw,48px);margin:0 0 18px}
+      #mortplash-startup-failure a[hidden]{display:none!important}
+      #mortplash-startup-failure a{display:inline-block;margin:8px;padding:12px 20px;border:2px solid #ffd34e;border-radius:10px;color:#ffd34e;text-decoration:none}
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <section id="mortplash-startup-failure" hidden role="alert">
+      <h1>Mortplash could not start.</h1>
+      <p>Reload the page or try Smart TV mode.</p>
+      <div><a id="mortplash-reload" href="">Reload</a><a id="mortplash-tv-fallback" href="/tv">Smart TV mode</a></div>
+    </section>
+    <noscript>Mortplash requires JavaScript. Enable it in your browser.</noscript>
+    <script>
+      (function(){
+        var failure=document.getElementById('mortplash-startup-failure');
+        var root=document.getElementById('root');
+        var reload=document.getElementById('mortplash-reload');
+        var tv=document.getElementById('mortplash-tv-fallback');
+        reload.addEventListener('click',function(event){event.preventDefault();location.reload();});
+        var path=location.pathname.replace(/\/$/,'');
+        if(path==='/tv'){tv.hidden=true;failure.querySelector('p').textContent='Reload the page to try again.';}
+        if(path==='/host'||path==='/screen')tv.href='/tv'+location.search+location.hash;
+        function showIfEmpty(){if(!root.firstElementChild)failure.hidden=false;}
+        window.addEventListener('error',function(event){
+          if(event.target&&event.target.tagName==='SCRIPT')showIfEmpty();
+          else if(event.message)showIfEmpty();
+        },true);
+        window.addEventListener('unhandledrejection',showIfEmpty);
+        setTimeout(showIfEmpty,10000);
+        // A slow but successful startup should dismiss a prior timeout warning.
+        if(typeof MutationObserver==='function'){
+          var observer=new MutationObserver(function(){if(root.firstElementChild){failure.hidden=true;observer.disconnect();}});
+          observer.observe(root,{childList:true});
+        }
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -4,6 +4,7 @@ import {WordHub} from './word-hub';
 import {QuestionBank} from './question-bank';
 import {Version} from './version';
 import {navigate} from './navigation';
+import {hostPath} from './browser-compat';
 import {Cloud,RefreshCw,LogOut,X} from 'lucide-react';
 import {useLocale} from './locale';
 type Room={code:string;phase:string;round:number;expired?:boolean};
@@ -81,7 +82,7 @@ export function AdminPanel({standalone=false,onClose,onRoomChanged}:{standalone?
  const rooms=session?.rooms??[],active=rooms.filter(r=>!r.expired&&r.phase!=='finished');
  const tabs:{id:Tab;label:string}[]=[{id:'overview',label:t('Oversikt','Overview')},{id:'rooms',label:t('Rom','Rooms')},...(privileged?[{id:'content' as Tab,label:t('Ord','Words')},{id:'questions' as Tab,label:t('Spørsmål','Questions')}]:[])];
  const current=tabs.some(x=>x.id===tab)?tab:'overview';
- return <><header><h2 id="admin-title">{t('Administrasjon','Admin controls')}</h2><button type="button" aria-label={t('Lukk administrasjon','Close admin controls')} onClick={onClose??(()=>navigate('/host'))}><X size={22}/></button></header><div className="admin-panel">
+ return <><header><h2 id="admin-title">{t('Administrasjon','Admin controls')}</h2><button type="button" aria-label={t('Lukk administrasjon','Close admin controls')} onClick={onClose??(()=>navigate(hostPath()))}><X size={22}/></button></header><div className="admin-panel">
  {error&&<p role="alert" className="word-message admin-error">{error}</p>}
  {!session?<><p>{error?t('Administrasjon utilgjengelig.','Administration unavailable.'):t('Laster administrasjon …','Loading administration…')}</p>{error&&<nav className="word-tabs"><button disabled={busy} onClick={()=>void run(read)}>{t('Prøv igjen','Retry')}</button></nav>}</>:!session.loggedIn?<form className="public-word-form" onSubmit={login}><label>{t('Brukernavn','Username')}<input autoComplete="username" value={user} onChange={e=>setUser(e.target.value)} required/></label><label>{t('Passord','Password')}<input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required/></label><nav className="word-tabs"><button type="submit" className="selected" disabled={busy}>{t('Logg inn','Sign in')}</button></nav></form>:<>
  <nav className="word-tabs admin-tabs" aria-label={t('Administrasjon','Administration')}>{tabs.map(x=><button key={x.id} type="button" aria-pressed={current===x.id} className={current===x.id?'selected':''} onClick={()=>setTab(x.id)}>{x.label}</button>)}</nav>
@@ -90,6 +91,6 @@ export function AdminPanel({standalone=false,onClose,onRoomChanged}:{standalone?
  {current==='content'&&privileged&&<WordHub host username={session.username} inline/>}
  {current==='questions'&&privileged&&<QuestionBank/>}
  </>}
- <footer className="admin-footer"><Version/>{standalone&&<a href="/host" onClick={e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();navigate('/host');}}>{t('Til vertssiden','Back to host')}</a>}</footer>
+ <footer className="admin-footer"><Version/>{standalone&&<a href={hostPath()} onClick={e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();navigate(hostPath());}}>{t('Til vertssiden','Back to host')}</a>}</footer>
  </div></>;
 }

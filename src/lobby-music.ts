@@ -1,3 +1,4 @@
+import {playMedia} from './browser-compat';
 import {LOBBY_TRACK,START_TRACK,GAME_START_MS} from './start-timing';
 
 // Persistent soundtrack: screen components submit intent, never stop each
@@ -47,7 +48,7 @@ function fail(p:Pending,message:string){
  if(pending!==p)return;
  cancelPending();record(message);later();
  // An old track is a useful fallback, even when the incoming play() is blocked.
- if(current&&current.audio!==p.voice.audio&&current.scene!=='fanfare'&&current.audio.paused&&!current.audio.ended)void current.audio.play().catch(()=>{});
+ if(current&&current.audio!==p.voice.audio&&current.scene!=='fanfare'&&current.audio.paused&&!current.audio.ended)void playMedia(current.audio).catch(()=>{});
 }
 function start(v:Voice,resume=false){
  if(!intent||document.hidden)return;

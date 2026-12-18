@@ -31,14 +31,14 @@ async function entry({blocked=false,musicOff=false,muted=false}={}){
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(origin+'/');
  return {context,page};
 }
-async function settled(page){await page.waitForFunction(()=>window.__media.filter(r=>r.url.endsWith('/music/mortplash-intro.mp3')).every(r=>!r.playing));}
+async function settled(page){await page.waitForFunction(()=>window.__media.filter(r=>new URL(r.url,location.href).pathname.endsWith('/music/mortplash-intro.mp3')).every(r=>!r.playing));}
 try{
  await mkdir('qa',{recursive:true});
  const {context,page}=await entry();await page.locator('.royal-playing').waitFor();const started=await page.evaluate(()=>performance.now());
- assert.ok(await page.evaluate(()=>window.__media.some(r=>r.url.endsWith('/music/mortplash-intro.mp3')&&r.playing&&!r.el.muted&&r.el.autoplay)));
+ assert.ok(await page.evaluate(()=>window.__media.some(r=>new URL(r.url,location.href).pathname.endsWith('/music/mortplash-intro.mp3')&&r.playing&&!r.el.muted&&r.el.autoplay)));
  for(const width of [320,1280,1920]){await page.setViewportSize({width,height:900});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));const skip=await page.locator('.royal-skip').boundingBox();assert.ok(skip.y+skip.height<=900);}
  await page.waitForFunction(()=>document.querySelector('.royal-intro')?.dataset.stage==='reveal',{},{timeout:10000});await page.screenshot({path:'qa/short-intro-reveal.png'});
- await page.locator('.royal-intro').waitFor({state:'detached',timeout:16000});const elapsed=await page.evaluate(start=>performance.now()-start,started);assert.ok(elapsed>=16000&&elapsed<20500);
+ await page.locator('.royal-intro').waitFor({state:'detached',timeout:16000});const elapsed=await page.evaluate(start=>performance.now()-start,started);assert.ok(elapsed>=16000&&elapsed<20500,`Intro elapsed: ${elapsed}ms`);
  await settled(page);assert.ok(await page.evaluate(()=>window.__media.every(r=>!r.playing)));await page.locator('.main-menu').waitFor();
  await page.reload();await page.locator('.main-menu').waitFor();assert.equal(await page.locator('.royal-intro').count(),0);await context.close();
  const skipped=await entry();await skipped.page.locator('.royal-skip').click();await skipped.page.locator('.main-menu').waitFor();await settled(skipped.page);await skipped.page.goto(origin+'/host?view=admin');await skipped.page.locator('.admin-panel').waitFor();assert.equal(await skipped.page.locator('.royal-intro').count(),0);await skipped.page.goto(origin+'/');await skipped.page.locator('.main-menu').waitFor();assert.equal(await skipped.page.locator('.royal-intro').count(),0);await skipped.context.close();

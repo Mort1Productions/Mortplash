@@ -1,6 +1,6 @@
 {
   "name": "mortplash-direct-upload",
-  "version": "7.6.0-preview.1",
+  "version": "7.6.0-preview.2",
   "private": true,
   "type": "module",
   "engines": {
@@ -12,6 +12,7 @@
     "test:db": "node scripts/test-matchups.mjs && node scripts/test-bots.mjs && node scripts/test-round-reveal.mjs && node scripts/test-question-flow.mjs",
     "test:browser": "node scripts/test-browser.mjs && node scripts/test-question-browser.mjs",
     "test:tv": "node scripts/test-tv-layout.mjs",
+    "test:smart-tv": "node scripts/test-smart-tv.mjs && node scripts/test-smart-tv-browser.mjs",
     "test:music": "node scripts/test-audio-stability.mjs && node scripts/test-music.mjs",
     "test:party": "node scripts/test-party.mjs",
     "test:party:browser": "node scripts/test-party-browser.mjs",
