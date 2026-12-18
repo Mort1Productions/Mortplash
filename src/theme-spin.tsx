@@ -1,3 +1,4 @@
+import {watchMediaChange} from './browser-compat';
 import {CoinRain} from './mortcoins';
 import {useEffect,useMemo,useState} from 'react';
 import {createPortal} from 'react-dom';
@@ -15,7 +16,7 @@ export function ThemeSpin({state,clockOffset,allowedIds}:{state:State;clockOffse
  const left=Math.max(0,(state.room.deadline??0)-now-offset),elapsed=9000-left,landed=left<=3000;
  const selected=Math.max(0,themes.findIndex(x=>x.id===state.room.theme));
  const [reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
- useEffect(()=>{const m=matchMedia('(prefers-reduced-motion: reduce)'),change=()=>setReduced(m.matches);m.addEventListener('change',change);return()=>m.removeEventListener('change',change);},[]);
+ useEffect(()=>{const m=matchMedia('(prefers-reduced-motion: reduce)'),change=()=>setReduced(m.matches);return watchMediaChange(m,change);},[]);
  const position=themeReelPosition(elapsed,themes.length,selected),whole=Math.floor(position),fraction=position-whole;
  const index=(landed||reduced)?selected:whole%themes.length;
  useEffect(()=>{const timer=setInterval(()=>{if(!document.hidden)setNow(Date.now());},1000/30);return()=>clearInterval(timer);},[]);

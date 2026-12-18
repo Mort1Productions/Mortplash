@@ -1,4 +1,5 @@
 import {requestJson} from './request-json';
+import {createSyncClientId} from './browser-compat';
 import { supabaseUrl, publishableKey, apiEndpoint } from "./config";
 
 const HOST_SESSION = "mortplash-host-session";
@@ -16,7 +17,7 @@ function highscoreKey() {
     return key;
   } catch { return undefined; }
 }
-const syncClient=crypto.randomUUID();
+const syncClient=createSyncClientId();
 const actionStates=new Map<string,any>();
 const roomStates=new Map<string,any>();
 export async function gameApi<T = { token?: string; code: string; nickname?: string }>(action?: string, data: Record<string, unknown> = {}, room = ""): Promise<T> {
@@ -29,12 +30,12 @@ export async function gameApi<T = { token?: string; code: string; nickname?: str
   const {response,json} = await requestJson(apiEndpoint, {
     method: "POST", cache: "no-store", credentials: "omit",
     headers: { "Content-Type": "application/json", apikey: publishableKey, ...(player ? { Authorization: "Bearer " + player } : {}), ...(host ? { "x-mortplash-host": host } : {}) },
-    body: JSON.stringify({ action: action || (room ? "state" : "session"), code: room, ...data, flowVersion: 4, ...(stateRead&&previous?.room?.phase==='mini'?{miniOnly:true,syncClient}:{}), ...((player||action==='join')?{highscoreKey:highscoreKey()}:{} ) }),
+    body: JSON.stringify({ action: action || (room ? "state" : "session"), code: room, ...data, flowVersion: 4, ...(stateRead&&syncClient&&previous?.room?.phase==='mini'?{miniOnly:true,syncClient}:{}), ...((player||action==='join')?{highscoreKey:highscoreKey()}:{} ) }),
   });
   if (!response.ok) throw Object.assign(new Error(json.error || "Please try again shortly."), { status: response.status });
   // The gateway still resolves legacy English IDs; localized text comes from
   // the database so that the existing gateway can be retained unchanged.
-  if (json.room && json.room.gameMode !== 'quiz' && Object.hasOwn(json.room, 'questionText')) json.room.prompt=json.room.questionText ?? null;
+  if (json.room && json.room.gameMode !== 'quiz' && Object.prototype.hasOwnProperty.call(json.room, 'questionText')) json.room.prompt=json.room.questionText ?? null;
   // PostgreSQL aggregates can return null before the first player/answer exists.
   // Keep the same array contract for both controller and read-only TV states.
   if (json.room) {

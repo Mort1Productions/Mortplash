@@ -13,7 +13,9 @@ await mkdir("dist/client/screen", { recursive: true });
 await copyFile("dist/client/index.html", "dist/client/screen/index.html");
 await mkdir("dist/client/play", { recursive: true });
 await copyFile("dist/client/index.html", "dist/client/play/index.html");
-console.log("Built one Worker website with /, /play, /host and /screen.");
+await mkdir("dist/client/tv", { recursive: true });
+await copyFile("dist/client/index.html", "dist/client/tv/index.html");
+console.log("Built one Worker website with /, /play, /host, /screen and /tv.");
 
 const {version}=JSON.parse(await readFile('package.json','utf8'));
 await writeFile('dist/client/version.json',JSON.stringify({version,deploymentSource:'github'})+'\n');

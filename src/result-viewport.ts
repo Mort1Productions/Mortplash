@@ -1,4 +1,5 @@
 import {useLayoutEffect} from 'react';
+import {watchMediaChange} from './browser-compat';
 
 // Results have no text inputs. Fit the whole reveal to the visible browser area;
 // only unusually long answers or large ties need the final uniform fit.
@@ -23,6 +24,6 @@ export function useResultViewport(active:boolean){
    window.visualViewport?.addEventListener('resize',fit);window.visualViewport?.addEventListener('scroll',fit);window.addEventListener('resize',fit);fit();
    stop=()=>{resize.disconnect();content.disconnect();window.visualViewport?.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('scroll',fit);window.removeEventListener('resize',fit);root.removeAttribute('data-result-viewport');window.scrollTo(0,0);for(const key of ['top','left','width','height'])root.style.removeProperty('--result-'+key);stage.style.removeProperty('--result-scale');};
   };
-  media.addEventListener('change',update);update();return()=>{stop?.();media.removeEventListener('change',update);};
+  const unwatch=watchMediaChange(media,update);update();return()=>{stop?.();unwatch();};
  },[active]);
 }

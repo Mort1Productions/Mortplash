@@ -22,6 +22,10 @@
   Cache-Control: no-cache
 /screen/
   Cache-Control: no-cache
+/tv
+  Cache-Control: no-cache
+/tv/
+  Cache-Control: no-cache
 /*.html
   Cache-Control: no-cache
 

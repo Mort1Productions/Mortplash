@@ -1,4 +1,6 @@
 import {useEffect,useState} from "react";
+import {isSmartTv} from "./browser-compat";
+import {installTvRemote} from "./tv-remote";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { LocaleProvider } from "./locale";
@@ -18,16 +20,19 @@ function App(){
   if(path==='/'&&query.has('room')){path='/play';changed=true;}
   if(path==='/screen'){path='/host';changed=true;}
   if(path==='/play'&&query.get('view')==='admin'){path='/host';query.delete('view');query.set('controls','1');changed=true;}
-  if(changed)history.replaceState(null,'',path+(query.size?'?'+query:'')+location.hash);
+  if(changed){const search=query.toString();history.replaceState(null,'',path+(search?'?'+search:'')+location.hash);}
   return path+location.search;
  };
  const [route,setRoute]=useState(readRoute);
  useEffect(()=>{const update=()=>setRoute(readRoute());window.addEventListener('popstate',update);return()=>window.removeEventListener('popstate',update);},[]);
  const path=route.split('?')[0];
- return path==='/host'?<HostPage key={route}/>:path==='/play'?<Game key={route}/>:<IntroGate oncePerSession continueLobby={false}><MainMenu/></IntroGate>;
+ const smartTv=isSmartTv(path,navigator.userAgent),host=path==='/host'||path==='/tv';
+ useEffect(()=>{document.documentElement.toggleAttribute('data-smart-tv',smartTv);return()=>document.documentElement.removeAttribute('data-smart-tv');},[smartTv]);
+ useEffect(()=>{if(smartTv&&host)return installTvRemote();},[smartTv,host]);
+ return host?<HostPage key={route}/>:path==='/play'?<Game key={route}/>:smartTv?<MainMenu/>:<IntroGate oncePerSession continueLobby={false}><MainMenu/></IntroGate>;
 }
 
-createRoot(document.getElementById("root")!).render(
+createRoot(document.getElementById("root")!,{onUncaughtError:()=>{const failure=document.getElementById("mortplash-startup-failure");if(failure)failure.hidden=false;}}).render(
   <StrictMode><LocaleProvider><App/></LocaleProvider></StrictMode>
 );
 
@@ -65,3 +70,5 @@ import './player-colours.css';
 import './menu-classic-colours.css';
 
 import './admin-panel.css';
+
+import './smart-tv.css';

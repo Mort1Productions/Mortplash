@@ -1,3 +1,4 @@
+import {playMedia} from './browser-compat';
 import {GAME_START_MS,START_TRACK} from './start-timing';
 let cue:HTMLAudioElement|null=null;
 let key:string|null=null;
@@ -7,7 +8,7 @@ let timelineKey:string|null=null,duck=1;
 export function setStartDuck(active:boolean){duck=active?.25:1;}
 export function startMusicPlaying(){return !!key&&!!cue&&!cue.paused;}
 const left=()=>deadline-Date.now()-offset;
-export function retryStartMusic(){if(key&&cue&&cue.paused&&left()>0)void cue.play().catch(()=>{});}
+export function retryStartMusic(){if(key&&cue&&cue.paused&&left()>0)void playMedia(cue).catch(()=>{});}
 export function setStartMusic(nextKey:string|null,end=0,serverTime=Date.now()){
  if(nextKey===key){retryStartMusic();return;}
  if(timer){clearInterval(timer);timer=null;}

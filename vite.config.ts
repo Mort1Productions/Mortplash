@@ -13,4 +13,4 @@ export default defineConfig({plugins:[{
    return url+'?v='+createHash('sha256').update(readFileSync(file)).digest('hex').slice(0,12);
   });
  }
-},react()],build:{outDir:'dist/client',emptyOutDir:true}});
+},react()],build:{target:['chrome94','edge111','firefox114','safari16.4'],outDir:'dist/client',emptyOutDir:true}});

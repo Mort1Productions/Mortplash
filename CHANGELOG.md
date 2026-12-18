@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.6.0-preview.2 – 2026-12-18
+
+- Add /tv as a Smart TV entry to the same host, login, room and display flow. Preserve existing host/player URLs, scoped TV tokens, access rules and server-side logic. Detect native TV browsers, skip the decorative main-page intro there, preserve timing-critical effects and add visible spatial keyboard focus.
+- Prevent eager startup failure when randomUUID is unavailable, use secure getRandomValues or omit the optional minigame delta lease when no strong random source is available. Accommodate legacy media query listeners and media play return values. Target older Chromium syntax and keep a plain HTML startup failure/reload interface.
+- No database changes, new content publication, new gameplay polling, account changes or new art. Passed typecheck, build, preview DB/content, deterministic audio, room-sync, 12-player TV results, Smart TV browser checks in Chromium 119 and 158, and intro browser checks in Chromium 119. Legacy host/music browser suite has an identical outdated-label failure on the deployed baseline; existing 7.6.0 technical-preview limitations and physical LG/Tizen/WebKit checks remain outstanding.
+
 ## 7.6.0-preview.1 – 2026-12-16
 
 - Technical preview of the private Question Bank, editable Excel exchange, explicit publication/withdrawal, public word-submission retirement and Classic round-two theme selection.

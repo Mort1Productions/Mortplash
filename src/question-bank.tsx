@@ -14,14 +14,14 @@ export function QuestionBank(){
  const alive=useRef(true),pending=useRef(false);
  async function load(f:Filter,stack:string[]){
   if(pending.current)return;pending.current=true;setBusy(true);setError('');setMessage('');
-  try{const data=await gameApi<{rows:BankRecord[];total:number}>('question_bank_list',{...f,after:stack.at(-1)??''});if(alive.current){setRows(data.rows.slice(0,size));setNext(data.rows.length>size);setTotal(data.total);setCursors(stack);setApplied({...f});}}
+  try{const data=await gameApi<{rows:BankRecord[];total:number}>('question_bank_list',{...f,after:stack[stack.length-1]??''});if(alive.current){setRows(data.rows.slice(0,size));setNext(data.rows.length>size);setTotal(data.total);setCursors(stack);setApplied({...f});}}
   catch(e){if(alive.current)setError(e instanceof Error?e.message:'Question Bank unavailable.');}
   finally{pending.current=false;if(alive.current)setBusy(false);}
  }
  useEffect(()=>{alive.current=true;void load(initial,['']);return()=>{alive.current=false;};},[]);
  useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
  function select(r:BankRecord|null){if(dirty&&!confirm(t('Forkaste endringer?','Discard unsaved edits?')))return;setRecord(r);setDirty(false);setError('');setMessage('');}
- function edit(p:Partial<BankRecord>){setRecord(r=>r?{...r,...p,...(!Object.hasOwn(p,'status')&&r.status==='reviewed'?{status:'draft' as const}:{})}:null);setDirty(true);}
+ function edit(p:Partial<BankRecord>){setRecord(r=>r?{...r,...p,...(!Object.prototype.hasOwnProperty.call(p,'status')&&r.status==='reviewed'?{status:'draft' as const}:{})}:null);setDirty(true);}
  function language(lang:'en'|'nb',p:Partial<BankLanguage>){setRecord(r=>r?{...r,status:r.status==='reviewed'?'draft':r.status,content:{...r.content,[lang]:{...r.content[lang],...p}}}:null);setDirty(true);}
  async function save(e:FormEvent){
   e.preventDefault();if(!record||pending.current)return;const problem=validateBankRecord(record);if(problem){setError(problem);return;}
