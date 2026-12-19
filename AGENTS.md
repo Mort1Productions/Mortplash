@@ -161,3 +161,5 @@ Use the English illustrated theme editions throughout the interface, including t
 - Keep Options and Admin together. Use the custom illustrated flag assets and accessible control names across platforms.
 
 - Learn uses the Quiz answer texture and an education-themed lobby animation. A single short, local five-coin sequence follows a correct answer; scope the canvas to the open Learn dialog so it is visible above the browser top layer. No changes to multiplayer scoring, reward timing, or privacy.
+
+- Keep game creation title-free; retain capacity next to the host identity. Lobby tints are purple for Classic, gold for Quiz and green for Learn; do not tint active multiplayer rounds. Learn advances automatically after correct rewards or a readable wrong-answer reveal, pauses when hidden or collecting/selecting avatars, and never duplicates a question advance. All five slider settings use distinct reviewed Bokmål/English word pools in both directions.

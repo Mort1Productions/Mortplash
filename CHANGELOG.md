@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.9.2
+- Remove the redundant create-game heading and keep the room quota alongside host identity. Add a warm gold Quiz lobby tint.
+- Learn advances automatically after its faster coin animation or a brief wrong-answer reveal; avatar selection remains explicit. Five distinct vocabulary bands with 150 word pairs total support either translation direction. Apply backend/learn-792.sql before release.
+
 ## 7.9.1
 - Learn awards 5 coins per correct answer instead of 750; previous correct counts and unlocked avatars are preserved.
 - Match Quiz answer animation, add a dedicated green learning lobby, and render the synchronized coin flight above the Learn dialog.

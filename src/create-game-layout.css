@@ -7,9 +7,9 @@
 .mort-app .quiz-game-options button.mode-locked .mode-lock{position:static;width:clamp(32px,6vw,56px);height:clamp(32px,6vw,56px);color:#ffce72;filter:drop-shadow(0 0 7px #e3ad4650)}
 .mort-app .quiz-game-options button.mode-future .mode-question{font-size:clamp(42px,8vw,78px);line-height:1;font-weight:950;color:#ac83ca;text-shadow:0 0 16px #ba82e455}
 .mort-app .quiz-game-options button.mode-future:hover,.mort-app .quiz-game-options button.mode-locked:hover{box-shadow:none;transform:none}
-.create-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.create-heading h1{margin:0}
-.create-heading .active-room-count{margin:0;white-space:nowrap}
+.host-session-status{display:flex;align-items:center;gap:6px;min-width:0}
+.host-session-status .status-pill{min-width:0;flex:0 1 auto}
+.host-session-status .active-room-count{margin:0;white-space:nowrap;flex:none;font-size:12px}
 .create-game-settings{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .create-game-settings fieldset{min-width:0;margin:0}
 .create-game-panel .quiz-game-picker{margin:0 0 16px}

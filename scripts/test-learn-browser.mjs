@@ -17,6 +17,7 @@ const child=ok(await call({action:'learn_admin_create',name:'Practice A',passwor
 ok(await call({action:'learn_admin_create',name:'Practice B',password:'fixture2'},owner));
 await db.exec(await readFile('backend/learn-790.sql','utf8'));
 await db.exec(await readFile('backend/learn-791.sql','utf8'));
+await db.exec(await readFile('backend/learn-792.sql','utf8'));
 await db.exec('update mortplash_private.learn_profiles set featured=true');
 const root=path.resolve('dist/client'),server=createServer(async(req,res)=>{
  try{let file=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(file!==root&&!file.startsWith(root+path.sep))throw Error('bad path');if((await stat(file)).isDirectory())file=path.join(file,'index.html');res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg'})[path.extname(file)]||'application/octet-stream');res.end(await readFile(file));}catch{res.writeHead(404);res.end();}
@@ -62,6 +63,10 @@ try{
    assert.equal(await page.locator('.language-flag').count(),2);
    await page.waitForFunction(()=>[...document.querySelectorAll('.language-flag')].every(f=>f.naturalWidth&&f.width>=28&&f.height>=18));
    if(route==='/host'){
+    assert.equal(await page.getByRole('heading',{name:'Create game',exact:true}).count(),0);
+    assert.equal(await page.locator('.active-room-count').textContent(),'2/3');
+    const status=await page.locator('.host-session-status').boundingBox(),count=await page.locator('.active-room-count').boundingBox();
+    assert.ok(count&&status&&count.x+count.width<=status.x+status.width+1,JSON.stringify({width,status,count}));
     await page.emulateMedia({reducedMotion:'no-preference'});const tile=await page.locator('button[data-mode=learn]').evaluate(b=>{const s=getComputedStyle(b,'::before');return [s.backgroundImage,Number(s.opacity),s.animationName]});
     assert.ok(tile[0].includes('svg')&&tile[1]>=.35&&tile[2]!=='none',JSON.stringify(tile));await page.emulateMedia({reducedMotion:'reduce'});
    }
@@ -115,17 +120,17 @@ try{
    assert.ok(revealed.some(([cls,a])=>cls==='correct'&&a==='mort-correct-checker'));assert.ok(revealed.filter(([cls])=>cls!=='correct').every(([,a])=>a==='none'));
    await p.screenshot({path:'qa/learn-visible-coins.png'});
    await p.waitForFunction(()=>document.querySelector('.learn-coins b')?.textContent==='5');
-   await p.getByRole('button',{name:'Neste'}).waitFor();await p.waitForFunction(()=>!document.querySelector('.learn-feedback button').disabled);
+   assert.equal(await p.getByRole('button',{name:'Neste',exact:true}).count(),0);
+   await p.waitForFunction(()=>[...document.querySelectorAll('.learn-answers button')].every(b=>!b.disabled));
    assert.equal(await canvas.count(),0);await p.emulateMedia({reducedMotion:'reduce'});
   }else{
    assert.equal(await p.locator('canvas.mortcoin-flight-layer').count(),0);
   }
-  if(i<5){await p.getByRole('button',{name:'Neste'}).click();await p.waitForFunction(()=>[...document.querySelectorAll('.learn-answers button')].every(b=>!b.disabled));}
+  if(i<5){await p.waitForFunction(()=>[...document.querySelectorAll('.learn-answers button')].every(b=>!b.disabled));}
  }
  await p.getByRole('dialog',{name:'Ny figur'}).waitFor();assert.equal(await p.locator('.learn-coins b').innerText(),'25');await p.screenshot({path:'qa/learn-unlock.png',fullPage:true});
  await p.getByRole('button',{name:'Bruk figuren'}).click();
  await p.waitForFunction(()=>document.querySelector('.learn-player .player-avatar')?.getAttribute('data-avatar-id')==='1');
- await p.getByRole('button',{name:'Neste'}).click();
  await p.waitForFunction(()=>[...document.querySelectorAll('.learn-answers button')].every(b=>!b.disabled));
  for(const [width,height] of [[320,568],[390,844],[430,932],[1280,720],[1920,1080]]){await p.setViewportSize({width,height});await fit(p);await p.screenshot({path:'qa/learn-'+width+'.png',fullPage:true});}
  await p.getByRole('button',{name:'Tilbake'}).click();
@@ -138,11 +143,19 @@ try{
  const row=(await db.query('select answer,labels from mortplash_private.learn_profiles where id=$1',[child.id])).rows[0];
  await p.locator('.learn-answers button').nth(row.answer%4).click();
  await p.locator('.mistake svg').waitFor();
+ // Simulate a hidden tab during the reveal, using the local test document only.
+ const questionId=(await db.query('select question_id from mortplash_private.learn_profiles where id=$1',[child.id])).rows[0].question_id;
+ await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));});
  assert.equal(await p.locator('.correct').innerText(),row.labels[row.answer-1]);
  assert.equal(await p.locator('.learn-coins b').innerText(),'25');
  for(const [width,height] of [[320,568],[390,844],[844,390],[1280,720]]){
   await p.setViewportSize({width,height});await fit(p);await p.screenshot({path:'qa/wrong-'+width+'.png',fullPage:true});
  }
+ await p.waitForTimeout(2100);
+ assert.equal((await db.query('select question_id from mortplash_private.learn_profiles where id=$1',[child.id])).rows[0].question_id,questionId);
+ await p.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});
+ await p.waitForFunction(()=>[...document.querySelectorAll('.learn-answers button')].every(b=>!b.disabled));
+ assert.notEqual((await db.query('select question_id from mortplash_private.learn_profiles where id=$1',[child.id])).rows[0].question_id,questionId);
  await p.getByRole('button',{name:'Tilbake'}).click();
  await p.reload();await learn();await p.getByText('Practice A',{exact:true}).click();
  assert.equal(await p.getByRole('slider').inputValue(),'9');
@@ -155,6 +168,16 @@ try{
  await p.locator('button[data-mode="quiz"]').click();
  assert.equal(await p.locator('.lobby-decor[data-mode=learn]').isVisible(),false);
  assert.equal(await p.locator('.lobby-decor[data-mode=quiz]').isVisible(),true);
+ const gold=await p.locator('.studio-backdrop>i').evaluate(el=>getComputedStyle(el).backgroundImage);
+ assert.ok(gold.includes('149, 98, 12'),gold);
+ await p.screenshot({path:'qa/quiz-gold-lobby.png'});
+ await p.locator('button[data-mode="classic"]').click();
+ const purple=await p.locator('.studio-backdrop>i').evaluate(el=>getComputedStyle(el).backgroundImage);
+ assert.notEqual(purple,gold);
+ await p.locator('button[data-mode="quiz"]').click();
+ await p.getByRole('button',{name:'Learn',exact:true}).click();
+ const green=await p.locator('.studio-backdrop>i').evaluate(el=>getComputedStyle(el).backgroundImage);
+ assert.ok(green.includes('12, 92, 75'),green);
  await player.c.close();assert.deepEqual(pageErrors,[]);
  console.log('PASS Learn browser: Mort1-only entry, restricted host, profile cards, 5 answers, avatar reveal and selection, 5 viewports, reload, collection and profile switch ('+browser.version()+')');
 }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));await db.close();}

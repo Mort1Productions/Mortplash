@@ -42,6 +42,10 @@ html[data-motion-paused] :is(.studio-logo-motion,.studio-logo-approved,.studio-l
 .lobby-decor[data-mode=quiz]>span{filter:drop-shadow(0 0 4px #f9c75d55)}
 @media(max-width:600px){.lobby-decor>span{opacity:.43;width:38px;height:38px}}
 
+/* Quiz gets its own gold wash only while in a lobby or creation menu.
+   Learn's more-specific local selection below still overrides it. */
+.studio-backdrop[data-scene=lounge][data-lobby-mode=quiz]>i{background:linear-gradient(145deg,#95620cdb,#39270ed4)}
+
 /* Learn uses the same bounded lobby motion, with its own education symbols.
    These are hidden (and not animated) when the existing game mode is selected. */
 .lobby-decor[data-mode=learn]{display:none}

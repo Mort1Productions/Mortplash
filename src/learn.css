@@ -137,7 +137,6 @@ dialog.practice-dialog[open]{inset:0;margin:0;width:100%;height:100%;max-width:n
 body:has(.practice-dialog[open]){overflow:hidden}
 @media(max-height:740px){.practice-cards .player-avatar{width:48px!important;height:48px!important}.practice-cards button{padding:5px}.practice-menu,.practice-menu fieldset{gap:6px}}
 @media(max-height:810px){
-.host-create-view:has(.learn-selected) .create-heading{display:none}
 .mort-app.host-create-view .create-game-panel:has(.learn-selected){margin-top:4px;padding:10px}
 .mort-app.host-create-view .create-game-panel .learn-selected{margin-bottom:8px}
 .mort-app.host-create-view .learn-selected .quiz-game-options button{min-height:80px;padding-block:6px}

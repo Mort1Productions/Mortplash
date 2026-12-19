@@ -102,6 +102,7 @@ try{
  assert.equal((await db.query("select has_table_privilege('anon','mortplash_private.learn_profiles','SELECT') as readable,has_function_privilege('authenticated','mortplash_private.learn_api(jsonb,text,text,text)','EXECUTE') as executable")).rows[0].readable,false);
  await db.exec(await readFile('backend/learn-790.sql','utf8'));
  await db.exec(await readFile('backend/learn-791.sql','utf8'));
+ await db.exec(await readFile('backend/learn-792.sql','utf8'));
  assert.equal((await call({action:'learn_cards'},guest)).status,403);
  assert.equal((await call({action:'learn_state',id:aId},as)).status,403);
  assert.equal((await call({action:'learn_login'},owner)).status,400);
@@ -120,6 +121,32 @@ try{
    v=ok(await call({action:'learn_next',id:aId,questionId:q.id},owner));
   }
  }
+ // Validate every difficulty band in both translation directions, including
+ // correct keys and same-band distractors; changing the slider must change the pool.
+ const allNb=new Set(),allEn=new Set();
+ for(let age=5;age<=9;age++){
+  const {rows:words}=await db.query('select nb,en from mortplash_private.learn_vocabulary($1)',[age]);
+  assert.equal(words.length,30);
+  for(const word of words){assert.ok(!allNb.has(word.nb)&&!allEn.has(word.en));allNb.add(word.nb);allEn.add(word.en);}
+  for(const category of [2,4]){
+   const promptKey=category===2?'nb':'en',answerKey=category===2?'en':'nb';
+   const mapping=new Map(words.map(w=>[w[promptKey],w[answerKey]])),answers=new Set(mapping.values());
+   let v=ok(await call({action:'learn_start',id:aId,age,categories:category},owner));
+   for(let i=0;i<35;i++){
+    const q=v.question;assert.ok(mapping.has(q.prompt),JSON.stringify({age,category,q}));
+    assert.equal(q.labels.length,4);assert.equal(new Set(q.labels).size,4);assert.ok(q.labels.every(a=>answers.has(a)));
+    assert.equal(q.reverse,category===4);assert.ok(!('answer' in q));
+    const trueChoice=(await result()).answer;assert.equal(q.labels[trueChoice-1],mapping.get(q.prompt));
+    const wrongChoice=trueChoice%4+1;
+    const got=ok(await call({action:'learn_answer',id:aId,questionId:q.id,choice:wrongChoice},owner));
+    assert.equal(got.profile.coins,v.profile.coins);
+    v=ok(await call({action:'learn_next',id:aId,questionId:q.id},owner));assert.notEqual(v.question.prompt,q.prompt);
+   }
+  }
+ }
+ assert.equal(allNb.size,150);assert.equal(allEn.size,150);
+ assert.equal((await db.query("select has_function_privilege('anon','mortplash_private.learn_vocabulary(integer)','EXECUTE') as allowed")).rows[0].allowed,false);
+ console.log('PASS five distinct 30-word levels, both directions, valid distractors, correct keys and protected helper');
  console.log('PASS owner-only profile cards, all seven category selections and duplicate submissions');
  console.log('PASS Learn: private administration, scoped sessions, server-generated math, avatar unlocks, idempotence, reconnect, rate limit, and Classic/Quiz creation');
 }finally{await db.close();}

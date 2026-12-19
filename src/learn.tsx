@@ -13,7 +13,7 @@ import './learn.css';
 const message=(e:unknown,fallback:string)=>e instanceof Error?e.message:fallback;
 import {createPortal} from 'react-dom';
 import {Sprout,Flame,Calculator} from 'lucide-react';
-const LEARN_COINS=5, LEARN_REWARD_MS=1250, LEARN_SCREEN_MS=2500, LEARN_REVEAL_MS=300;
+const LEARN_COINS=5, LEARN_REWARD_MS=900, LEARN_SCREEN_MS=2000, LEARN_REVEAL_MS=200, LEARN_WRONG_MS=1900;
 const learnTotal=(correct:number)=>correct*LEARN_COINS;
 const levels=['Very easy','Easy','Medium','Hard','Very hard'];
 type Card=LearnState['profile'];
@@ -80,7 +80,7 @@ function LearnPlayer({initial,back}:{initial:LearnState;back:(p:Card)=>void}){
  const [motionPaused,setMotionPaused]=useState(()=>document.hidden);
  useEffect(()=>{const update=()=>setMotionPaused(document.hidden);document.addEventListener("visibilitychange",update);return()=>document.removeEventListener("visibilitychange",update)},[]);
  useEffect(()=>{if(celebrate!==null)unlockButton.current?.focus();},[celebrate]);
- const pending=useRef(false),live=useRef(false),audio=useRef<AudioContext|null>(null),seen=useRef(new Set<string>());
+ const pending=useRef(false),live=useRef(false),audio=useRef<AudioContext|null>(null),seen=useRef(new Set<string>()),awardQuestion=useRef('');
  function unlockAudio(){if(muted||document.hidden)return;try{const C=window.AudioContext||(window as any).webkitAudioContext;if(!C)return;audio.current??=new C();void audio.current?.resume().catch(()=>{});}catch{}}
  const [award,setAward]=useState(0),[gain,setGain]=useState(LEARN_COINS);
  const quiet=useRef(muted);
@@ -91,8 +91,8 @@ function LearnPlayer({initial,back}:{initial:LearnState;back:(p:Card)=>void}){
   const tick=()=>{
    const elapsed=Date.now()-award;
    if(document.hidden||elapsed>=LEARN_SCREEN_MS){
-    setAward(0);setGain(LEARN_COINS);
-    if(!document.hidden&&state?.question.unlockedNow!=null)setCelebrate(state.question.unlockedNow);
+    setAward(0);setGain(LEARN_COINS);awardQuestion.current='';
+    if(state?.question.unlockedNow!=null)setCelebrate(state.question.unlockedNow);
     return;
    }
    if(elapsed>=0){
@@ -107,7 +107,7 @@ function LearnPlayer({initial,back}:{initial:LearnState;back:(p:Card)=>void}){
    frame=requestAnimationFrame(tick);
   };
   frame=requestAnimationFrame(tick);
-  const hide=()=>{if(document.hidden){stop();setAward(0);setGain(LEARN_COINS);}};
+  const hide=()=>{if(document.hidden){stop();setAward(0);setGain(LEARN_COINS);awardQuestion.current='';if(state.question.unlockedNow!=null)setCelebrate(state.question.unlockedNow);}};
   document.addEventListener('visibilitychange',hide);
   return ()=>{cancelAnimationFrame(frame);stop();document.removeEventListener('visibilitychange',hide);};
  },[award]);
@@ -117,12 +117,14 @@ function LearnPlayer({initial,back}:{initial:LearnState;back:(p:Card)=>void}){
    const value=await learnApi<LearnState>(action,{...data,id:initial.profile.id});
    if(!live.current)return;
    const q=value.question;
+   // Never play or finish a stale reward if another device has moved on.
+   if(awardQuestion.current&&awardQuestion.current!==q.id){awardQuestion.current='';setAward(0);setGain(LEARN_COINS);setCelebrate(null);}
    if(action==='learn_answer'&&q.id===data.questionId&&q.selected===data.choice&&!seen.current.has(q.id)){
     seen.current.add(q.id);
     if(!document.hidden){
-     if(q.correct){setGain(0);setAward(Date.now()+LEARN_REVEAL_MS);}
+     if(q.correct){awardQuestion.current=q.id;setGain(0);setAward(Date.now()+LEARN_REVEAL_MS);}
      else if(audio.current&&!quiet.current)playShowCue(audio.current,'timeout');
-    }
+    }else if(q.unlockedNow!=null)setCelebrate(q.unlockedNow);
    }
    setState(value);
   }catch(e){
@@ -136,6 +138,17 @@ function LearnPlayer({initial,back}:{initial:LearnState;back:(p:Card)=>void}){
  function mute(){setMuted(v=>{const next=!v;try{localStorage.setItem('mortplash-learn-muted',String(next));}catch{}if(next){stopShowCue(audio.current);void audio.current?.close().catch(()=>{});audio.current=null;}return next;});}
 
  const q=state.question,answered=q.selected!==undefined;
+ // Only advance the exact answered question once its reveal/reward has finished.
+ // Collection, avatar choice, hidden tabs and errors all suspend the local timer.
+ // The server's question ID check makes reconnects and duplicate next calls safe.
+ useEffect(()=>{
+  if(!answered||award||busy||collection||celebrate!==null||motionPaused||error)return;
+  const questionId=q.id;
+  const timer=window.setTimeout(()=>{
+   if(!document.hidden&&!pending.current&&live.current)void run('learn_next',{questionId});
+  },q.correct?160:LEARN_WRONG_MS);
+  return()=>window.clearTimeout(timer);
+ },[q.id,answered,q.correct,award,busy,collection,celebrate,motionPaused,error]);
  return <main className="learn-app mort-app" lang="nb" data-motion-paused={motionPaused||undefined}><div className="learn-shell learn-player-shell">
  <header className="learn-header"><button className="learn-icon" aria-label="Tilbake" disabled={busy} onClick={()=>back(state.profile)}><ArrowLeft/></button>
  <div className="learn-brand"><AnimatedLogo/><strong><GraduationCap size={19}/> LEARN</strong></div>
@@ -143,7 +156,7 @@ function LearnPlayer({initial,back}:{initial:LearnState;back:(p:Card)=>void}){
  {error&&<div className="learn-error" role="alert">{error}<button onClick={()=>void run('learn_state')} disabled={busy}><RefreshCw size={16}/> Koble til på nytt</button></div>}
  <Progress start={award} total={learnTotal(state.profile.correct)-(award?LEARN_COINS-gain:0)} state={state} onCollection={()=>setCollection(true)}/>
  {collection?<section className="learn-card learn-collection"><div className="learn-collection-title"><h2>Mine figurer</h2><button className="learn-secondary" onClick={()=>setCollection(false)}>Tilbake</button></div><div className="learn-avatar-grid">{avatarOptions.map(a=>{const locked=a.id>=state.profile.unlocked;return <button key={a.id} className={'learn-avatar-choice'+(state.profile.avatar===a.id?' chosen':'')} disabled={locked||busy} aria-label={a.nb+(locked?' – låst opp ved '+state.profile.thresholds[a.id]+' riktige':'')} onClick={()=>void run('learn_avatar',{avatar:a.id})}><Avatar id={a.id} size={68}/>{locked?<><Lock size={16}/><small>{state.profile.thresholds[a.id]}</small></>:<small>{a.nb}</small>}{state.profile.avatar===a.id&&<Check size={17}/>}</button>;})}</div></section>:q&&<section className="learn-game" aria-label="Oppgave" key={q.id}><div className="learn-question"><h1>{q.labels&&<small>{q.reverse?'Hva heter dette på norsk?':'Hva heter dette på engelsk?'}</small>}{q.prompt}</h1></div><div className={q.labels?"learn-answers words":"learn-answers"}>{q.options.map((value,i)=><button type="button" key={value} data-choice={i} disabled={busy||answered} className={answered?(value===q.answer?'correct':value===q.selected?'mistake':'dim'):''} onClick={()=>{unlockAudio();void run('learn_answer',{questionId:q.id,choice:value});}}><span>{q.labels?.[i]??value}</span>{answered&&value===q.selected&&!q.correct&&<X size={30} strokeWidth={4}/>}{answered&&value===q.answer&&<Check size={23}/>}</button>)}</div>
- {answered&&<div className="learn-feedback" role="status"><strong className={q.correct?'right':''}>{q.correct?'Helt riktig!':'Ikke helt!'} {q.correct?(award&&gain===0?'':'+'+LEARN_COINS):'Riktig svar: '+(q.labels?.[(q.answer??1)-1]??q.answer)}</strong><button className="learn-primary" disabled={busy||!!award} onClick={()=>{setCelebrate(null);void run('learn_next',{questionId:q.id});}}>Neste <ArrowRight/></button></div>}{!answered&&busy&&<p className="learn-status" role="status">Lagrer…</p>}</section>}
+ {answered&&<div className="learn-feedback" role="status"><strong className={q.correct?'right':''}>{q.correct?'Helt riktig!':'Ikke helt!'} {q.correct?(award&&gain===0?'':'+'+LEARN_COINS):'Riktig svar: '+(q.labels?.[(q.answer??1)-1]??q.answer)}</strong></div>}{!answered&&busy&&<p className="learn-status" role="status">Lagrer…</p>}</section>}
  {celebrate!==null&&!collection&&<div className="learn-unlock-overlay" role="dialog" aria-modal="true" aria-label="Ny figur" onKeyDown={e=>{if(e.key==='Escape'){setCelebrate(null);return;}if(e.key==='Tab'){const controls=Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));if(controls.length&&((e.shiftKey&&document.activeElement===controls[0])||(!e.shiftKey&&document.activeElement===controls.at(-1)))){e.preventDefault();controls[e.shiftKey?controls.length-1:0].focus();}}}}><article className="learn-unlock"><div className="learn-confetti" aria-hidden="true">{Array.from({length:16},(_,i)=><i key={i} style={{'--n':i,'--angle':i*22.5+'deg'} as React.CSSProperties}/>)}</div><h2>NY FIGUR!</h2><Avatar id={celebrate} size={154} highlighted/><strong>{avatarOptions[celebrate]?.nb}</strong><button ref={unlockButton} className="learn-primary" disabled={busy} onClick={()=>{void run('learn_avatar',{avatar:celebrate});setCelebrate(null);}}>Bruk figuren <Check/></button><button className="learn-secondary" onClick={()=>setCelebrate(null)}>Fortsett</button></article></div>}
  </div></main>;
 }

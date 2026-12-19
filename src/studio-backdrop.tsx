@@ -7,8 +7,9 @@ export function StudioBackdrop({state,lights=false,menuMode='mixed'}:{state:Stat
  const [motionPaused,setMotionPaused]=useState(()=>typeof document!=='undefined'&&document.hidden);
  useEffect(()=>{const update=()=>setMotionPaused(document.hidden);document.addEventListener('visibilitychange',update);return()=>document.removeEventListener('visibilitychange',update);},[]);
  const phase=state?.room.phase??'lobby',scene=phase==='lobby'?'lounge':phase==='finished'?'stage':'quiz';
+ const lobbyMode=state?(state.room.gameMode==='quiz'?'quiz':'classic'):menuMode;
  const hues:Record<string,number>={t0:275,t1:42,t2:205,t3:280,t10:28,t11:352,t12:45,t13:160,t16:20,t17:150};
- return <div className="studio-backdrop" data-scene={scene} data-motion-paused={motionPaused||undefined} aria-hidden="true"><img src={'/backgrounds/'+scene+'.webp'} alt="" decoding="async"/><i/>{state?.room.theme&&state.room.theme!=='none'&&<div className="show-theme-wash" style={{'--theme-hue':hues[state.room.theme]??230} as CSSProperties}/>} {phase==='lobby'&&<><LobbyDecor mode={state?(state.room.gameMode==='quiz'?'quiz':'classic'):menuMode}/><LobbyDecor mode='learn'/></>} {lights&&<HostLights phase={phase}/>}</div>;
+ return <div className="studio-backdrop" data-scene={scene} data-lobby-mode={phase==='lobby'?lobbyMode:undefined} data-motion-paused={motionPaused||undefined} aria-hidden="true"><img src={'/backgrounds/'+scene+'.webp'} alt="" decoding="async"/><i/>{state?.room.theme&&state.room.theme!=='none'&&<div className="show-theme-wash" style={{'--theme-hue':hues[state.room.theme]??230} as CSSProperties}/>} {phase==='lobby'&&<><LobbyDecor mode={lobbyMode}/><LobbyDecor mode='learn'/></>} {lights&&<HostLights phase={phase}/>}</div>;
 }
 
 function LobbyDecor({mode}:{mode:'quiz'|'classic'|'mixed'|'learn'}){
