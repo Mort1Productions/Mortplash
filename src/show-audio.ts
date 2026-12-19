@@ -2,8 +2,8 @@ import {THEME_DRAW_MS} from './start-timing';
 import type { State } from './game-types';
 import {createCueGate} from './cue-gate.mjs';
 
-type Cue='intro'|'vote'|'reveal'|'round'|'mini'|'max'|'join'|'progress'|'tick'|'timeout'|'win'|'tie';
-const patterns:Record<Cue,number[]>={intro:[110,165,220,330,440],vote:[330,495,660],reveal:[130,260,520,780],round:[196,294,392,587],mini:[220,440,330,660],max:[392,523,659,784],join:[440,660],progress:[660,880],tick:[880],timeout:[160,110],win:[262,392,523,659,784],tie:[330,330,440]};
+type Cue='intro'|'vote'|'reveal'|'round'|'mini'|'max'|'join'|'progress'|'tick'|'timeout'|'win'|'tie'|'ready';
+const patterns:Record<Cue,number[]>={intro:[110,165,220,330,440],vote:[330,495,660],reveal:[130,260,520,780],round:[196,294,392,587],mini:[220,440,330,660],max:[392,523,659,784],join:[440,660],progress:[660,880],tick:[880],timeout:[160,110],win:[262,392,523,659,784],tie:[330,330,440],ready:[523,784,1047]};
 const lanes=new WeakMap<AudioContext,ReturnType<typeof createCueGate>>();
 function lane(audio:AudioContext){let g=lanes.get(audio);if(!g){g=createCueGate();lanes.set(audio,g);}return g;}
 export function stopShowCue(audio:AudioContext|null){if(audio)lanes.get(audio)?.stop();}

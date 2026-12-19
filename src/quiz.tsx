@@ -1,3 +1,4 @@
+import {GetReady} from './anticipation';
 import {useState,useRef,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import type {State} from './game-types';
@@ -27,9 +28,9 @@ export function QuizRoundName({state}:{state:State}){return <span>{state.room.ro
 export function usesQuizGameplayHeader(state:State|null|undefined){
  return state?.room.gameMode==='quiz'&&['setup','write','results'].includes(state.room.phase);
 }
-export function QuizGameplayHeader({state,seconds,logo,menu}:{state:State;seconds:number;logo:ReactNode;menu:ReactNode}){
+export function QuizGameplayHeader({state,seconds,anticipation=0,logo,menu}:{state:State;seconds:number;anticipation?:number;logo:ReactNode;menu:ReactNode}){
  const r=state.room,q=state.quiz,final=(r.questionOrdinal??q?.ordinal)===15;
- return <header className="tv-topbar quiz-game-header">{logo}<div className="quiz-header-context"><strong><QuizRoundName state={state}/></strong><span>{final?'FINAL QUESTION':`QUESTION ${r.questionNumber??1} / ${r.questionCount??5}`}</span></div><div className="quiz-header-controls"><span className="quiz-header-round">ROUND {r.round} / {r.maxRounds}</span>{q&&['write','setup'].includes(r.phase)&&<MobileCountdown seconds={seconds} duration={q.duration}/>}{menu}</div></header>;
+ return <header className="tv-topbar quiz-game-header">{logo}<div className="quiz-header-context"><strong><QuizRoundName state={state}/></strong><span>{final?'FINAL QUESTION':`QUESTION ${r.questionNumber??1} / ${r.questionCount??5}`}</span></div><div className="quiz-header-controls"><span className="quiz-header-round">ROUND {r.round} / {r.maxRounds}</span>{q&&['write','setup'].includes(r.phase)&&(anticipation>0?<GetReady remaining={anticipation} compact/>:<MobileCountdown seconds={seconds} duration={q.duration}/>)}{menu}</div></header>;
 }
 export function QuizRoomDetails({state}:{state:State}){
  return <div className="quiz-room-details"><small>ROOM DETAILS</small><strong>{state.room.code}</strong><span>{state.stats.players} {state.stats.players===1?'player':'players'} · Questions: {state.room.questionLanguage==='nb'?'Norwegian':'English'}</span></div>;
@@ -40,11 +41,12 @@ export function QuizIntro({state,tv=false}:{state:State;tv?:boolean}){
  const scene=<section className={'quiz-intro '+(tv?'quiz-intro-tv':'')} role="status"><small>ROUND {state.room.round}</small><img className="quiz-round-art" src={state.room.round===1?"/quiz/general-knowledge.webp":"/quiz/true-or-false.webp"} alt={state.room.round===1?"General Knowledge":"True or False"}/></section>;
  return tv?createPortal(scene,document.body):scene;
 }
-export function QuizStage({state,seconds,startedAt,endsAt,tv=false,compact=!tv,headerContext=false,busy=false,submit,wagerSubmit}:{state:State;seconds:number;startedAt:number;endsAt:number;tv?:boolean;compact?:boolean;headerContext?:boolean;busy?:boolean;submit?:(ordinal:number,answer:{choice?:number;guess?:string;double?:boolean})=>Promise<void>;wagerSubmit?:(ordinal:number,wager:number)=>Promise<void>}){
+export function QuizStage({state,seconds,anticipation=0,startedAt,endsAt,tv=false,compact=!tv,headerContext=false,busy=false,submit,wagerSubmit}:{state:State;seconds:number;anticipation?:number;startedAt:number;endsAt:number;tv?:boolean;compact?:boolean;headerContext?:boolean;busy?:boolean;submit?:(ordinal:number,answer:{choice?:number;guess?:string;double?:boolean})=>Promise<void>;wagerSubmit?:(ordinal:number,wager:number)=>Promise<void>}){
  const q=state.quiz,phase=state.room.phase,me=state.players.find(p=>p.id===state.me?.id),[pending,setPending]=useState<number|null>(null),[double,setDouble]=useState(false),[guess,setGuess]=useState(''),[wager,setWager]=useState(0),submitting=useRef(false);
  if(phase==='theme_roll')return <QuizIntro state={state} tv={tv}/>;
  if(phase==='finished')return <section className="quiz-stage quiz-finished"><WinnerCelebration state={state}/><Scoreboard state={state}/><Highscores state={state}/></section>;
  if(!q)return null;
+ if(anticipation>0&&!tv)return <GetReady remaining={anticipation}/>;
  const revealed=phase==='results',choice=q.selected??pending,kind=q.kind??'normal',locked=choice!=null,disabled=tv||revealed||busy||!state.me||locked||seconds===0;
  const special=kind==='mystery'?{title:'MYSTERY QUESTION',text:'Double Mortcoins for a correct answer',Icon:Zap}:kind==='closest'?{title:'CLOSEST WINS',text:'Closest guesses earn 300 / 200 / 100',Icon:Target}:kind==='underdog'?{title:'UNDERDOG BONUS',text:'Eligible last-place players can earn 500 extra',Icon:Shield}:kind==='gamble'?{title:'FINAL GAMBLE',text:'True or False · Your wager is at stake',Icon:Crown}:null;
  const send=async(answer:{choice?:number;guess?:string;double?:boolean})=>{if(!submit||submitting.current||disabled)return;submitting.current=true;setPending(answer.choice??0);try{await submit(q.ordinal,answer);}finally{submitting.current=false;setPending(null);}};

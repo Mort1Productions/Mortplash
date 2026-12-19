@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.6.2 – 2026-12-19
+
+- Unified horizontal language / Family Friendly lobby settings, compact Admin, and a locally generated high-contrast room QR code.
+- Two-second server-timed anticipation for new Quiz questions, numerical guesses, final wagers and Classic writing/voting. Full answer windows and scoring remain intact; existing games and minigames retain their timing.
+- Animated gold-ring phone countdown and synchronized TV unlock cue.
+- Fullscreen controls for main menu, host and player screens wherever browser support permits, with an honest iOS/browser fallback.
+
 ## 7.6.1 – 2026-12-19
 
 - Restore plain numeric version names for production. Reserve preview suffixes for unpublished tests.

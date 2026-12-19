@@ -137,7 +137,14 @@ export function useGameSound(state: State | null,{tv=false,compact=false,rewardV
     }
     if(!r.deadline||!['write','vote','mini','setup','shortlist'].includes(r.phase))return;
     const offset=state.serverTime-Date.now(),timerKey=r.code+':'+r.round+':'+r.phase+':'+r.deadline;
-    const tick=()=>{if(document.hidden||audio.state!=='running'||announcer.current?.active)return;const seconds=Math.ceil((r.deadline!-Date.now()-offset)/1000);if(seconds<0||seconds>5)return;const k=timerKey+':'+seconds;if(seen.has(k))return;seen.add(k);playShowCue(audio,seconds===0?'timeout':'tick');};
+    const tick=()=>{if(document.hidden||audio.state!=='running')return;
+      const time=Date.now()+offset,openAt=r.opensAt;
+      if(openAt&&['write','vote','setup'].includes(r.phase)){
+        const key=timerKey+':unlock';
+        if(time>=openAt&&!seen.has(key)){seen.add(key);if(time-openAt<250&&!announcer.current?.active)playShowCue(audio,'ready');}
+        if(time<openAt)return;
+      }
+      if(announcer.current?.active)return;const seconds=Math.ceil((r.deadline!-Date.now()-offset)/1000);if(seconds<0||seconds>5)return;const k=timerKey+':'+seconds;if(seen.has(k))return;seen.add(k);playShowCue(audio,seconds===0?'timeout':'tick');};
     tick();const timer=setInterval(tick,150);return()=>clearInterval(timer);
   },[tv,silent,state,enabled,armed,visible,musicEnabled,voiceRetry]);
   useEffect(()=>{if(!enabled||!visible||!armed||silent||!state||state.room.aborted){stopShowCue(context.current);previous.current=null;if(voicePending.current){voiceAttempts.current.delete(voicePending.current);voicePending.current='';}announcer.current?.stop();}},[enabled,visible,armed,silent,state?.room.code,state?.room.aborted]);

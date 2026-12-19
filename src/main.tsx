@@ -74,3 +74,7 @@ import './menu-classic-colours.css';
 import './admin-panel.css';
 
 import './smart-tv.css';
+
+import './anticipation.css';
+
+import './fullscreen.css';

@@ -1,0 +1,21 @@
+.fullscreen-control{position:relative;max-width:100%;display:inline-flex;flex-direction:column;gap:4px}
+.fullscreen-control .sound-control{min-height:44px;justify-content:center;padding:9px 13px}
+.device-menu-panel .fullscreen-control,.tv-tools .fullscreen-control{width:100%}
+.fullscreen-icon{
+ width:44px;height:44px;display:grid;place-items:center;flex:none;
+ background:#3b2559;border:1px solid #fff0c744;border-radius:13px;color:var(--cream);cursor:pointer
+}
+.fullscreen-control button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.fullscreen-help{max-width:min(270px,calc(100vw - 48px));font-size:12px;line-height:1.4;text-align:left;padding:8px 10px;color:var(--cream);background:#29183f;border:1px solid #fff0c744;border-radius:9px}
+.fullscreen-entry{grid-column:3;grid-row:1;justify-self:end;z-index:5}
+.mort-app.player-entry .topbar{grid-template-columns:minmax(44px,1fr) minmax(0,205px) minmax(44px,1fr)}
+.mort-app.player-entry .topbar>.image-logo-small{max-width:100%;width:205px}
+.mort-app:not(.host-controller):not(.player-entry) .topbar:has(.fullscreen-entry){display:grid;grid-template-columns:minmax(44px,1fr) minmax(0,205px) minmax(44px,1fr);gap:0}
+.mort-app:not(.host-controller):not(.player-entry) .topbar:has(.fullscreen-entry)>.image-logo{grid-column:2;grid-row:1;justify-self:center;max-width:100%;margin:0}
+.mort-app:not(.host-controller):not(.player-entry) .topbar:has(.fullscreen-entry)>.icon-link{grid-column:1;grid-row:1;justify-self:start}
+.fullscreen-entry .fullscreen-help{position:absolute;top:calc(100% + 5px);right:0;width:245px;z-index:6}
+.player-fullscreen-footer{display:flex;justify-content:flex-end;margin-top:10px}
+.player-fullscreen-footer .fullscreen-icon{opacity:.74;background:#35224c}
+.main-menu-tools{margin-top:18px}
+html:fullscreen{background:#180b2b}
+@media(max-width:360px){.main-menu-tools{margin-top:12px}}

@@ -32,7 +32,7 @@ export async function gameApi<T = { token?: string; code: string; nickname?: str
     headers: { "Content-Type": "application/json", apikey: publishableKey, ...(player ? { Authorization: "Bearer " + player } : {}), ...(host ? { "x-mortplash-host": host } : {}) },
     body: JSON.stringify({ action: action || (room ? "state" : "session"), code: room, ...data, flowVersion: 4, ...(stateRead&&syncClient&&previous?.room?.phase==='mini'?{miniOnly:true,syncClient}:{}), ...((player||action==='join')?{highscoreKey:highscoreKey()}:{} ) }),
   });
-  if (!response.ok) throw Object.assign(new Error(json.error || "Please try again shortly."), { status: response.status });
+  if (!response.ok) throw Object.assign(new Error((json.error || "Please try again shortly.").replace(/Kids mode/g,"Family Friendly mode").replace(/Kids room/g,"Family Friendly room")), { status: response.status });
   // The gateway still resolves legacy English IDs; localized text comes from
   // the database so that the existing gateway can be retained unchanged.
   if (json.room && json.room.gameMode !== 'quiz' && Object.prototype.hasOwnProperty.call(json.room, 'questionText')) json.room.prompt=json.room.questionText ?? null;

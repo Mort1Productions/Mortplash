@@ -1,6 +1,6 @@
 {
   "name": "mortplash-direct-upload",
-  "version": "7.6.1",
+  "version": "7.6.2",
   "private": true,
   "type": "module",
   "engines": {
@@ -37,23 +37,27 @@
     "test:player-colours": "node scripts/test-player-colours.mjs",
     "test:question-bank": "node scripts/test-question-bank-workbook.mjs && node scripts/test-question-bank-editor.mjs && node scripts/test-question-bank-import.mjs && node scripts/test-question-bank-publish.mjs && node scripts/test-word-submission-retirement.mjs",
     "test:content-expansion": "npm run check && npm run test:question-bank && node scripts/test-theme-spin.mjs && node scripts/test-gamble-760.mjs && npm run build",
-    "test:kids": "node scripts/test-kids-mode.mjs"
+    "test:kids": "node scripts/test-kids-mode.mjs",
+    "test:anticipation": "node scripts/test-anticipation.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.0",
     "lucide-react": "1.31.0",
+    "qrcode": "1.5.4",
     "react": "19.2.6",
     "react-dom": "19.2.6"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.3.14",
     "@types/node": "22.19.19",
+    "@types/qrcode": "1.5.5",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.0.2",
     "esbuild": "0.28.0",
+    "jsqr": "1.4.0",
+    "playwright": "1.62.1",
     "typescript": "5.9.3",
-    "vite": "8.0.13",
-    "@electric-sql/pglite": "0.3.14",
-    "playwright": "1.62.1"
+    "vite": "8.0.13"
   }
 }

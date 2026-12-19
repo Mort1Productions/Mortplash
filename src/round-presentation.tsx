@@ -16,14 +16,14 @@ export function useRoundPresentation(game:State|null) {
   const [now,setNow]=useState(Date.now());
   function adopt(previous:Presentation,next:State|null):Presentation {
     const time=Date.now(),key=resultKey(next);
-    if(!next?.room.aborted && previous.key && previous.state?.room.code===next?.room.code && key!==previous.key && time<previous.endsAt)return previous;
+    if(!next?.room.aborted && !next?.room.opensAt && previous.key && previous.state?.room.code===next?.room.code && key!==previous.key && time<previous.endsAt)return previous;
     const startedAt=key===previous.key ? previous.startedAt : time;
     const endsAt=key ? (key===previous.key?previous.endsAt:Math.max(startedAt+(next?.room.gameMode==='quiz'?0:ROUND_REVEAL_MS),next?.room.resultsRevealUntil!=null&&next.serverTime!=null?time+next.room.resultsRevealUntil-next.serverTime:0)) : 0;
     return {state:next,key,startedAt,receivedAt:time,endsAt};
   }
   // Adopt normal input immediately, so controlled lobby fields do not briefly
   // revert to an old snapshot. Only an unfinished result reveal is buffered.
-  const canAdopt=game?.room.aborted || !view.key || view.state?.room.code!==game?.room.code || resultKey(game)===view.key || Date.now()>=view.endsAt;
+  const canAdopt=game?.room.aborted || !!game?.room.opensAt || !view.key || view.state?.room.code!==game?.room.code || resultKey(game)===view.key || Date.now()>=view.endsAt;
   if(view.state!==game && canAdopt)setView(adopt(view,game));
   useEffect(()=>{
     if(!view.key)return;

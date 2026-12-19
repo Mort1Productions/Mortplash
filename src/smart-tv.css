@@ -81,3 +81,85 @@ html[data-smart-tv] :is(button,a,input,select,textarea,summary,[tabindex]):focus
 @supports not selector(:has(*)){
  .compact-language-picker .language-choice:focus-within{outline:3px solid var(--mint);outline-offset:2px}
 }
+
+/* One horizontal question-settings bar, even on compact hosts. */
+.mort-app .lobby-option-row{
+ display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;
+ gap:0;padding:5px;margin:10px auto;
+ background:linear-gradient(145deg,#422b59,#291a3b);
+ border:1px solid #fff0c740;border-radius:15px;
+ box-shadow:0 3px 0 #150d2266;max-width:760px;width:100%;
+}
+.mort-app .lobby-option-row .compact-language-picker{
+ display:flex;align-items:center;border:0;background:none;border-radius:0;
+}
+.mort-app .lobby-option-row .language-picker-row{padding:0 6px 0 0;justify-content:center}
+.mort-app .lobby-option-row .language-segments{padding:2px}
+.mort-app .lobby-option-row .kids-option{
+ background:none;
+ border:0;border-left:1px solid #fff0c733;border-radius:0;min-width:0;margin:0;
+ min-height:54px;padding:4px 8px;gap:8px;width:100%;
+}
+.mort-app .lobby-option-row .kids-option-text strong{font-size:clamp(12px,2.5vw,16px);line-height:1.15}
+.mort-app .lobby-option-row .kids-option-text small{line-height:1.2}
+.mort-app .lobby-option-row :only-child{min-width:0}
+.mort-app .compact-admin{
+ display:inline-flex;justify-content:center;align-items:center;gap:7px;
+ min-height:44px;width:auto;padding:9px 13px;border:1px solid #fff0c744;
+ border-radius:14px;background:#3b2559;color:var(--cream);
+ font-size:14px;font-weight:800;white-space:nowrap;text-decoration:none;cursor:pointer
+}
+.tv-menu-group{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto;flex:none}
+.tv-menu-group .host-menu{margin-left:0}
+.tv-menu-group .host-menu>summary{min-width:44px;min-height:44px}
+.tv-display .tv-join-ticket{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(8px,2vw,30px);
+ padding:12px 20px;max-width:790px
+}
+.tv-join-copy{min-width:0}
+.tv-join-copy>strong{display:block;font-size:clamp(50px,7.8vw,114px);font-weight:1000;letter-spacing:.13em;line-height:1.06}
+.tv-join-copy p{margin-top:7px;font-size:clamp(12px,1.6vw,19px)}
+.room-qr{display:grid;place-items:center;flex:none;min-width:44px;border-radius:5px;background:#fff3dc;color:#29122f;text-decoration:none;overflow:hidden}
+.room-qr canvas{display:block;width:clamp(100px,12vw,176px);height:auto;image-rendering:pixelated}
+.room-qr canvas[hidden]{display:none}
+.room-qr:focus-visible{outline:3px solid #29122f;outline-offset:3px}
+.room-ticket .room-qr{margin:0 auto 10px}
+@media(min-width:701px){
+ .tv-display[data-lobby-owner] .tv-join-ticket{margin:14px auto;padding:10px 22px}
+ .mort-app .lobby-option-row .compact-language-picker .language-choice{min-width:83px}
+ .mort-app .lobby-option-row .language-picker-row{padding-right:12px}
+ .mort-app .lobby-option-row .kids-option{padding-inline:16px}
+}
+@media(max-width:500px){
+ .mort-app .lobby-option-row .kids-option>svg{display:none}
+ .mort-app .lobby-option-row .kids-option{gap:5px;padding-inline:6px}
+ .mort-app .lobby-option-row .kids-switch{width:62px;min-height:31px;padding:2px}
+ .mort-app .lobby-option-row .kids-switch-knob{width:22px;height:22px}
+ .mort-app .lobby-option-row .kids-switch-label{font-size:10px}
+ .mort-app .lobby-option-row .compact-language-picker .language-choice{min-width:47px;padding:5px 4px;gap:3px}
+ .mort-app .lobby-option-row .language-choice strong{font-size:12px}
+ .mort-app .lobby-option-row .language-flag{font-size:14px}
+ .tv-display .tv-join-ticket{padding:8px 10px;gap:5px}
+ .tv-join-copy>strong{font-size:clamp(36px,10vw,54px);letter-spacing:.09em}
+ .tv-join-ticket .room-qr canvas{width:96px}
+ .tv-menu-group{gap:5px}
+ .tv-menu-group .compact-admin{padding:7px 9px}
+}
+@media(max-width:360px){
+ .mort-app .lobby-option-row .kids-switch{width:49px}
+ .mort-app .lobby-option-row .kids-switch-label{display:none}
+ .mort-app .lobby-option-row .kids-option-text strong{font-size:12px}
+ .mort-app .lobby-option-row .kids-option-text small{font-size:10px}
+}
+
+.tv-display[data-phase=lobby] .tv-menu-group .host-menu>summary{display:flex;align-items:center;justify-content:center;gap:7px;width:auto;padding:9px 13px;border-radius:14px;background:#3b2559;font-size:14px;font-weight:800}
+@media(max-width:500px){.tv-display[data-phase=lobby] .tv-menu-group .host-menu>summary{padding:7px 9px;gap:4px}}
+
+.tv-display[data-phase=lobby] .tv-menu-group{grid-column:3;justify-self:end}
+@media(max-width:700px){
+ .tv-display[data-phase=lobby] .tv-menu-group{display:contents}
+ .tv-display[data-phase=lobby] .tv-menu-group .compact-admin{grid-column:1;grid-row:1;justify-self:start;min-width:44px;width:44px;padding:0}
+ .tv-display[data-phase=lobby] .tv-menu-group .host-menu{grid-column:3;grid-row:1;justify-self:end}
+ .tv-display[data-phase=lobby] .tv-menu-group .host-menu>summary{width:44px;padding:0}
+ .tv-display[data-phase=lobby] .tv-menu-group .compact-admin span,.tv-display[data-phase=lobby] .tv-menu-group .host-menu>summary span{display:none}
+}

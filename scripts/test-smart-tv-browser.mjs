@@ -1,5 +1,6 @@
 // Real browser integration, current isolated database. All external requests are blocked.
 import assert from 'node:assert/strict';
+import jsQR from 'jsqr';
 import {createServer} from 'node:http';
 import {readFile,stat,mkdir} from 'node:fs/promises';
 import path from 'node:path';
@@ -10,7 +11,7 @@ const {chromium}=await import(process.env.MORTPLASH_PLAYWRIGHT_MODULE || 'playwr
 const runtime=process.env.MORTPLASH_SERVERLESS_CHROMIUM_MODULE?(await import(process.env.MORTPLASH_SERVERLESS_CHROMIUM_MODULE)).default:null;
 const browser=await chromium.launch({executablePath:process.env.MORTPLASH_CHROMIUM||(runtime?await runtime.executablePath():undefined),headless:true,args:runtime?runtime.args.filter(a=>a!=='--single-process'):['--no-sandbox','--disable-dev-shm-usage']});
 const {db,call,host}=await createLocalDb({studio:true,current:true});
-if(process.env.MORTPLASH_KIDS_TEST==='1')await db.exec(await kidsTestMigration());
+if(process.env.MORTPLASH_KIDS_TEST==='1'){await db.exec(await kidsTestMigration());await db.exec(await readFile('backend/anticipation-762.sql','utf8'));}
 const root=path.resolve('dist/client');
 const server=createServer(async(req,res)=>{
  try{
@@ -63,6 +64,12 @@ async function context({smart=false,missing=false,hostToken='',playerToken='',ro
  c.on('page',p=>p.on('pageerror',e=>{if(!broken)errors.push(e.message)}));
  return c;
 }
+async function verifyQR(page,code){
+ const data=await page.locator('.room-qr canvas').evaluate(c=>({width:c.width,height:c.height,data:[...c.getContext('2d').getImageData(0,0,c.width,c.height).data]}));
+ const decoded=jsQR(Uint8ClampedArray.from(data.data),data.width,data.height);
+ assert.equal(decoded?.data,origin+'/play?room='+code);
+ assert.equal(await page.locator('.room-qr').getAttribute('href'),origin+'/play?room='+code);
+}
 async function healthy(page,tv){
  assert.equal(await page.locator('#mortplash-startup-failure').isVisible(),false);
  assert.equal(await page.locator('html').getAttribute('data-smart-tv')!==null,tv);
@@ -113,6 +120,14 @@ try{
   assert.equal(await options.locator('[data-sound-toggle]').getAttribute('aria-pressed'),'true');
   assert.equal(await options.locator('[data-music-toggle]').getAttribute('aria-pressed'),'true');
   await p.goto(origin+'/play');await p.locator('#room-code').waitFor();await healthy(p,false);
+  if(width===390){
+   const full=p.getByRole('button',{name:'Fullscreen',exact:true});await full.click();
+   await p.waitForFunction(()=>!!document.fullscreenElement||!!document.querySelector('.fullscreen-help'));
+   if(await p.evaluate(()=>!!document.fullscreenElement)){
+    await p.getByRole('button',{name:'Exit fullscreen'}).click();await p.waitForFunction(()=>!document.fullscreenElement);
+    console.log('PASS native fullscreen entry/exit in '+browser.version());
+   }else{await p.getByText('Fullscreen is unavailable right now.',{exact:true}).waitFor();console.log('PASS graceful native fullscreen refusal in '+browser.version());}
+  }
   if(width===1280){await p.goto(origin+'/');await p.locator('.royal-intro').waitFor();await p.getByRole('button',{name:/Skip intro/}).click();await p.locator('.main-menu').waitFor();await healthy(p,false);}
   await regular.close();
  }
@@ -126,7 +141,8 @@ try{
  await v.locator('.tv-join-ticket').waitFor();await healthy(v,true);
  assert.equal(await v.locator('.tv-join-ticket strong').textContent(),classic);
  assert.equal(await v.locator('.mode-locked').count(),0);assert.equal(await v.getByRole('radio',{name:'English',exact:true}).count(),0);assert.equal(await v.locator('.tv-question-language').textContent(),'Questions: Norwegian (Bokmål)');
- assert.equal(await v.locator('.host-menu').getByText('Admin controls').count(),0);
+ assert.equal(await v.getByRole('button',{name:'Admin controls'}).count(),0);
+ await verifyQR(v,classic);
  assert.equal(new URL(v.url()).hash,'');
  await v.reload();await v.locator('.tv-join-ticket').waitFor();
  assert.equal(new URL(v.url()).pathname,'/tv');
@@ -134,7 +150,7 @@ try{
  await viewer.close();
  // Logged-in host reopens a room and stays on the TV route, including reload.
  const own=await context({smart:true,missing:true,hostToken:owner.hostToken}),o=await own.newPage();
- await o.goto(origin+'/tv');await o.locator('.tv-join-ticket').waitFor();await healthy(o,true);
+ await o.goto(origin+'/tv');await o.locator('.tv-join-ticket').waitFor();await healthy(o,true);await verifyQR(o,classic);
  assert.equal(new URL(o.url()).pathname,'/tv');assert.equal(new URL(o.url()).searchParams.get('room'),classic);
  await o.reload();await o.locator('.tv-join-ticket').waitFor();
  const lang=o.getByRole('radio',{name:'Norwegian (Bokmål)',exact:true}),english=o.getByRole('radio',{name:'English',exact:true});
@@ -144,14 +160,13 @@ try{
  await lang.click();await o.waitForFunction(()=>document.querySelector('input[name="tv-question-language"][value="nb"]')?.checked===true);
  await o.reload();await o.locator('.tv-join-ticket').waitFor();await lang.waitFor();assert.equal(await lang.isChecked(),true);
  assert.equal(await o.locator('.quiz-game-options button').count(),3);
- assert.equal(await o.locator('.word-hub-toggle').count(),0);await o.screenshot({path:'qa/owner-classic-lobby-761.png'});
+ assert.equal(await o.locator('.word-hub-toggle').count(),0);await o.screenshot({path:'qa/owner-classic-lobby-762.png'});
  if(process.env.MORTPLASH_KIDS_TEST==='1'){
-  const kids=o.getByRole('switch',{name:'Kids mode'});await kids.waitFor();assert.equal(await kids.isChecked(),false);
-  await kids.click();await o.waitForFunction(()=>document.querySelector('input[aria-label="Kids mode"]')?.checked===true);
-  await o.reload();await o.locator('.tv-join-ticket').waitFor();assert.equal(await o.getByRole('switch',{name:'Kids mode'}).isChecked(),true);
+  const kids=o.getByRole('switch',{name:'Family Friendly'});await kids.waitFor();assert.equal(await kids.isChecked(),false);
+  await kids.click();await o.waitForFunction(()=>document.querySelector('input[aria-label="Family Friendly"]')?.checked===true);
+  await o.reload();await o.locator('.tv-join-ticket').waitFor();assert.equal(await o.getByRole('switch',{name:'Family Friendly'}).isChecked(),true);
   assert.equal((await db.query('select kids_mode from mortplash_private.rooms where code=$1',[classic])).rows[0].kids_mode,true);
  }
- await o.locator('.host-menu summary').click();
  await o.getByRole('button',{name:'Admin controls',exact:true}).click();
  await o.locator('dialog[open] .admin-tabs').waitFor();
  await o.getByText('98.8% remaining',{exact:true}).waitFor();
@@ -172,18 +187,26 @@ try{
  const guest=await host('SmartTvFixture');const g=await context({smart:true,hostToken:guest.hostToken}),gp=await g.newPage();
  await gp.goto(origin+'/tv');await gp.locator('[data-mode="classic"]').waitFor();
  assert.equal(await gp.locator('[data-mode="classic"]').isDisabled(),true);assert.equal(await gp.locator('.quiz-game-options button').count(),3);assert.equal(await gp.locator('.word-hub-toggle').count(),0);
- if(process.env.MORTPLASH_KIDS_TEST==='1') {const kids=gp.getByRole('switch',{name:'Kids mode'});await kids.waitFor();assert.equal(await kids.isChecked(),false);await kids.click();await gp.waitForFunction(()=>document.querySelector('input[aria-label="Kids mode"]')?.checked===true);await kids.click();await gp.waitForFunction(()=>document.querySelector('input[aria-label="Kids mode"]')?.checked===false);}
+ if(process.env.MORTPLASH_KIDS_TEST==='1') {const kids=gp.getByRole('switch',{name:'Family Friendly'});await kids.waitFor();assert.equal(await kids.isChecked(),false);await kids.click();await gp.waitForFunction(()=>document.querySelector('input[aria-label="Family Friendly"]')?.checked===true);await kids.click();await gp.waitForFunction(()=>document.querySelector('input[aria-label="Family Friendly"]')?.checked===false);}
 
  const quiz=ok(await call({action:'create',gameMode:'quiz',questionLanguage:'en',botCount:4},guest)).code;
  ok(await call({action:'join',code:quiz,nickname:'QuizTVFixture',avatarId:1}));
  const qs=ok(await call({action:'screen_link',code:quiz},guest));
+ const scanner=await context({width:390,height:844}),scan=await scanner.newPage();
+ await scan.addInitScript(()=>{Object.defineProperty(Document.prototype,'fullscreenEnabled',{configurable:true,get:()=>false});Object.defineProperty(Document.prototype,'webkitFullscreenEnabled',{configurable:true,get:()=>false});});
+ await scan.goto(origin+'/play?room='+quiz);await scan.locator('#room-code').waitFor();assert.equal(await scan.locator('#room-code').inputValue(),quiz);await scan.getByRole('button',{name:'Fullscreen help'}).click();await scan.getByText('Fullscreen is unavailable in this browser.',{exact:true}).waitFor();await scanner.close();
  for(const [width,height] of [[320,568],[390,844],[430,932],[1280,720]]){
   const sized=await context({hostToken:guest.hostToken,width,height}),sp=await sized.newPage();
   await sp.goto(origin+'/host?room='+quiz+'#'+qs.screenToken);await sp.locator('.tv-join-ticket').waitFor();await sp.getByRole('radio',{name:'English',exact:true}).waitFor();await healthy(sp,false);
   const tiles=await sp.locator('.quiz-game-options button').count();assert.equal(tiles,3);
+  for(const control of [sp.locator('.compact-admin'),sp.locator('.host-menu summary')]){
+   const b=await control.boundingBox();assert.ok(b&&b.x>=0&&b.x+b.width<=width+1&&b.height>=44,JSON.stringify({width,b}));
+  }
+  await verifyQR(sp,quiz);
+  const langBox=await sp.locator('.compact-language-picker').boundingBox(),familyBox=await sp.locator('.kids-option').boundingBox();assert.ok(langBox.x+langBox.width<=familyBox.x+2 && Math.abs(langBox.y-familyBox.y)<3,JSON.stringify({width,langBox,familyBox}));
   const row=await sp.locator('.lobby-option-row').boundingBox();assert.ok(row&&row.x>=0&&row.x+row.width<=width+1,JSON.stringify({width,row}));
-  for(const input of [sp.getByRole('radio',{name:'English',exact:true}),sp.getByRole('switch',{name:'Kids mode'})]) {const b=await input.boundingBox();assert.ok(b&&b.width>=44&&b.height>=44,JSON.stringify({width,b}));}
-  await sp.screenshot({path:'qa/lobby-761-'+width+'.png'});await sized.close();
+  for(const input of [sp.getByRole('radio',{name:'English',exact:true}),sp.getByRole('switch',{name:'Family Friendly'})]) {const b=await input.boundingBox();assert.ok(b&&b.width>=44&&b.height>=44,JSON.stringify({width,b}));}
+  await sp.screenshot({path:'qa/lobby-762-'+width+'.png'});await sized.close();
  }
 
  await gp.goto(origin+'/tv?room='+quiz+'#'+qs.screenToken);await gp.locator('.tv-join-ticket').waitFor();await healthy(gp,true);
@@ -196,6 +219,36 @@ try{
  ok(await call({action:'state',code:quiz},guest));
  await gp.reload();await gp.locator('main[data-game-mode="quiz"]:not([data-phase="loading"])').waitFor();await healthy(gp,true);
  assert.equal(new URL(gp.url()).pathname,'/tv');await g.close();
+
+ // Join from a fresh page, then exercise a real server-authoritative ready window.
+ if(process.env.MORTPLASH_KIDS_TEST==='1'){
+  const readyHost=await host('ReadyFixture'),readyCode=ok(await call({action:'create',gameMode:'quiz',presentationVersion:1,quizMods:[],botCount:2},readyHost)).code;
+  const readyPlayer=ok(await call({action:'join',code:readyCode,nickname:'Ready Player'}));
+  const readyScreen=ok(await call({action:'screen_link',code:readyCode},readyHost));
+  const pc=await context({playerToken:readyPlayer.token,room:readyCode,width:390,height:844}),pp=await pc.newPage();
+  const tc=await context({smart:true,width:1920,height:1080}),tp=await tc.newPage();
+  await pp.goto(origin+'/play?room='+readyCode);await pp.locator('.my-avatar-card').waitFor();
+  await tp.goto(origin+'/tv?room='+readyCode+'#'+readyScreen.screenToken);await tp.locator('.tv-join-ticket').waitFor();
+  ok(await call({action:'start',code:readyCode},readyHost));
+  await db.query('update mortplash_private.rooms set deadline=0 where code=$1',[readyCode]);
+  const current=ok(await call({action:'state',code:readyCode},readyHost));
+  assert.equal(current.room.deadline-current.room.opensAt,20000);
+  // Set both clocks together for a deterministic page-load/reconnect test.
+  let unlock=Date.now()+15000;
+  await db.query('update mortplash_private.rooms set action_open_at=$2,deadline=$2::bigint+20000 where code=$1',[readyCode,unlock]);
+  await Promise.all([pp.reload(),tp.reload()]);await Promise.all([pp.locator('.get-ready').waitFor(),tp.locator('.get-ready-compact').waitFor()]);
+  assert.equal(await pp.locator('.quiz-option').count(),0);assert.ok(await tp.locator('.quiz-prompt h2').isVisible());
+  const early=await call({action:'quiz_answer',code:readyCode,ordinal:1,choice:0},{token:readyPlayer.token});assert.equal(early.status,409);
+  await pp.screenshot({path:'qa/anticipation-762.png',animations:'disabled'});
+  unlock=Date.now()+4000;
+  await db.query('update mortplash_private.rooms set action_open_at=$2,deadline=$2::bigint+20000 where code=$1',[readyCode,unlock]);
+  await pp.reload();await pp.locator('.quiz-option').first().waitFor({timeout:9000});
+  assert.ok(Date.now()>=unlock-100);assert.ok(Date.now()-unlock<3000,'player countdown restarted on reload');
+  assert.equal(await pp.locator('.get-ready').count(),0);assert.ok(await pp.locator('.quiz-option').first().isEnabled());
+  assert.ok(Number(await pp.locator('.mobile-countdown b').textContent())>=18);
+  await pp.locator('.quiz-option').first().click();await pp.getByText('Answer locked in',{exact:true}).waitFor();
+  await pc.close();await tc.close();
+ }
  // The bare HTML explains a failed script load without relying on React.
  const bad=await context({broken:true,smart:true}),b=await bad.newPage();
  await b.goto(origin+'/tv');await b.locator('#mortplash-startup-failure').waitFor({state:'visible',timeout:15000});

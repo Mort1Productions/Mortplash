@@ -1,0 +1,35 @@
+/* A brief, locally rendered gameshow beat. No loading indicator or network polling. */
+.get-ready{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ position:relative;isolation:isolate;gap:15px;min-height:min(49vh,420px);
+ width:100%;padding:25px 12px;color:#fff0c7;text-align:center;
+}
+.get-ready::before{
+ content:'';pointer-events:none;position:absolute;z-index:-1;
+ width:min(84%,300px);aspect-ratio:1;top:50%;left:50%;transform:translate(-50%,-55%);
+ border-radius:50%;
+ background:radial-gradient(circle,#e9a9ff45 0%,#c16cff22 35%,transparent 69%),
+ repeating-conic-gradient(from 8deg,#ffdf9030 0deg 4deg,transparent 4deg 25deg);
+ mask-image:radial-gradient(circle,transparent 25%,#000 35%,transparent 72%);
+}
+.get-ready-clock{
+ position:relative;display:grid;place-items:center;width:clamp(146px,45vw,218px);
+ aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 25%,#653785,#28173d 67%);
+ box-shadow:0 0 38px #cc8dff45,0 8px 0 #160e2d90,inset 0 0 0 3px #f9cc8545;
+}
+.get-ready-clock svg{width:100%;height:100%;position:absolute;inset:0;fill:none;stroke-width:6;stroke-linecap:round}
+.get-ready-track{stroke:#81629b88}
+.get-ready-ring{stroke:#ffda72;filter:drop-shadow(0 0 4px #fac46070)}
+.get-ready-clock b{font-size:clamp(82px,25vw,134px);font-weight:1000;line-height:1;text-shadow:0 5px 0 #814b2a,0 0 18px #ffd37c63;animation:ready-pop .22s ease-out both}
+.get-ready>strong{font-size:clamp(22px,5vw,37px);font-weight:1000;letter-spacing:.08em;text-shadow:0 4px 0 #1d112e}
+.get-ready-compact{width:auto;min-height:0;padding:0;flex-direction:row;gap:8px}
+.get-ready-compact::before{display:none}
+.get-ready-compact .get-ready-clock{width:44px;flex:none;box-shadow:none}
+.get-ready-compact .get-ready-clock b{font-size:25px;text-shadow:0 2px 0 #814b2a}
+.get-ready-compact>strong{font-size:11px;letter-spacing:.03em;white-space:nowrap}
+@keyframes ready-pop{from{transform:scale(.84);opacity:.5}to{transform:scale(1);opacity:1}}
+@media(max-width:700px){.get-ready-compact>strong{display:none}}
+@media(prefers-reduced-motion:reduce){.get-ready-clock b{animation:none}}
+html[data-motion-paused] .get-ready-clock b{animation:none}
+.mort-app[data-anticipation-open] .quiz-options,.mort-app[data-anticipation-open] .quiz-wager-controls,.mort-app[data-anticipation-open] .quiz-guess-form,.mort-app[data-anticipation-open] .party-writing,.mort-app[data-anticipation-open] .answer-options{animation:ready-enter .22s ease-out both}
+@keyframes ready-enter{from{opacity:.5;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
