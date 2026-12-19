@@ -1,11 +1,17 @@
 # Changelog
 
-## 7.6.0-preview.3 – candidate (not deployed)
+## 7.6.1 – 2026-12-19
+
+- Restore plain numeric version names for production. Reserve preview suffixes for unpublished tests.
+- Keep large Classic, Quiz and mystery cards. Compact bilingual question-language selectors and polished native accessible Kids switch on host/TV, with ownership enforcement and persistent room preferences. Group local sound, music and display controls under Options. Remove the Words shortcut from host menus; retain private admin word bank and all existing data.
+- Sound and music default on; distinguish browser-locked audio from explicit mute and remember separate music preferences without overriding the master mute. Preserve player silence, cue timing, media controller and all game rules. No database changes.
+
+## 7.6.0-preview.3 – 2026-12-19
 
 - Add a per-device Automatic / Standard / Smart TV display setting while retaining the normal URL and /tv shortcut.
 - Add optional, server-authoritative Kids mode, off by default, with 86 original bilingual Classic prompts and 69 Quiz questions, isolated theme/word/bot pools, child-friendly time limits, safe minigame rotation, and basic server-side nickname/answer filtering. Normal mode content, scoring, permission rules and global records remain unchanged.
 - Fix Cloudflare analytics query timestamp types and older-browser request timeouts; distinguish setup, account/permission and query errors without fabricating usage. Runtime analytics credentials still require verification.
-- Isolated current-schema and observed live-function migration rehearsals, full Kids Classic (both languages), Quiz modifier flows (both languages plus standard), TypeScript, content-expansion, build and room-sync checks passed; see docs/kids-mode-761.md. No production changes without Deploy.
+- Isolated current-schema and observed live-function migration rehearsals, full Kids Classic (both languages), Quiz modifier flows (both languages plus standard), TypeScript, content-expansion, build and room-sync checks passed; see docs/kids-mode-761.md. Published to production on 2026-12-19; reviewed Kids seed remains private.
 
 ## 7.6.0-preview.2 – 2026-12-18
 

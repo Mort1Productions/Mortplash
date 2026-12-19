@@ -25,3 +25,59 @@ html[data-smart-tv] :is(button,a,input,select,textarea,summary,[tabindex]):focus
 .kids-option input{width:22px;height:22px;accent-color:#54dbad;flex:none}
 .kids-status{color:#d5ffed;font-weight:700}
 .tv-display .kids-option{width:min(100%,410px);margin:8px auto}
+
+/* Lobby controls share one compact, tactile gameshow treatment, not the game-mode cards. */
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap;clip-path:inset(50%);border:0;padding:0}
+.lobby-option-row{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start;margin:12px 0}
+.tv-display .lobby-option-row{max-width:760px;margin:12px auto;grid-template-columns:repeat(2,minmax(0,1fr))}
+.compact-language-picker,.kids-option{position:relative;min-width:0;margin:0;border:1px solid #fff0c740;border-radius:13px;background:linear-gradient(145deg,#3b2559,#211630);color:var(--cream)}
+.compact-language-picker>div.language-picker-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px}
+.language-picker-label{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:800}
+.language-segments{display:inline-flex;gap:3px;align-items:center;min-width:0;padding:3px;border:1px solid #ffffff18;border-radius:11px;background:#140d2280}
+.compact-language-picker .language-choice{min-height:46px;min-width:62px;padding:7px 10px;gap:6px;border:1px solid transparent;border-radius:8px;background:transparent;color:#dfd0ee;box-shadow:none}
+.compact-language-picker .language-choice strong{font-size:14px;white-space:nowrap}
+.compact-language-picker .language-choice-selected{color:#29122f;background:linear-gradient(135deg,#ffe194,#f5b33b);border-color:#ffe1a2;box-shadow:0 2px 0 #93612c}
+.language-flag{font-size:17px;line-height:1}
+.compact-language-picker .language-choice input:focus-visible{outline:none}
+.compact-language-picker .language-choice:has(input:focus-visible){outline:3px solid var(--mint);outline-offset:2px}
+.kids-option{min-height:58px;padding:8px 11px;gap:8px}
+.kids-option .kids-option-text{flex:1;min-width:0}
+.kids-option .kids-option-text strong{font-size:14px}
+.kids-option small{margin-top:3px;font-size:11px;line-height:1.2}
+.kids-option input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.kids-switch{display:flex!important;flex:0 0 auto!important;align-items:center;justify-content:flex-start;position:relative;width:80px;min-height:36px;border:1px solid #9a83b1;border-radius:20px;padding:3px;background:#221831;color:#dfcdea;pointer-events:none}
+.kids-switch-knob{display:block;flex:none;width:28px;height:28px;border-radius:50%;background:#c6b2d7;box-shadow:0 1px 3px #0007}
+.kids-switch-label{font-weight:850;font-size:11px;line-height:1;flex:1;text-align:center}
+.kids-option input:checked+.kids-switch{flex-direction:row-reverse;background:#205a4e;border-color:#72dab5;color:#d7ffeb}
+.kids-option input:checked+.kids-switch .kids-switch-knob{background:#c3ffe2}
+.kids-option input:focus-visible+.kids-switch{outline:3px solid var(--mint);outline-offset:3px}
+.kids-option input:disabled+.kids-switch{opacity:.5}
+.tv-display .kids-option{width:100%;margin:0}
+.device-menu{position:relative;z-index:12;max-width:100%}
+.device-menu>summary{display:flex;align-items:center;gap:7px;list-style:none;border:1px solid #fff0c744;border-radius:14px;padding:10px 14px;min-height:44px;background:#3b2559;cursor:pointer;font-weight:800}
+.device-menu>summary::-webkit-details-marker{display:none}
+.device-menu>summary:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.device-menu-panel{position:absolute;top:calc(100% + 6px);left:0;display:grid;gap:8px;width:min(300px,calc(100vw - 36px));padding:12px;background:#251637;border:1px solid #fff0c744;border-radius:14px;box-shadow:0 10px 30px #0007}
+.device-settings{display:grid;gap:8px;width:100%}
+.device-menu-panel .sound-control,.device-settings .sound-control{min-height:44px;font-size:13px;justify-content:flex-start;width:100%;white-space:normal}
+.device-menu-panel .display-mode-option,.device-settings .display-mode-option{justify-content:space-between;gap:6px}
+.device-menu-panel .display-mode-option select,.device-settings .display-mode-option select{min-height:44px}
+.sound-control[data-audio-state="ready"]{color:#ffdb8c;border-color:#ffc95b66}
+.sound-control[data-audio-state="muted"]{color:#cbb9de}
+@media(min-width:1000px){.lobby-settings .lobby-option-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.tv-display .lobby-option-row{grid-template-columns:minmax(0,1fr);max-width:410px}.compact-language-picker .language-choice{min-width:58px;padding-inline:7px}.device-menu-panel{left:50%;transform:translateX(-50%)}}
+@media(max-width:360px){.language-picker-label{gap:4px;font-size:13px}.language-segments{padding:2px}.compact-language-picker .language-choice{min-width:51px;font-size:13px;gap:4px;padding-inline:6px}.language-flag{font-size:15px}.kids-option{padding-inline:9px}}
+.tv-display .lobby-option-row{align-items:stretch}
+.tv-display .lobby-option-row .compact-language-picker{display:flex;align-items:center}
+.tv-display .lobby-option-row .language-picker-row{width:100%}
+/* Preserve the full-size mode cards; reclaim space from decorative spacing instead. */
+@media(min-width:701px){
+ .tv-display[data-lobby-owner] .tv-status{margin-bottom:15px}
+ .tv-display[data-lobby-owner] .tv-join-ticket{margin:18px auto;padding:18px 25px}
+ .tv-display[data-lobby-owner] .tv-join-ticket>strong{font-size:clamp(78px,8vw,114px)}
+ .tv-display[data-lobby-owner] .tv-player-list{margin:18px auto 20px}
+ .tv-display[data-lobby-owner] .quiz-modifiers{margin-top:6px;margin-bottom:6px}
+}
+@supports not selector(:has(*)){
+ .compact-language-picker .language-choice:focus-within{outline:3px solid var(--mint);outline-offset:2px}
+}

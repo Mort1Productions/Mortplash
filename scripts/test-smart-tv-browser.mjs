@@ -77,16 +77,41 @@ try{
  await page.keyboard.press('ArrowDown');assert.ok(await page.evaluate(()=>document.activeElement!==document.body));
  await page.locator('#host-name').focus();await page.keyboard.press('ArrowRight');assert.equal(await page.evaluate(()=>document.activeElement.id),'host-name');
  await page.screenshot({path:'qa/smart-tv-login.png'});
- await page.getByLabel('Display mode').selectOption('standard');await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-smart-tv'));await healthy(page,false);
- await page.reload();await page.getByRole('heading',{name:'Host login'}).waitFor();await healthy(page,false);assert.equal(await page.getByLabel('Display mode').inputValue(),'standard');
+ await page.getByLabel('Device options').click();await page.getByLabel('Display mode').selectOption('standard');await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-smart-tv'));await healthy(page,false);
+ await page.reload();await page.getByRole('heading',{name:'Host login'}).waitFor();await healthy(page,false);await page.getByLabel('Device options').click();assert.equal(await page.getByLabel('Display mode').inputValue(),'standard');
  await page.getByLabel('Display mode').selectOption('tv');await page.waitForFunction(()=>document.documentElement.hasAttribute('data-smart-tv'));await page.getByLabel('Display mode').selectOption('auto');
  await page.goto(origin+'/');await page.locator('.main-menu').waitFor();await healthy(page,true);
  assert.equal(await page.locator('.royal-intro').count(),0);
  await c.close();
+ // Actual browser UI: default on, unlocked by the settings click, mute survives reload,
+ // and changing the music preference does not clear the master mute.
+ const audioCtx=await context({width:390,height:844}),audioPage=await audioCtx.newPage();
+ await audioPage.goto(origin+'/host');await audioPage.getByRole('heading',{name:'Host login'}).waitFor();
+ await audioPage.getByLabel('Device options').click();
+ const master=audioPage.locator('[data-sound-toggle]'),music=audioPage.locator('[data-music-toggle]');
+ assert.equal(await master.getAttribute('aria-pressed'),'true');assert.equal(await music.getAttribute('aria-pressed'),'true');
+ if(await master.getAttribute('data-audio-state')==='ready')await master.click();
+ await audioPage.waitForFunction(()=>document.querySelector('[data-sound-toggle]')?.dataset.audioState==='on');
+ await master.click();assert.equal(await master.getAttribute('data-audio-state'),'muted');
+ await music.click();assert.equal(await music.getAttribute('aria-pressed'),'false');
+ await music.click();assert.equal(await music.getAttribute('aria-pressed'),'true');
+ assert.equal(await master.getAttribute('data-audio-state'),'muted');
+ await audioPage.reload();await audioPage.getByRole('heading',{name:'Host login'}).waitFor();await audioPage.getByLabel('Device options').click();
+ assert.equal(await master.getAttribute('aria-pressed'),'false');assert.equal(await master.getAttribute('data-audio-state'),'muted');
+ assert.equal(await music.getAttribute('aria-pressed'),'true');
+ await audioPage.goto(origin+'/play');await audioPage.locator('#room-code').waitFor();assert.equal(await audioPage.locator('[data-sound-toggle]').count(),0);
+ await audioCtx.close();
  // Existing PC/phone routes continue to work and do not activate TV mode.
  for(const [width,height] of [[320,568],[390,844],[430,932],[1280,720],[1920,1080]]){
   const regular=await context({width,height}),p=await regular.newPage();
   await p.goto(origin+'/host');await p.getByRole('heading',{name:'Host login'}).waitFor();await healthy(p,false);
+  // The settings panel contains the same preferences without a Words shortcut.
+  await p.getByLabel('Device options').click();
+  const options=p.locator('.device-menu-panel');
+  const box=await options.boundingBox();assert.ok(box&&box.x>=0&&box.x+box.width<=width+1,JSON.stringify({width,box}));
+  assert.equal(await p.locator('.word-hub-toggle').count(),0);
+  assert.equal(await options.locator('[data-sound-toggle]').getAttribute('aria-pressed'),'true');
+  assert.equal(await options.locator('[data-music-toggle]').getAttribute('aria-pressed'),'true');
   await p.goto(origin+'/play');await p.locator('#room-code').waitFor();await healthy(p,false);
   if(width===1280){await p.goto(origin+'/');await p.locator('.royal-intro').waitFor();await p.getByRole('button',{name:/Skip intro/}).click();await p.locator('.main-menu').waitFor();await healthy(p,false);}
   await regular.close();
@@ -100,7 +125,7 @@ try{
  await v.goto(origin+'/tv?room='+classic+'#'+screen.screenToken);
  await v.locator('.tv-join-ticket').waitFor();await healthy(v,true);
  assert.equal(await v.locator('.tv-join-ticket strong').textContent(),classic);
- assert.equal(await v.locator('.mode-locked').count(),0);
+ assert.equal(await v.locator('.mode-locked').count(),0);assert.equal(await v.getByRole('radio',{name:'English',exact:true}).count(),0);assert.equal(await v.locator('.tv-question-language').textContent(),'Questions: Norwegian (Bokmål)');
  assert.equal(await v.locator('.host-menu').getByText('Admin controls').count(),0);
  assert.equal(new URL(v.url()).hash,'');
  await v.reload();await v.locator('.tv-join-ticket').waitFor();
@@ -112,6 +137,14 @@ try{
  await o.goto(origin+'/tv');await o.locator('.tv-join-ticket').waitFor();await healthy(o,true);
  assert.equal(new URL(o.url()).pathname,'/tv');assert.equal(new URL(o.url()).searchParams.get('room'),classic);
  await o.reload();await o.locator('.tv-join-ticket').waitFor();
+ const lang=o.getByRole('radio',{name:'Norwegian (Bokmål)',exact:true}),english=o.getByRole('radio',{name:'English',exact:true});
+ await lang.waitFor();assert.equal(await lang.isChecked(),true);
+ await english.click();await o.waitForFunction(()=>document.querySelector('input[name="tv-question-language"][value="en"]')?.checked===true);
+ assert.equal((await db.query('select question_language from mortplash_private.rooms where code=$1',[classic])).rows[0].question_language,'en');
+ await lang.click();await o.waitForFunction(()=>document.querySelector('input[name="tv-question-language"][value="nb"]')?.checked===true);
+ await o.reload();await o.locator('.tv-join-ticket').waitFor();await lang.waitFor();assert.equal(await lang.isChecked(),true);
+ assert.equal(await o.locator('.quiz-game-options button').count(),3);
+ assert.equal(await o.locator('.word-hub-toggle').count(),0);await o.screenshot({path:'qa/owner-classic-lobby-761.png'});
  if(process.env.MORTPLASH_KIDS_TEST==='1'){
   const kids=o.getByRole('switch',{name:'Kids mode'});await kids.waitFor();assert.equal(await kids.isChecked(),false);
   await kids.click();await o.waitForFunction(()=>document.querySelector('input[aria-label="Kids mode"]')?.checked===true);
@@ -138,14 +171,25 @@ try{
  // Restricted host sees only Quiz; its actual TV room remains both accessible and English.
  const guest=await host('SmartTvFixture');const g=await context({smart:true,hostToken:guest.hostToken}),gp=await g.newPage();
  await gp.goto(origin+'/tv');await gp.locator('[data-mode="classic"]').waitFor();
- assert.equal(await gp.locator('[data-mode="classic"]').isDisabled(),true);
- if(process.env.MORTPLASH_KIDS_TEST==='1') {const kids=gp.getByRole('switch',{name:'Kids mode'});await kids.waitFor();assert.equal(await kids.isChecked(),false);await kids.check();await kids.uncheck();}
+ assert.equal(await gp.locator('[data-mode="classic"]').isDisabled(),true);assert.equal(await gp.locator('.quiz-game-options button').count(),3);assert.equal(await gp.locator('.word-hub-toggle').count(),0);
+ if(process.env.MORTPLASH_KIDS_TEST==='1') {const kids=gp.getByRole('switch',{name:'Kids mode'});await kids.waitFor();assert.equal(await kids.isChecked(),false);await kids.click();await gp.waitForFunction(()=>document.querySelector('input[aria-label="Kids mode"]')?.checked===true);await kids.click();await gp.waitForFunction(()=>document.querySelector('input[aria-label="Kids mode"]')?.checked===false);}
 
  const quiz=ok(await call({action:'create',gameMode:'quiz',questionLanguage:'en',botCount:4},guest)).code;
  ok(await call({action:'join',code:quiz,nickname:'QuizTVFixture',avatarId:1}));
  const qs=ok(await call({action:'screen_link',code:quiz},guest));
+ for(const [width,height] of [[320,568],[390,844],[430,932],[1280,720]]){
+  const sized=await context({hostToken:guest.hostToken,width,height}),sp=await sized.newPage();
+  await sp.goto(origin+'/host?room='+quiz+'#'+qs.screenToken);await sp.locator('.tv-join-ticket').waitFor();await sp.getByRole('radio',{name:'English',exact:true}).waitFor();await healthy(sp,false);
+  const tiles=await sp.locator('.quiz-game-options button').count();assert.equal(tiles,3);
+  const row=await sp.locator('.lobby-option-row').boundingBox();assert.ok(row&&row.x>=0&&row.x+row.width<=width+1,JSON.stringify({width,row}));
+  for(const input of [sp.getByRole('radio',{name:'English',exact:true}),sp.getByRole('switch',{name:'Kids mode'})]) {const b=await input.boundingBox();assert.ok(b&&b.width>=44&&b.height>=44,JSON.stringify({width,b}));}
+  await sp.screenshot({path:'qa/lobby-761-'+width+'.png'});await sized.close();
+ }
+
  await gp.goto(origin+'/tv?room='+quiz+'#'+qs.screenToken);await gp.locator('.tv-join-ticket').waitFor();await healthy(gp,true);
  await gp.screenshot({path:'qa/smart-tv-quiz-lobby.png'});
+ const tvEnglish=gp.getByRole('radio',{name:'English',exact:true});await tvEnglish.waitFor();assert.equal(await tvEnglish.isChecked(),true);
+ const startBox=await gp.getByRole('button',{name:'Start game',exact:true}).boundingBox();assert.ok(startBox&&startBox.y+startBox.height<=1081,JSON.stringify(startBox));
  await gp.getByRole('button',{name:'Start game',exact:true}).click();
  await gp.waitForFunction(()=>document.querySelector('main')?.dataset.phase!=='lobby'&&document.querySelector('main')?.dataset.phase!=='loading');
  await db.query('update mortplash_private.rooms set deadline=0 where code=$1',[quiz]);

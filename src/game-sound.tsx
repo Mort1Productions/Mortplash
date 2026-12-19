@@ -64,10 +64,10 @@ export function useGameSound(state: State | null,{tv=false,compact=false,rewardV
     if (!value) {stopShowCue(context.current);announcer.current?.stop();setShowMusic(null);suspendTimer.current=setTimeout(()=>{void context.current?.suspend().catch(()=>{});},500);}
   }
   async function toggleMusic(){
-    const value=musicFailed||!musicEnabled||!enabled;
+    const value=(enabled&&musicFailed&&musicEnabled)||!musicEnabled;
     setMusicChoice(value?'on':'off');setMusicFailed(false);setRetry(n=>n+1);
     try{localStorage.setItem(musicKey,value?'on':'off');}catch{}
-    if(value){setEnabled(true);void arm();applyMusic();retryLobbyMusic(true);try{localStorage.setItem('mortplash-sound','on');}catch{}}
+    if(value&&enabled){void arm();applyMusic();retryLobbyMusic(true);}
   }
   useEffect(()=>{const update=()=>setVisible(!document.hidden);document.addEventListener('visibilitychange',update);return()=>document.removeEventListener('visibilitychange',update);},[]);
   const phase=state?.room.phase;
@@ -203,6 +203,14 @@ function AudioDiagnostics(){
  return <details style={{maxWidth:280,fontSize:11,overflowWrap:'anywhere',textAlign:'left'}}><summary>Audio diagnostics</summary><pre style={{whiteSpace:'pre-wrap'}}>{JSON.stringify({...info,context:getShowAudioContext()?.state??'not unlocked'},null,2)}</pre><button type="button" onClick={()=>{unlockShowAudio();retryLobbyMusic(true);}}>Retry audio</button></details>;
 }
 export function SoundControl({ sound }: { sound: ReturnType<typeof useGameSound> }) {
-  const {t}=useLocale();
-  return <><button type="button" data-sound-toggle className="sound-control" onClick={sound.toggle} disabled={sound.unavailable} aria-pressed={sound.enabled && sound.armed} aria-label={sound.enabled && sound.armed ? t('Slå av lyd','Mute game sounds') : t('Slå på lyd','Enable game sounds')}>{sound.enabled && sound.armed ? <Volume2 size={17}/> : <VolumeX size={17}/>}<span>{sound.unavailable ? t('Lyd er utilgjengelig','Sound unavailable') : sound.enabled && sound.armed ? t('Lyd på','Sound on') : t('Slå på lyd','Enable sound')}</span></button><button type="button" data-music-toggle className="sound-control music-control" disabled={sound.unavailable} onClick={sound.toggleMusic} aria-pressed={sound.musicEnabled&&sound.enabled&&sound.armed&&!sound.musicFailed} aria-label={sound.musicFailed?t('Prøv musikken igjen','Retry music'):sound.musicEnabled&&sound.enabled&&sound.armed?t('Slå av musikk','Mute music'):t('Slå på musikk','Enable music')} title={t('Musikk på denne enheten','Music on this device')}>{sound.musicEnabled&&!sound.musicFailed?<Music2 size={16}/>:<Music4 size={16}/>}<span>{sound.musicFailed?t('Prøv musikk igjen','Retry music'):sound.musicEnabled?t('Musikk','Music'):t('Musikk av','Music off')}</span></button>{new URLSearchParams(location.search).get('audioDebug')==='1'&&<AudioDiagnostics/>}</>;
+  const ready=sound.enabled&&!sound.armed&&!sound.unavailable;
+  const active=sound.enabled&&sound.armed;
+  const soundState=sound.unavailable?'unavailable':active?'on':ready?'ready':'muted';
+  const soundLabel=sound.unavailable?'Sound unavailable':active?'Sound on':ready?'Sound ready':'Sound off';
+  const musicLabel=!sound.musicEnabled?'Music off':!sound.enabled?'Music on (muted)':ready?'Music ready':sound.musicFailed?'Retry music':'Music on';
+  return <>
+    <button type="button" data-sound-toggle data-audio-state={soundState} className="sound-control" onClick={sound.toggle} disabled={sound.unavailable} aria-pressed={sound.enabled} aria-label={active?'Mute game sounds':'Enable game sounds'} title={ready?'Sound is enabled. Audio starts on your first interaction; press to unlock now.':soundLabel}>{sound.enabled?<Volume2 size={17}/>:<VolumeX size={17}/>}<span>{soundLabel}</span></button>
+    <button type="button" data-music-toggle className="sound-control music-control" data-audio-state={ready&&sound.musicEnabled?'ready':!sound.musicEnabled||!sound.enabled?'muted':undefined} disabled={sound.unavailable} onClick={sound.toggleMusic} aria-pressed={sound.musicEnabled} aria-label={sound.musicFailed&&sound.enabled&&sound.musicEnabled?'Retry music':sound.musicEnabled?'Mute music':'Enable music'} title="Music on this device">{sound.musicEnabled?<Music2 size={16}/>:<Music4 size={16}/>}<span>{musicLabel}</span></button>
+    {new URLSearchParams(location.search).get('audioDebug')==='1'&&<AudioDiagnostics/>}
+  </>;
 }
