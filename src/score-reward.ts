@@ -1,6 +1,6 @@
 import {coinCount,coinArrival,coinNoise} from './mortcoin-timing';
 // One reward sequence per presentation, never one per scoreboard row.
-export function playScoreReward(audio:AudioContext,startedAt:number,duration:number,points=750,level=1,compact=false):()=>void {
+export function playScoreReward(audio:AudioContext,startedAt:number,duration:number,points=750,level=1,compact=false,steps=coinCount(points)):()=>void {
  const elapsed=Date.now()-startedAt;
  if(elapsed>=duration||audio.state!=='running')return ()=>{};
  const origin=audio.currentTime-elapsed/1000;
@@ -22,7 +22,7 @@ export function playScoreReward(audio:AudioContext,startedAt:number,duration:num
  note(95,.025,.35,.28,'sine',42);
  (points>=500?[196,247,294,392]:[196,294]).forEach(f=>note(f,.035,.24,.065,compact?'triangle':'sawtooth'));
  const scale=[0,2,4,7,9,12,14,16,19,21,24];
- const count=coinCount(points);
+ const count=steps;
  for(let i=0;i<count;i++){
   const t=coinArrival(i,count)*seconds;
   const f=261.63*Math.pow(2,scale[Math.floor(i*scale.length/count)]/12)*(0.94+coinNoise(i,count,6)*.12);

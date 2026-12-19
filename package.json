@@ -1,6 +1,6 @@
 {
   "name": "mortplash-direct-upload",
-  "version": "7.9.0",
+  "version": "7.9.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -32,6 +32,7 @@
     "test:quiz": "node scripts/test-quiz-ui.mjs",
     "test:learn": "node scripts/test-learn.mjs",
     "test:learn:browser": "node scripts/test-learn-browser.mjs",
+    "test:coin-layers": "node scripts/test-coin-layers.mjs",
     "test:quiz:reward-layout": "node scripts/test-quiz-reward-layout.mjs",
     "test:show": "node scripts/test-show-polish.mjs",
     "test:sync": "node scripts/test-room-sync.mjs",

@@ -41,3 +41,13 @@ html[data-motion-paused] :is(.studio-logo-motion,.studio-logo-approved,.studio-l
 .lobby-decor>span{opacity:.58;filter:drop-shadow(0 0 4px #bd8ae944)}
 .lobby-decor[data-mode=quiz]>span{filter:drop-shadow(0 0 4px #f9c75d55)}
 @media(max-width:600px){.lobby-decor>span{opacity:.43;width:38px;height:38px}}
+
+/* Learn uses the same bounded lobby motion, with its own education symbols.
+   These are hidden (and not animated) when the existing game mode is selected. */
+.lobby-decor[data-mode=learn]{display:none}
+.mort-app:has(.learn-selected)>.studio-backdrop[data-scene=lounge] .lobby-decor:not([data-mode=learn]){display:none}
+.mort-app:has(.learn-selected)>.studio-backdrop[data-scene=lounge] .lobby-decor[data-mode=learn]{display:block}
+.mort-app:has(.learn-selected)>.studio-backdrop[data-scene=lounge]>i{background:linear-gradient(145deg,#0c5c4bd6,#0c263bd4)}
+.lobby-decor[data-mode=learn]>span{color:#9df5bc;filter:drop-shadow(0 0 4px #50d39355)}
+.lobby-decor[data-mode=learn]>span:nth-child(2n){color:#ffdb85}
+html[data-smart-tv] .lobby-decor[data-mode=learn]>span{filter:none}

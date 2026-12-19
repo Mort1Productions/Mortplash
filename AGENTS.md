@@ -157,5 +157,7 @@ Use the English illustrated theme editions throughout the interface, including t
 
 ## Learn – private family practice
 - Learn opens inline with Classic and Quiz. Only Mort1 may view enabled featured profiles or play. Verify host authorization on every action. No child login or direct public profile access. Never publish actual profile data or credentials.
-- Keep settings per profile, with five difficulty steps and at least one of maths, Norwegian to English and English to Norwegian. Preserve server-authoritative questions, progress, permanent avatar unlocks and 750 coins per correct answer. Norwegian learner labels are allowed. No speed bonus or deductions.
+- Keep settings per profile, with five difficulty steps and at least one of maths, Norwegian to English and English to Norwegian. Preserve server-authoritative questions, progress, permanent avatar unlocks and five coins per correct answer (derived from the lifetime correct count; never reset progress or unlocks). Norwegian learner labels are allowed. No speed bonus or deductions.
 - Keep Options and Admin together. Use the custom illustrated flag assets and accessible control names across platforms.
+
+- Learn uses the Quiz answer texture and an education-themed lobby animation. A single short, local five-coin sequence follows a correct answer; scope the canvas to the open Learn dialog so it is visible above the browser top layer. No changes to multiplayer scoring, reward timing, or privacy.

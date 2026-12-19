@@ -17,10 +17,24 @@ export function Mortcoin({className=''}:{className?:string}){
  </svg>;
 }
 
-// One shared canvas for every award, independent of React rerenders.
-type Flight={anchor:HTMLSpanElement;start:number;count:number;final:boolean;compact:boolean;explode?:boolean};
-const flights=new Set<Flight>();
-let canvas:HTMLCanvasElement|null=null,raf=0;
+// One shared canvas per presentation surface, independent of React rerenders.
+type Flight={anchor:HTMLSpanElement;start:number;count:number;final:boolean;compact:boolean;duration?:number;explode?:boolean};
+type Layer={host:HTMLElement;canvas:HTMLCanvasElement;flights:Set<Flight>;raf:number};
+const layers=new Map<HTMLElement,Layer>();
+// A modal dialog is in the browser top layer. A body canvas can never appear
+// above it, regardless of z-index. Keep one renderer per presentation surface.
+function launchFlight(f:Flight){
+ const host=f.anchor.closest('dialog')??document.body;
+ let layer=layers.get(host);
+ if(!layer){
+  const canvas=document.createElement('canvas');canvas.className='mortcoin-flight-layer';canvas.setAttribute('aria-hidden','true');
+  host.appendChild(canvas);
+  layer={host,canvas,flights:new Set(),raf:0};layers.set(host,layer);
+ }
+ layer.flights.add(f);
+ const current=layer;if(!current.raf)current.raf=requestAnimationFrame(()=>draw(current));
+ return ()=>{current.flights.delete(f);if(!current.flights.size)stop(current);};
+}
 function coin(ctx:CanvasRenderingContext2D,x:number,y:number,r:number,angle:number){
  const c=Math.cos(angle),s=Math.sin(angle),w=Math.max(.015,Math.abs(c)),depth=r*.26,offset=(c>=0?1:-1)*s*depth/2;
  ctx.save();ctx.translate(x,y);
@@ -40,15 +54,15 @@ function coin(ctx:CanvasRenderingContext2D,x:number,y:number,r:number,angle:numb
  ctx.closePath();ctx.fillStyle='#ffe98d';ctx.strokeStyle='#a96508';ctx.lineWidth=r*.055;ctx.stroke();ctx.fill();
  ctx.beginPath();ctx.arc(0,0,r*.91,3.75,5.05);ctx.strokeStyle='#fffde0';ctx.lineWidth=r*.07;ctx.lineCap='round';ctx.stroke();ctx.restore();
 }
-function stop(){if(raf)cancelAnimationFrame(raf);raf=0;canvas?.remove();canvas=null;}
-function draw(){
- raf=0;if(!flights.size||!canvas){stop();return;}
+function stop(layer:Layer){if(layer.raf)cancelAnimationFrame(layer.raf);layer.raf=0;layer.canvas.remove();if(layers.get(layer.host)===layer)layers.delete(layer.host);}
+function draw(layer:Layer){
+ layer.raf=0;const {canvas,flights}=layer;if(!flights.size||!canvas.isConnected){stop(layer);return;}
  const d=Math.min(devicePixelRatio||1,2),rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height;
  if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);}
- const ctx=canvas.getContext('2d');if(!ctx){stop();return;}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+ const ctx=canvas.getContext('2d');if(!ctx){stop(layer);return;}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
  const now=Date.now();
  for(const f of flights){
-  const elapsed=now-f.start;if(elapsed>(f.explode?1000:COIN_REWARD_MS+500)||!f.anchor.isConnected){flights.delete(f);continue;}
+  const elapsed=now-f.start,rewardMs=f.duration??COIN_REWARD_MS;if(elapsed>(f.explode?1000:rewardMs+500)||!f.anchor.isConnected){flights.delete(f);continue;}
   const box=(f.explode?f.anchor.parentElement?.querySelector('.counting-number')??f.anchor.parentElement:f.anchor.parentElement)?.getBoundingClientRect();if(!box||!box.width||document.hidden)continue;
   const x=box.left+box.width/2-rect.left,y=box.top+box.height/2-rect.top,lite=f.compact||w<701;
   if(f.explode){
@@ -61,7 +75,7 @@ function draw(){
    continue;
   }
   for(let i=0;i<f.count;i++){
-   const arrival=coinArrival(i,f.count)*COIN_REWARD_MS,duration=Math.min(650+coinNoise(i,f.count,1)*720,arrival),t=(elapsed-arrival+duration)/duration;
+   const arrival=coinArrival(i,f.count)*rewardMs,duration=Math.min(650+coinNoise(i,f.count,1)*720,arrival),t=(elapsed-arrival+duration)/duration;
    if(t<0||t>1)continue;
    const a=coinNoise(i,f.count,2)*Math.PI*2,dist=(lite?55:125)+coinNoise(i,f.count,3)*(lite?70:190);
    const dx=Math.max(22,Math.min(w-22,x+Math.cos(a)*dist))-x;
@@ -70,38 +84,33 @@ function draw(){
    coin(ctx,x+dx*arc,y+dy*arc,((lite?12:21)+(i%3)*3)*(.25+.85*arc),coinNoise(i,f.count,4)*6.28+t*Math.PI*(1.3+coinNoise(i,f.count,5)*4));
   }
  }
- ctx.globalAlpha=1;if(flights.size)raf=requestAnimationFrame(draw);else stop();
+ ctx.globalAlpha=1;if(flights.size)layer.raf=requestAnimationFrame(()=>draw(layer));else stop(layer);
 }
-export function CoinBurst({points,startedAt,final=false,compact=false,steps}:{points:number;startedAt?:number;final?:boolean;compact?:boolean;steps?:number}){
+export function CoinBurst({points,startedAt,final=false,compact=false,steps,duration=COIN_REWARD_MS}:{points:number;startedAt?:number;final?:boolean;compact?:boolean;steps?:number;duration?:number}){
  const anchor=useRef<HTMLSpanElement>(null);
  const [epoch]=useState(()=>Date.now());const start=startedAt||epoch;
  useLayoutEffect(()=>{
-  if(!anchor.current||points<=0||Date.now()-start>COIN_REWARD_MS+500||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const f:Flight={anchor:anchor.current,start,count:steps??coinCount(points),final,compact};flights.add(f);
-  if(!canvas){canvas=document.createElement('canvas');canvas.className='mortcoin-flight-layer';canvas.setAttribute('aria-hidden','true');document.body.appendChild(canvas);}
-  if(!raf)raf=requestAnimationFrame(draw);
-  return()=>{flights.delete(f);if(!flights.size)stop();};
- },[points,start,final,compact,steps]);
+  if(!anchor.current||points<=0||Date.now()-start>duration+500||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  return launchFlight({anchor:anchor.current,start,count:steps??coinCount(points),final,compact,duration});
+ },[points,start,final,compact,steps,duration]);
  return <span ref={anchor} className="mortcoin-anchor" aria-hidden="true"/>;
 }
 
 /** A separate outward burst, tied to the reveal deadline rather than the score count-up. */
-export function CoinExplosion({points,endsAt,compact=false}:{points:number;endsAt?:number;compact?:boolean}){
+export function CoinExplosion({points,endsAt,compact=false,steps}:{points:number;endsAt?:number;compact?:boolean;steps?:number}){
  const anchor=useRef<HTMLSpanElement>(null);
  useLayoutEffect(()=>{
   if(!endsAt||points<=0||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const start=endsAt-1000;let flight:Flight|undefined;let number:Element|null|undefined;
+  const start=endsAt-1000;let removeFlight:(()=>void)|undefined;let number:Element|null|undefined;
   const launch=()=>{
    if(!anchor.current||Date.now()>=endsAt||document.hidden)return;
    number=anchor.current.parentElement?.querySelector('.counting-number');number?.classList.add('coin-number-explode');
-   flight={anchor:anchor.current,start,count:Math.min(compact||innerWidth<701?28:72,Math.max(8,Math.round(Math.sqrt(points)*1.5))),final:false,compact,explode:true};flights.add(flight);
-   if(!canvas){canvas=document.createElement('canvas');canvas.className='mortcoin-flight-layer';canvas.setAttribute('aria-hidden','true');document.body.appendChild(canvas);}
-   if(!raf)raf=requestAnimationFrame(draw);
+   removeFlight=launchFlight({anchor:anchor.current,start,count:steps??Math.min(compact||innerWidth<701?28:72,Math.max(8,Math.round(Math.sqrt(points)*1.5))),final:false,compact,explode:true});
   };
   const timer=setTimeout(launch,Math.max(0,start-Date.now()));
   const restore=setTimeout(()=>number?.classList.remove('coin-number-explode'),Math.max(0,endsAt-Date.now())+50);
-  return()=>{clearTimeout(timer);clearTimeout(restore);number?.classList.remove('coin-number-explode');if(flight)flights.delete(flight);if(!flights.size)stop();};
- },[points,endsAt,compact]);
+  return()=>{clearTimeout(timer);clearTimeout(restore);number?.classList.remove('coin-number-explode');removeFlight?.();};
+ },[points,endsAt,compact,steps]);
  return <span ref={anchor} className="mortcoin-anchor" aria-hidden="true"/>;
 }
 

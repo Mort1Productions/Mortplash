@@ -16,6 +16,7 @@ const owner=await host('Mort1'),guest=await host('GuestFixture');
 const child=ok(await call({action:'learn_admin_create',name:'Practice A',password:'fixture1'},owner)).profiles[0];
 ok(await call({action:'learn_admin_create',name:'Practice B',password:'fixture2'},owner));
 await db.exec(await readFile('backend/learn-790.sql','utf8'));
+await db.exec(await readFile('backend/learn-791.sql','utf8'));
 await db.exec('update mortplash_private.learn_profiles set featured=true');
 const root=path.resolve('dist/client'),server=createServer(async(req,res)=>{
  try{let file=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(file!==root&&!file.startsWith(root+path.sep))throw Error('bad path');if((await stat(file)).isDirectory())file=path.join(file,'index.html');res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg'})[path.extname(file)]||'application/octet-stream');res.end(await readFile(file));}catch{res.writeHead(404);res.end();}
@@ -61,7 +62,7 @@ try{
    assert.equal(await page.locator('.language-flag').count(),2);
    await page.waitForFunction(()=>[...document.querySelectorAll('.language-flag')].every(f=>f.naturalWidth&&f.width>=28&&f.height>=18));
    if(route==='/host'){
-    await page.emulateMedia({reducedMotion:'no-preference'});const tile=await page.locator('[data-mode=learn]').evaluate(b=>{const s=getComputedStyle(b,'::before');return [s.backgroundImage,Number(s.opacity),s.animationName]});
+    await page.emulateMedia({reducedMotion:'no-preference'});const tile=await page.locator('button[data-mode=learn]').evaluate(b=>{const s=getComputedStyle(b,'::before');return [s.backgroundImage,Number(s.opacity),s.animationName]});
     assert.ok(tile[0].includes('svg')&&tile[1]>=.35&&tile[2]!=='none',JSON.stringify(tile));await page.emulateMedia({reducedMotion:'reduce'});
    }
    for(const input of [page.getByRole('radio',{name:'English',exact:true}),page.getByRole('switch',{name:'Family Friendly'})]){const target=await input.boundingBox();assert.ok(target&&target.width>=44&&target.height>=44,JSON.stringify({route,width,target}));}
@@ -88,16 +89,40 @@ try{
  for(const [width,height] of [[320,568],[390,844],[430,932],[844,390],[1280,720],[1920,1080]]){
   await p.setViewportSize({width,height});await fit(p);await p.screenshot({path:'qa/menu-'+width+'.png',fullPage:true});
  }
- await p.setViewportSize({width:390,height:844});await start();
+ await p.setViewportSize({width:390,height:844});
+ await p.emulateMedia({reducedMotion:'no-preference'});
+ const decor=p.locator('.lobby-decor[data-mode=learn]');
+ assert.equal(await decor.isVisible(),true);
+ assert.equal(await p.locator('.lobby-decor:not([data-mode=learn])').isVisible(),false);
+ assert.equal(await decor.locator('>span:visible').count(),4);
+ assert.equal(await decor.locator('>span').first().evaluate(el=>getComputedStyle(el).animationName),'lobby-decor-drift');
+ await p.screenshot({path:'qa/learn-lobby-motion.png'});
+ await start();
  await p.locator('.learn-answers').waitFor();
  assert.equal(await p.locator('.learn-progress-info b').innerText(),'0/5');
+ const textures=await p.locator('.learn-answers button').evaluateAll(els=>els.map(el=>{const s=getComputedStyle(el,'::before');return {image:s.backgroundImage,animation:s.animationName,opacity:+s.opacity}}));
+ assert.ok(textures.every(x=>x.image.includes('svg')&&x.animation==='mort-tile-drift'&&x.opacity>=.18),JSON.stringify(textures));
  for(let i=1;i<=5;i++){
   const answer=(await db.query('select answer from mortplash_private.learn_profiles where id=$1',[child.id])).rows[0].answer;
   await p.locator('.learn-answers').getByRole('button',{name:String(answer),exact:true}).click();
   await p.getByText(i+' riktige',{exact:true}).waitFor();
+  if(i===1){
+   const canvas=p.locator('dialog.practice-dialog>canvas.mortcoin-flight-layer');
+   await canvas.waitFor({state:'visible'});
+   assert.equal(await p.locator('body>canvas.mortcoin-flight-layer').count(),0);
+   await p.waitForFunction(()=>{const c=document.querySelector('dialog.practice-dialog>canvas.mortcoin-flight-layer');if(!c)return false;return c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>0)});
+   const revealed=await p.locator('.learn-answers button').evaluateAll(els=>els.map(el=>[el.className,getComputedStyle(el,'::before').animationName]));
+   assert.ok(revealed.some(([cls,a])=>cls==='correct'&&a==='mort-correct-checker'));assert.ok(revealed.filter(([cls])=>cls!=='correct').every(([,a])=>a==='none'));
+   await p.screenshot({path:'qa/learn-visible-coins.png'});
+   await p.waitForFunction(()=>document.querySelector('.learn-coins b')?.textContent==='5');
+   await p.getByRole('button',{name:'Neste'}).waitFor();await p.waitForFunction(()=>!document.querySelector('.learn-feedback button').disabled);
+   assert.equal(await canvas.count(),0);await p.emulateMedia({reducedMotion:'reduce'});
+  }else{
+   assert.equal(await p.locator('canvas.mortcoin-flight-layer').count(),0);
+  }
   if(i<5){await p.getByRole('button',{name:'Neste'}).click();await p.waitForFunction(()=>[...document.querySelectorAll('.learn-answers button')].every(b=>!b.disabled));}
  }
- await p.getByRole('dialog',{name:'Ny figur'}).waitFor();await p.screenshot({path:'qa/learn-unlock.png',fullPage:true});
+ await p.getByRole('dialog',{name:'Ny figur'}).waitFor();assert.equal(await p.locator('.learn-coins b').innerText(),'25');await p.screenshot({path:'qa/learn-unlock.png',fullPage:true});
  await p.getByRole('button',{name:'Bruk figuren'}).click();
  await p.waitForFunction(()=>document.querySelector('.learn-player .player-avatar')?.getAttribute('data-avatar-id')==='1');
  await p.getByRole('button',{name:'Neste'}).click();
@@ -114,7 +139,7 @@ try{
  await p.locator('.learn-answers button').nth(row.answer%4).click();
  await p.locator('.mistake svg').waitFor();
  assert.equal(await p.locator('.correct').innerText(),row.labels[row.answer-1]);
- assert.equal(await p.locator('.learn-coins b').innerText(),'3750');
+ assert.equal(await p.locator('.learn-coins b').innerText(),'25');
  for(const [width,height] of [[320,568],[390,844],[844,390],[1280,720]]){
   await p.setViewportSize({width,height});await fit(p);await p.screenshot({path:'qa/wrong-'+width+'.png',fullPage:true});
  }
@@ -125,8 +150,12 @@ try{
  await start();await p.getByText('5 riktige',{exact:true}).waitFor();assert.equal(await p.locator('.learn-player .player-avatar').getAttribute('data-avatar-id'),'1');
  await p.getByRole('button',{name:'Mine figurer',exact:true}).click();await p.locator('.learn-avatar-grid').waitFor();assert.equal(await p.locator('.learn-avatar-choice').count(),28);assert.equal(await p.locator('.learn-avatar-choice:disabled').count(),26);
  await p.setViewportSize({width:320,height:568});await fit(p);await p.screenshot({path:'qa/learn-collection.png',fullPage:true});
- await p.locator('.learn-header button').first().click();await p.getByText('Practice B',{exact:true}).click();assert.equal(await p.getByRole('slider').inputValue(),'7');await player.c.close();
- assert.deepEqual(pageErrors,[]);
+ await p.locator('.learn-header button').first().click();await p.getByText('Practice B',{exact:true}).click();assert.equal(await p.getByRole('slider').inputValue(),'7');
+ // Leave Learn mode and verify the original lobby animation returns.
+ await p.locator('button[data-mode="quiz"]').click();
+ assert.equal(await p.locator('.lobby-decor[data-mode=learn]').isVisible(),false);
+ assert.equal(await p.locator('.lobby-decor[data-mode=quiz]').isVisible(),true);
+ await player.c.close();assert.deepEqual(pageErrors,[]);
  console.log('PASS Learn browser: Mort1-only entry, restricted host, profile cards, 5 answers, avatar reveal and selection, 5 viewports, reload, collection and profile switch ('+browser.version()+')');
 }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));await db.close();}
 

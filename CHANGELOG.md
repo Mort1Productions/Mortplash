@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.9.1
+- Learn awards 5 coins per correct answer instead of 750; previous correct counts and unlocked avatars are preserved.
+- Match Quiz answer animation, add a dedicated green learning lobby, and render the synchronized coin flight above the Learn dialog.
+
 ## 7.9.0 – Inline Learn menu (2026-12-19)
 
 - Select a featured profile in the host menu, with its current avatar, Mortcoins and progress. Only the owner can load or play profiles. Retire child logins and route old links to the host menu.
