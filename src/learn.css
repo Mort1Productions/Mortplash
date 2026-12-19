@@ -104,3 +104,50 @@ html[data-motion-paused] .learn-app:before,html[data-motion-paused] .learn-hop{a
 .learn-player-shell .learn-tools{flex-wrap:wrap}
 .learn-settings select{padding:0 3px}
 }
+.learn-selected~:is(.lobby-option-row,.quiz-modifiers,.button,.bot-stepper,.notice,.bot-count-picker,.bot-picker),.create-game-panel .learn-selected~:not(.practice-menu){display:none!important}
+.mort-app .quiz-game-options button[data-mode=learn].selected{border-color:#ffed98;box-shadow:0 0 0 2px #fff5ba,0 0 20px #ffc13ca8}
+.practice-menu{display:grid;gap:10px;max-width:680px;width:100%;margin:auto;color:#fff3d3;grid-column:1/-1}
+.practice-menu fieldset{border:0;padding:0;margin:0;min-width:0;display:grid;gap:10px}
+.practice-menu fieldset:disabled{opacity:.65}
+.practice-cards,.practice-types{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.practice-types{grid-template-columns:.7fr 1fr 1fr}
+.practice-cards button,.practice-types button{position:relative;background:linear-gradient(145deg,#493061,#29183d);border:2px solid #9477a8;border-radius:16px;color:inherit;display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:48px;padding:5px;font:inherit;cursor:pointer;box-shadow:0 3px #170f24}
+.practice-menu button[aria-pressed=true]{background:linear-gradient(140deg,#167559,#123e40);border-color:#ffdc78;box-shadow:0 0 12px #ffd74557}
+.practice-cards button{flex-direction:column;padding:9px;gap:2px}
+.practice-cards strong{font-size:clamp(17px,2vw,24px);overflow-wrap:anywhere}
+.practice-cards button>span:not(.player-avatar){display:flex;align-items:center;color:#ffda62;font-weight:900;gap:4px}
+.practice-cards .mortcoin{width:21px;height:21px}
+.practice-cards progress{appearance:none;width:85%;height:7px;margin:4px auto;background:#170e27;border:0;border-radius:9px;overflow:hidden;accent-color:#61efac}
+.practice-cards progress::-webkit-progress-bar{background:#170e27}
+.practice-cards progress::-webkit-progress-value{background:#61efac}
+.practice-cards small{font-size:13px}
+.practice-level{display:flex;align-items:center;gap:22px;padding:0 5px}
+.practice-level>svg:first-child{color:#69f9ae}.practice-level>svg:last-child{color:#ff7765}
+.practice-level>div{position:relative;flex:1;height:46px;display:grid;align-items:center}
+.practice-level>div:before{content:"";height:15px;border-radius:20px;background:radial-gradient(circle,#fff9cf 2px,transparent 3px) 16.6667% 50%/25% 100% repeat-x,linear-gradient(90deg,#35e995,#a6e95a,#ffda41,#ff9237,#ff4353);box-shadow:0 0 0 3px #180f2c}
+.practice-level input[type=range]{position:absolute;left:-10px;top:0;width:calc(100% + 20px);height:46px;opacity:0;cursor:pointer;margin:0;z-index:1}
+.practice-level span{position:absolute;top:3px;transform:translateX(-50%);pointer-events:none}
+.practice-level .mortcoin{width:40px;height:40px;filter:drop-shadow(0 2px 2px #150726)}
+.practice-level input:is(:focus-visible,:active)+span{filter:drop-shadow(0 0 7px gold)}
+.practice-types img{width:clamp(21px,7vw,42px);height:auto;min-width:0}
+.practice-types svg{flex-shrink:0;width:19px}
+.practice-types .practice-check{position:absolute;right:-4px;top:-6px;width:18px;height:18px;background:#ffde72;color:#24113c;border-radius:50%}
+.practice-menu .primary{width:100%;min-height:46px}
+dialog.practice-dialog[open]{inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:none;background:#142e34;overflow:auto}
+body:has(.practice-dialog[open]){overflow:hidden}
+@media(max-height:740px){.practice-cards .player-avatar{width:48px!important;height:48px!important}.practice-cards button{padding:5px}.practice-menu,.practice-menu fieldset{gap:6px}}
+@media(max-height:810px){
+.host-create-view:has(.learn-selected) .create-heading{display:none}
+.mort-app.host-create-view .create-game-panel:has(.learn-selected){margin-top:4px;padding:10px}
+.mort-app.host-create-view .create-game-panel .learn-selected{margin-bottom:8px}
+.mort-app.host-create-view .learn-selected .quiz-game-options button{min-height:80px;padding-block:6px}
+}
+@media(max-height:480px) and (min-width:560px){
+.mort-app.host-create-view:has(.learn-selected) .topbar{display:none}
+.mort-app.host-create-view .create-game-panel:has(.learn-selected){display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:12px}
+.mort-app.host-create-view .learn-selected .quiz-game-options{grid-template-columns:1fr}
+.mort-app.host-create-view .learn-selected .quiz-game-options button{display:flex;flex-direction:row;gap:10px;min-height:68px;height:clamp(68px,21vh,90px)}
+.mort-app.host-create-view .learn-selected .quiz-game-options button svg{width:28px;height:28px}
+.create-game-panel .practice-menu{grid-column:2;max-width:100%}
+.practice-menu .practice-types img{width:clamp(20px,3vw,30px)}
+}

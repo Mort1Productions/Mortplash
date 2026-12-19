@@ -15,6 +15,8 @@ await db.exec(await readFile('backend/learn-780.sql','utf8'));
 const owner=await host('Mort1'),guest=await host('GuestFixture');
 const child=ok(await call({action:'learn_admin_create',name:'Practice A',password:'fixture1'},owner)).profiles[0];
 ok(await call({action:'learn_admin_create',name:'Practice B',password:'fixture2'},owner));
+await db.exec(await readFile('backend/learn-790.sql','utf8'));
+await db.exec('update mortplash_private.learn_profiles set featured=true');
 const root=path.resolve('dist/client'),server=createServer(async(req,res)=>{
  try{let file=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(file!==root&&!file.startsWith(root+path.sep))throw Error('bad path');if((await stat(file)).isDirectory())file=path.join(file,'index.html');res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg'})[path.extname(file)]||'application/octet-stream');res.end(await readFile(file));}catch{res.writeHead(404);res.end();}
 });
@@ -74,12 +76,19 @@ try{
   await sized.c.close();
  }
  console.log('PASS paired Options/Admin, visible vector language/family icons, horizontal settings and dropdown bounds across 21 host/TV layouts');
- const admin=await context(owner.hostToken,{width:1280,height:720});await admin.p.goto(origin+'/host');await admin.p.getByRole('button',{name:'Learn',exact:true}).click();await admin.p.waitForURL('**/learn');
- await admin.p.getByText('Practice A',{exact:true}).waitFor();await admin.p.getByText('Practice B',{exact:true}).waitFor();await fit(admin.p);await admin.p.screenshot({path:'qa/learn-parent.png',fullPage:true});await admin.c.close();
- const denied=await context(guest.hostToken);await denied.p.goto(origin+'/host');await denied.p.getByRole('button',{name:'Learn — locked'}).waitFor();assert.equal(await denied.p.getByRole('button',{name:'Learn — locked'}).isDisabled(),true);
- await denied.p.goto(origin+'/learn');await denied.p.getByText('Reserved for Mort1').waitFor();assert.equal(await denied.p.locator('.learn-profile-list').count(),0);await denied.c.close();
- const player=await context();const p=player.p;await p.goto(origin+'/learn/play');
- await p.getByLabel('Navn',{exact:true}).fill('Practice A');await p.getByLabel('Passord',{exact:true}).fill('fixture1');await p.getByRole('button',{name:'Spill',exact:true}).click();
+ const denied=await context(guest.hostToken);await denied.p.goto(origin+'/host');
+ assert.equal(await denied.p.getByRole('button',{name:'Learn — locked'}).isDisabled(),true);await denied.c.close();
+ const player=await context(owner.hostToken);const p=player.p;await p.goto(origin+'/host');
+ const learn=()=>p.getByRole('button',{name:'Learn',exact:true}).click();
+ await learn();await p.getByText('Practice A',{exact:true}).click();
+ assert.equal(new URL(p.url()).pathname,'/host');
+ assert.equal(await p.locator('.practice-cards button').count(),2);
+ assert.equal(await p.locator('.lobby-option-row').isVisible(),false);
+ const start=()=>p.locator('.practice-menu .primary').click();
+ for(const [width,height] of [[320,568],[390,844],[430,932],[844,390],[1280,720],[1920,1080]]){
+  await p.setViewportSize({width,height});await fit(p);await p.screenshot({path:'qa/menu-'+width+'.png',fullPage:true});
+ }
+ await p.setViewportSize({width:390,height:844});await start();
  await p.locator('.learn-answers').waitFor();
  assert.equal(await p.locator('.learn-progress-info b').innerText(),'0/5');
  for(let i=1;i<=5;i++){
@@ -94,9 +103,12 @@ try{
  await p.getByRole('button',{name:'Neste'}).click();
  await p.waitForFunction(()=>[...document.querySelectorAll('.learn-answers button')].every(b=>!b.disabled));
  for(const [width,height] of [[320,568],[390,844],[430,932],[1280,720],[1920,1080]]){await p.setViewportSize({width,height});await fit(p);await p.screenshot({path:'qa/learn-'+width+'.png',fullPage:true});}
- await p.getByLabel('Nivå').selectOption('9');
- await p.waitForFunction(()=>document.querySelector('[aria-label=Nivå]').value==='9'&&!document.querySelector('[aria-label=Nivå]').disabled);
- await p.getByLabel('Fag').selectOption('english');
+ await p.getByRole('button',{name:'Tilbake'}).click();
+ assert.equal(await p.locator('.practice-cards .player-avatar').first().getAttribute('data-avatar-id'),'1');
+ await p.getByRole('slider').press('End');
+ await p.getByRole('button',{name:'English to Norwegian'}).click();
+ await p.getByRole('button',{name:'Maths'}).click();
+ await start();await p.getByText('Hva heter dette på norsk?').waitFor();
  await p.locator('.learn-answers.words').waitFor();
  const row=(await db.query('select answer,labels from mortplash_private.learn_profiles where id=$1',[child.id])).rows[0];
  await p.locator('.learn-answers button').nth(row.answer%4).click();
@@ -106,11 +118,15 @@ try{
  for(const [width,height] of [[320,568],[390,844],[844,390],[1280,720]]){
   await p.setViewportSize({width,height});await fit(p);await p.screenshot({path:'qa/wrong-'+width+'.png',fullPage:true});
  }
- await p.reload();await p.getByText('5 riktige',{exact:true}).waitFor();assert.equal(await p.locator('.learn-player .player-avatar').getAttribute('data-avatar-id'),'1');
+ await p.getByRole('button',{name:'Tilbake'}).click();
+ await p.reload();await learn();await p.getByText('Practice A',{exact:true}).click();
+ assert.equal(await p.getByRole('slider').inputValue(),'9');
+ assert.equal(await p.getByRole('button',{name:'English to Norwegian'}).getAttribute('aria-pressed'),'true');
+ await start();await p.getByText('5 riktige',{exact:true}).waitFor();assert.equal(await p.locator('.learn-player .player-avatar').getAttribute('data-avatar-id'),'1');
  await p.getByRole('button',{name:'Mine figurer',exact:true}).click();await p.locator('.learn-avatar-grid').waitFor();assert.equal(await p.locator('.learn-avatar-choice').count(),28);assert.equal(await p.locator('.learn-avatar-choice:disabled').count(),26);
  await p.setViewportSize({width:320,height:568});await fit(p);await p.screenshot({path:'qa/learn-collection.png',fullPage:true});
- await p.getByRole('button',{name:'Logg ut',exact:true}).click();await p.getByLabel('Navn',{exact:true}).waitFor();await player.c.close();
+ await p.locator('.learn-header button').first().click();await p.getByText('Practice B',{exact:true}).click();assert.equal(await p.getByRole('slider').inputValue(),'7');await player.c.close();
  assert.deepEqual(pageErrors,[]);
- console.log('PASS Learn browser: Mort1-only entry, restricted host, child login, 5 answers, avatar reveal and selection, 5 viewports, reload, collection and logout ('+browser.version()+')');
+ console.log('PASS Learn browser: Mort1-only entry, restricted host, profile cards, 5 answers, avatar reveal and selection, 5 viewports, reload, collection and profile switch ('+browser.version()+')');
 }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));await db.close();}
 

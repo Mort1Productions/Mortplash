@@ -1,4 +1,4 @@
-import {useEffect,useState,lazy,Suspense} from "react";
+import {useEffect,useState} from "react";
 import {getDisplayMode,resolveDisplayMode} from "./browser-compat";
 import {installTvRemote} from "./tv-remote";
 import { StrictMode } from "react";
@@ -9,8 +9,7 @@ import "./royal-intro.css";
 import MainMenu from './main-menu';
 import Game from "./mortplash";
 import HostPage from "./host-page";
-const LearnParent=lazy(()=>import('./learn').then(m=>({default:m.LearnParent})));
-const LearnPlayer=lazy(()=>import('./learn').then(m=>({default:m.LearnPlayer})));
+
 import "./styles.css";
 import "./avatar-styles.css";
 import "./matchup-styles.css";
@@ -20,6 +19,7 @@ function App(){
  const readRoute=()=>{
   let path=location.pathname.replace(/\/$/, '')||'/',query=new URLSearchParams(location.search),changed=false;
   if(path==='/'&&query.has('room')){path='/play';changed=true;}
+  if(path==='/learn'||path==='/learn/play'){path='/host';changed=true;}
   if(path==='/screen'){path='/host';changed=true;}
   if(path==='/play'&&query.get('view')==='admin'){path='/host';query.delete('view');query.set('controls','1');changed=true;}
   if(changed){const search=query.toString();history.replaceState(null,'',path+(search?'?'+search:'')+location.hash);}
@@ -33,7 +33,7 @@ function App(){
  const smartTv=resolveDisplayMode(display,path,navigator.userAgent),host=path==='/host'||path==='/tv';
  useEffect(()=>{document.documentElement.toggleAttribute('data-smart-tv',smartTv);return()=>document.documentElement.removeAttribute('data-smart-tv');},[smartTv]);
  useEffect(()=>{if(smartTv&&host)return installTvRemote();},[smartTv,host]);
- return path==='/learn'?<Suspense fallback={<main className="mort-app loading-block">Loading Learn…</main>}><LearnParent key={route}/></Suspense>:path==='/learn/play'?<Suspense fallback={<main className="mort-app loading-block">Henter Learn…</main>}><LearnPlayer key={route}/></Suspense>:host?<HostPage key={route}/>:path==='/play'?<Game key={route}/>:smartTv?<MainMenu/>:<IntroGate oncePerSession continueLobby={false}><MainMenu/></IntroGate>;
+ return host?<HostPage key={route}/>:path==='/play'?<Game key={route}/>:smartTv?<MainMenu/>:<IntroGate oncePerSession continueLobby={false}><MainMenu/></IntroGate>;
 }
 
 createRoot(document.getElementById("root")!,{onUncaughtError:()=>{const failure=document.getElementById("mortplash-startup-failure");if(failure)failure.hidden=false;}}).render(
@@ -82,3 +82,4 @@ import './anticipation.css';
 import './fullscreen.css';
 
 import './lobby-room.css';
+

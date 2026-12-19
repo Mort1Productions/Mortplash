@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.9.0 – Inline Learn menu (2026-12-19)
+
+- Select a featured profile in the host menu, with its current avatar, Mortcoins and progress. Only the owner can load or play profiles. Retire child logins and route old links to the host menu.
+- Save five difficulty steps and any mix of maths and both translation directions on Play. Apply backend/learn-790.sql and privately mark the desired profiles featured.
+
 ## 7.8.0 – Learn and language controls (2026-12-19)
 
 - Save age levels 5–9 and Maths or Norwegian-to-English practice per Learn profile. Apply backend/learn-780.sql after 770 before publishing.

@@ -100,6 +100,26 @@ try{
  assert.equal((await call({action:'create',gameMode:'learn'},guest)).status,403);
  const classic=ok(await call({action:'create',gameMode:'classic',botCount:3},owner));assert.ok(classic.code);
  assert.equal((await db.query("select has_table_privilege('anon','mortplash_private.learn_profiles','SELECT') as readable,has_function_privilege('authenticated','mortplash_private.learn_api(jsonb,text,text,text)','EXECUTE') as executable")).rows[0].readable,false);
+ await db.exec(await readFile('backend/learn-790.sql','utf8'));
+ assert.equal((await call({action:'learn_cards'},guest)).status,403);
+ assert.equal((await call({action:'learn_state',id:aId},as)).status,403);
+ assert.equal((await call({action:'learn_login'},owner)).status,400);
+ assert.equal((await call({action:'learn_start',id:aId,age:7,categories:1},owner)).status,404);
+ await db.query('update mortplash_private.learn_profiles set featured=true,enabled=true where id=$1',[aId]);
+ const cards=ok(await call({action:'learn_cards'},owner)).profiles;
+ assert.equal(cards.length,1);assert.equal(cards[0].coins,3750);
+ for(const categories of [0,8])assert.equal((await call({action:'learn_start',id:aId,age:7,categories},owner)).status,400);
+ for(let categories=1;categories<=7;categories++){
+  let v=ok(await call({action:'learn_start',id:aId,age:8,categories},owner));
+  for(let i=0;i<6;i++){
+   const q=v.question;assert.ok(categories&(q.labels?q.reverse?4:2:1));
+   const req={action:'learn_answer',id:aId,questionId:q.id,choice:(await result()).answer};
+   const win=ok(await call(req,owner));assert.equal(win.profile.coins,v.profile.coins+750);
+   assert.equal(ok(await call(req,owner)).profile.coins,win.profile.coins);
+   v=ok(await call({action:'learn_next',id:aId,questionId:q.id},owner));
+  }
+ }
+ console.log('PASS owner-only profile cards, all seven category selections and duplicate submissions');
  console.log('PASS Learn: private administration, scoped sessions, server-generated math, avatar unlocks, idempotence, reconnect, rate limit, and Classic/Quiz creation');
 }finally{await db.close();}
 
