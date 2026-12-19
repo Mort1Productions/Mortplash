@@ -27,3 +27,19 @@ export function isSmartTv(path:string,userAgent:string){
  return path.replace(/\/$/,'')==='/tv'||/web[o0]s|smart[ -]?tv|tizen|hbbtv|netcast|viera|bravia|android tv|googletv/i.test(userAgent);
 }
 export function hostPath(path=location.pathname){return path.replace(/\/$/,'')==='/tv'?'/tv':'/host';}
+
+export type DisplayMode='auto'|'standard'|'tv';
+const DISPLAY_KEY='mortplash-display-mode';
+let displayPreference:DisplayMode='auto';
+export function getDisplayMode():DisplayMode{
+ try{const v=localStorage.getItem(DISPLAY_KEY);if(v==='auto'||v==='standard'||v==='tv')return v;}catch{}
+ return displayPreference;
+}
+export function setDisplayMode(mode:DisplayMode){
+ displayPreference=mode;
+ try{localStorage.setItem(DISPLAY_KEY,mode);}catch{}
+ window.dispatchEvent(new Event('mortplash-display-mode'));
+}
+export function resolveDisplayMode(mode:DisplayMode,path:string,userAgent:string){
+ return mode==='tv'||(mode==='auto'&&isSmartTv(path,userAgent));
+}

@@ -1,5 +1,5 @@
 import {useEffect,useState} from "react";
-import {isSmartTv} from "./browser-compat";
+import {getDisplayMode,resolveDisplayMode} from "./browser-compat";
 import {installTvRemote} from "./tv-remote";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -26,7 +26,9 @@ function App(){
  const [route,setRoute]=useState(readRoute);
  useEffect(()=>{const update=()=>setRoute(readRoute());window.addEventListener('popstate',update);return()=>window.removeEventListener('popstate',update);},[]);
  const path=route.split('?')[0];
- const smartTv=isSmartTv(path,navigator.userAgent),host=path==='/host'||path==='/tv';
+ const [display,setDisplay]=useState(getDisplayMode);
+ useEffect(()=>{const update=()=>setDisplay(getDisplayMode());window.addEventListener('mortplash-display-mode',update);window.addEventListener('storage',update);return()=>{window.removeEventListener('mortplash-display-mode',update);window.removeEventListener('storage',update);};},[]);
+ const smartTv=resolveDisplayMode(display,path,navigator.userAgent),host=path==='/host'||path==='/tv';
  useEffect(()=>{document.documentElement.toggleAttribute('data-smart-tv',smartTv);return()=>document.documentElement.removeAttribute('data-smart-tv');},[smartTv]);
  useEffect(()=>{if(smartTv&&host)return installTvRemote();},[smartTv,host]);
  return host?<HostPage key={route}/>:path==='/play'?<Game key={route}/>:smartTv?<MainMenu/>:<IntroGate oncePerSession continueLobby={false}><MainMenu/></IntroGate>;

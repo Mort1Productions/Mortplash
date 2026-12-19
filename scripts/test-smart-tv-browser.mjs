@@ -4,10 +4,13 @@ import {createServer} from 'node:http';
 import {readFile,stat,mkdir} from 'node:fs/promises';
 import path from 'node:path';
 import {createLocalDb} from './local-db.mjs';
+import {kidsTestMigration} from './kids-test-fixture.mjs';
+import {capacity} from '../worker/admin-capacity.js';
 const {chromium}=await import(process.env.MORTPLASH_PLAYWRIGHT_MODULE || 'playwright');
 const runtime=process.env.MORTPLASH_SERVERLESS_CHROMIUM_MODULE?(await import(process.env.MORTPLASH_SERVERLESS_CHROMIUM_MODULE)).default:null;
 const browser=await chromium.launch({executablePath:process.env.MORTPLASH_CHROMIUM||(runtime?await runtime.executablePath():undefined),headless:true,args:runtime?runtime.args.filter(a=>a!=='--single-process'):['--no-sandbox','--disable-dev-shm-usage']});
 const {db,call,host}=await createLocalDb({studio:true,current:true});
+if(process.env.MORTPLASH_KIDS_TEST==='1')await db.exec(await kidsTestMigration());
 const root=path.resolve('dist/client');
 const server=createServer(async(req,res)=>{
  try{
@@ -28,6 +31,7 @@ async function context({smart=false,missing=false,hostToken='',playerToken='',ro
  await c.addInitScript(({missing,hostToken,playerToken,room})=>{
   if(missing){
    Object.defineProperty(Crypto.prototype,'randomUUID',{configurable:true,value:undefined});
+   Object.defineProperty(AbortSignal,'timeout',{configurable:true,value:undefined});
    const original=window.matchMedia.bind(window);
    window.matchMedia=query=>{const m=original(query);m.addEventListener=undefined;m.removeEventListener=undefined;return m;};
    // Old media interfaces sometimes return no promise. Keep the test offline/silent.
@@ -37,6 +41,13 @@ async function context({smart=false,missing=false,hostToken='',playerToken='',ro
  },{missing,hostToken,playerToken,room});
  await c.route('**/*',async route=>{
   const req=route.request(),url=new URL(req.url());
+  if(url.origin===origin&&url.pathname==='/api/admin/capacity'){
+   const token=req.headers()['x-mortplash-host']||'';
+   const result=await capacity(new Request(url.href,{headers:{'x-mortplash-host':token}}),
+     {CF_ANALYTICS_ACCOUNT_ID:'a'.repeat(32),CF_ANALYTICS_TOKEN:'fixture-only'},
+     async target=>target.includes('supabase.co')?Response.json((await call({action:'session'},{hostToken:token})).data):Response.json({data:{viewer:{accounts:[{workersInvocationsAdaptive:[{sum:{requests:1234}}]}]}}}));
+   return route.fulfill({status:result.status,contentType:'application/json',body:await result.text()});
+  }
   if(url.origin===origin){if(broken&&url.pathname.endsWith('.js'))return route.abort();return route.continue();}
   if(url.pathname==='/functions/v1/mortplash-web'){
    if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'POST,OPTIONS'}});
@@ -66,6 +77,9 @@ try{
  await page.keyboard.press('ArrowDown');assert.ok(await page.evaluate(()=>document.activeElement!==document.body));
  await page.locator('#host-name').focus();await page.keyboard.press('ArrowRight');assert.equal(await page.evaluate(()=>document.activeElement.id),'host-name');
  await page.screenshot({path:'qa/smart-tv-login.png'});
+ await page.getByLabel('Display mode').selectOption('standard');await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-smart-tv'));await healthy(page,false);
+ await page.reload();await page.getByRole('heading',{name:'Host login'}).waitFor();await healthy(page,false);assert.equal(await page.getByLabel('Display mode').inputValue(),'standard');
+ await page.getByLabel('Display mode').selectOption('tv');await page.waitForFunction(()=>document.documentElement.hasAttribute('data-smart-tv'));await page.getByLabel('Display mode').selectOption('auto');
  await page.goto(origin+'/');await page.locator('.main-menu').waitFor();await healthy(page,true);
  assert.equal(await page.locator('.royal-intro').count(),0);
  await c.close();
@@ -94,13 +108,21 @@ try{
  await v.screenshot({path:'qa/smart-tv-classic-lobby.png'});
  await viewer.close();
  // Logged-in host reopens a room and stays on the TV route, including reload.
- const own=await context({smart:true,hostToken:owner.hostToken}),o=await own.newPage();
+ const own=await context({smart:true,missing:true,hostToken:owner.hostToken}),o=await own.newPage();
  await o.goto(origin+'/tv');await o.locator('.tv-join-ticket').waitFor();await healthy(o,true);
  assert.equal(new URL(o.url()).pathname,'/tv');assert.equal(new URL(o.url()).searchParams.get('room'),classic);
  await o.reload();await o.locator('.tv-join-ticket').waitFor();
+ if(process.env.MORTPLASH_KIDS_TEST==='1'){
+  const kids=o.getByRole('switch',{name:'Kids mode'});await kids.waitFor();assert.equal(await kids.isChecked(),false);
+  await kids.click();await o.waitForFunction(()=>document.querySelector('input[aria-label="Kids mode"]')?.checked===true);
+  await o.reload();await o.locator('.tv-join-ticket').waitFor();assert.equal(await o.getByRole('switch',{name:'Kids mode'}).isChecked(),true);
+  assert.equal((await db.query('select kids_mode from mortplash_private.rooms where code=$1',[classic])).rows[0].kids_mode,true);
+ }
  await o.locator('.host-menu summary').click();
  await o.getByRole('button',{name:'Admin controls',exact:true}).click();
  await o.locator('dialog[open] .admin-tabs').waitFor();
+ await o.getByText('98.8% remaining',{exact:true}).waitFor();
+ await o.getByText('1,234 / 100,000 Worker requests',{exact:true}).waitFor();
  await o.getByRole('button',{name:'Close admin controls',exact:true}).click();
  await o.locator('dialog[open]').waitFor({state:'detached'});
  assert.equal(new URL(o.url()).pathname,'/tv');
@@ -117,6 +139,8 @@ try{
  const guest=await host('SmartTvFixture');const g=await context({smart:true,hostToken:guest.hostToken}),gp=await g.newPage();
  await gp.goto(origin+'/tv');await gp.locator('[data-mode="classic"]').waitFor();
  assert.equal(await gp.locator('[data-mode="classic"]').isDisabled(),true);
+ if(process.env.MORTPLASH_KIDS_TEST==='1') {const kids=gp.getByRole('switch',{name:'Kids mode'});await kids.waitFor();assert.equal(await kids.isChecked(),false);await kids.check();await kids.uncheck();}
+
  const quiz=ok(await call({action:'create',gameMode:'quiz',questionLanguage:'en',botCount:4},guest)).code;
  ok(await call({action:'join',code:quiz,nickname:'QuizTVFixture',avatarId:1}));
  const qs=ok(await call({action:'screen_link',code:quiz},guest));

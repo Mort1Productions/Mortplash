@@ -16,3 +16,12 @@ html[data-smart-tv] :is(button,a,input,select,textarea,summary,[tabindex]):focus
  html[data-smart-tv] .tv-display:not([data-phase=finished]):not([data-phase=results]) .tv-content.host-focus,
  html[data-smart-tv] .tv-display[data-game-mode=quiz] .tv-content.host-focus {grid-template-columns:minmax(0,1fr);width:100%}
 }
+
+.display-mode-option{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap;color:var(--cream);font-size:12px;font-weight:700}
+.display-mode-option select{background:#16243a;color:#fff;border:1px solid #fff0c744;border-radius:10px;padding:8px;font:inherit;min-height:40px}
+
+.kids-option{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:11px 14px;border:1px solid #fff0c744;border-radius:14px;background:#142440b0;color:#fff;min-height:44px;cursor:pointer}
+.kids-option>span{flex:1;text-align:left}.kids-option small{display:block;font-size:.78rem;font-weight:400;max-width:28em}
+.kids-option input{width:22px;height:22px;accent-color:#54dbad;flex:none}
+.kids-status{color:#d5ffed;font-weight:700}
+.tv-display .kids-option{width:min(100%,410px);margin:8px auto}

@@ -91,7 +91,7 @@ export function Scoreboard({ state, startedAt, endsAt, showMode=false }: { state
 
 export function Highscores({state}:{state:State}) {
   const {t}=useLocale();
-  if(state.room.phase!=='finished')return null;
+  if(state.room.phase!=='finished'||state.room.kidsMode)return null;
   return <section className="all-time-highscores" aria-label={t('Topp 3 gjennom tidene','All-time top 3')}>
     <h2><Trophy size={20} aria-hidden="true"/>{t('Topp 3 gjennom tidene','All-time top 3')}</h2>
     <p>{t('Beste enkeltspill · menneskelige spillere','Best single game · human players')}</p>

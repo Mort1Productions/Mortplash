@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.6.0-preview.3 – candidate (not deployed)
+
+- Add a per-device Automatic / Standard / Smart TV display setting while retaining the normal URL and /tv shortcut.
+- Add optional, server-authoritative Kids mode, off by default, with 86 original bilingual Classic prompts and 69 Quiz questions, isolated theme/word/bot pools, child-friendly time limits, safe minigame rotation, and basic server-side nickname/answer filtering. Normal mode content, scoring, permission rules and global records remain unchanged.
+- Fix Cloudflare analytics query timestamp types and older-browser request timeouts; distinguish setup, account/permission and query errors without fabricating usage. Runtime analytics credentials still require verification.
+- Isolated current-schema and observed live-function migration rehearsals, full Kids Classic (both languages), Quiz modifier flows (both languages plus standard), TypeScript, content-expansion, build and room-sync checks passed; see docs/kids-mode-761.md. No production changes without Deploy.
+
 ## 7.6.0-preview.2 – 2026-12-18
 
 - Add /tv as a Smart TV entry to the same host, login, room and display flow. Preserve existing host/player URLs, scoped TV tokens, access rules and server-side logic. Detect native TV browsers, skip the decorative main-page intro there, preserve timing-critical effects and add visible spatial keyboard focus.

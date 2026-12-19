@@ -18,16 +18,19 @@ export async function capacity(request,env,fetcher=fetch,now=new Date()){
  const base={limit:LIMIT,resetAt,estimated:true};
  const missing=['CF_ANALYTICS_TOKEN','CF_ANALYTICS_ACCOUNT_ID'].filter(name=>typeof env[name]!=='string'||!env[name].trim());
  if(missing.length)return json({...base,status:'unconfigured',missing});
- if(!/^[a-f0-9]{32}$/.test(env.CF_ANALYTICS_ACCOUNT_ID))return json({...base,status:'unavailable'});
- const key=env.CF_ANALYTICS_ACCOUNT_ID+':'+start;
+ const account=env.CF_ANALYTICS_ACCOUNT_ID.trim();
+ if(!/^[a-f0-9]{32}$/.test(account))return json({...base,status:'unavailable',reason:'invalid_account'});
+ const key=account+':'+start;
  if(cached?.key===key&&now.getTime()-cached.at<TTL)return json(cached.data);
  if(pending?.key===key)return json(await pending.promise);
  const promise=(async()=>{
  try{
- const result=await fetcher('https://api.cloudflare.com/client/v4/graphql',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+env.CF_ANALYTICS_TOKEN},body:JSON.stringify({query:'query Usage($accountTag:string,$start:string,$end:string){viewer{accounts(filter:{accountTag:$accountTag}){workersInvocationsAdaptive(limit:1,filter:{datetime_geq:$start,datetime_lt:$end}){sum{requests}}}}}',variables:{accountTag:env.CF_ANALYTICS_ACCOUNT_ID,start,end:now.toISOString()}}),signal:AbortSignal.timeout(8000)});
+ const result=await fetcher('https://api.cloudflare.com/client/v4/graphql',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+env.CF_ANALYTICS_TOKEN.trim()},body:JSON.stringify({query:'query Usage($accountTag:string!,$start:Time!,$end:Time!){viewer{accounts(filter:{accountTag:$accountTag}){workersInvocationsAdaptive(limit:1,filter:{datetime_geq:$start,datetime_lt:$end}){sum{requests}}}}}',variables:{accountTag:account,start,end:now.toISOString()}}),signal:AbortSignal.timeout(8000)});
+ if(result.status===401||result.status===403)return {...base,status:'unavailable',reason:'analytics_permissions'};
  if(!result.ok)throw Error('Analytics unavailable');
  const body=await result.json(),accounts=body?.data?.viewer?.accounts;
- if(body.errors?.length||!Array.isArray(accounts)||accounts.length!==1)throw Error('Invalid analytics');
+ if(body.errors?.length)return {...base,status:'unavailable',reason:'analytics_query'};
+ if(!Array.isArray(accounts)||accounts.length!==1)return {...base,status:'unavailable',reason:'analytics_account'};
  const rows=accounts[0].workersInvocationsAdaptive;
  if(!Array.isArray(rows)||rows.length>1)throw Error('Invalid aggregate');
  const used=rows.length?rows[0]?.sum?.requests:0;

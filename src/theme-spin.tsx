@@ -1,3 +1,4 @@
+import {KIDS_THEMES} from './kids-options';
 import {watchMediaChange} from './browser-compat';
 import {CoinRain} from './mortcoins';
 import {useEffect,useMemo,useState} from 'react';
@@ -9,7 +10,8 @@ import type {State} from './game-types';
 import './theme-spin.css';
 import {themeReelPosition} from './theme-reel';
 export function ThemeSpin({state,clockOffset,allowedIds}:{state:State;clockOffset?:number;allowedIds?:readonly string[]}){
- const themes=allowedIds?allThemes.filter(t=>allowedIds.includes(t.id)):allThemes;
+ const eligible=state.room.kidsMode?KIDS_THEMES:allowedIds;
+ const themes=eligible?allThemes.filter(t=>(eligible as readonly string[]).includes(t.id)):allThemes;
  const {t}=useLocale(),[now,setNow]=useState(Date.now());
  const fallbackOffset=useMemo(()=>state.serverTime-Date.now(),[state.serverTime]);
  const offset=clockOffset??fallbackOffset;

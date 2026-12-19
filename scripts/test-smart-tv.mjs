@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 const code=(await build({entryPoints:['src/browser-compat.ts'],bundle:true,write:false,format:'esm',platform:'browser'})).outputFiles[0].text;
-const {createSyncClientId,isSmartTv,hostPath,watchMediaChange,playMedia}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+const {createSyncClientId,isSmartTv,hostPath,watchMediaChange,playMedia,resolveDisplayMode}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 const uuid='12345678-1234-4234-8234-123456789abc';
 assert.equal(createSyncClientId({randomUUID:()=>uuid}),uuid);
 const mock={getRandomValues:a=>{a.fill(17);return a;}};
@@ -26,3 +26,5 @@ await playMedia({play:()=>Promise.resolve()});
 await assert.rejects(playMedia({play:()=>{throw Error('Blocked')}}),/Blocked/);
 await assert.rejects(playMedia({play:()=>Promise.reject(Error('Blocked'))}),/Blocked/);
 console.log('PASS: native/fallback/missing crypto, TV detection, host alias, legacy media listeners, old and blocked media playback.');
+
+assert.equal(resolveDisplayMode('auto','/host',lg),true);assert.equal(resolveDisplayMode('standard','/tv',lg),false);assert.equal(resolveDisplayMode('tv','/host','Desktop'),true);assert.equal(resolveDisplayMode('auto','/host','Desktop'),false);console.log('PASS automatic, explicit standard and explicit Smart TV display preferences');
