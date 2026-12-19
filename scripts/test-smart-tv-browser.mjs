@@ -77,6 +77,7 @@ async function healthy(page,tv){
 }
 try{
  await mkdir('qa',{recursive:true});
+ if(process.env.MORTPLASH_READY_ONLY!=='1'){
  // Explicit entry, real missing WebCrypto UUID and modern media query listener.
  const c=await context({smart:true,missing:true}),page=await c.newPage();
  await page.goto(origin+'/tv');await page.getByRole('heading',{name:'Host login'}).waitFor();
@@ -140,7 +141,9 @@ try{
  await v.goto(origin+'/tv?room='+classic+'#'+screen.screenToken);
  await v.locator('.tv-join-ticket').waitFor();await healthy(v,true);
  assert.equal(await v.locator('.tv-join-ticket strong').textContent(),classic);
- assert.equal(await v.locator('.mode-locked').count(),0);assert.equal(await v.getByRole('radio',{name:'English',exact:true}).count(),0);assert.equal(await v.locator('.tv-question-language').textContent(),'Questions: Norwegian (Bokmål)');
+ assert.equal(await v.locator('.mode-locked').count(),0);assert.equal(await v.getByRole('radio',{name:'English',exact:true}).count(),0);assert.equal(await v.locator('.lobby-language-status').textContent(),'Norwegian (Bokmål)');
+ assert.equal(await v.locator('.tv-status').count(),0);assert.equal(await v.getByRole('button',{name:'More Mortbots'}).count(),0);
+ assert.equal((await call({action:'bots',code:classic,count:12,screenToken:screen.screenToken})).status,401);
  assert.equal(await v.getByRole('button',{name:'Admin controls'}).count(),0);
  await verifyQR(v,classic);
  assert.equal(new URL(v.url()).hash,'');
@@ -160,6 +163,12 @@ try{
  await lang.click();await o.waitForFunction(()=>document.querySelector('input[name="tv-question-language"][value="nb"]')?.checked===true);
  await o.reload();await o.locator('.tv-join-ticket').waitFor();await lang.waitFor();assert.equal(await lang.isChecked(),true);
  assert.equal(await o.locator('.quiz-game-options button').count(),3);
+ assert.equal(await o.locator('.lobby-room .lobby-room-code').count(),1);assert.equal(await o.locator('.tv-status').count(),0);
+ await o.getByRole('button',{name:'More Mortbots'}).click();
+ await o.waitForFunction(()=>document.querySelector('.compact-bot-picker output')?.textContent==='5');
+ assert.equal(await o.locator('.lobby-room .tv-player-list>div').count(),6);
+ await o.getByRole('button',{name:'Fewer Mortbots'}).click();
+ await o.waitForFunction(()=>document.querySelector('.compact-bot-picker output')?.textContent==='4');
  assert.equal(await o.locator('.word-hub-toggle').count(),0);await o.screenshot({path:'qa/owner-classic-lobby-762.png'});
  if(process.env.MORTPLASH_KIDS_TEST==='1'){
   const kids=o.getByRole('switch',{name:'Family Friendly'});await kids.waitFor();assert.equal(await kids.isChecked(),false);
@@ -175,7 +184,7 @@ try{
  await o.locator('dialog[open]').waitFor({state:'detached'});
  assert.equal(new URL(o.url()).pathname,'/tv');
  const phone=await context({playerToken:human.token,room:classic,width:390,height:844}),p=await phone.newPage();
- await p.goto(origin+'/play?room='+classic);await p.locator('.my-avatar-card').waitFor();await healthy(p,false);
+ await p.goto(origin+'/play?room='+classic);await p.locator('.my-avatar-card').waitFor();await healthy(p,false);assert.equal(await p.locator('.lobby-room .lobby-room-code').count(),1);assert.equal(await p.getByRole('button',{name:'More Mortbots'}).count(),0);await verifyQR(p,classic);
  await o.getByRole('button',{name:'Start game',exact:true}).click();await o.locator('main[data-phase="theme_roll"]').waitFor();
  await db.query('update mortplash_private.rooms set deadline=0 where code=$1',[classic]);
  ok(await call({action:'state',code:classic},owner));
@@ -189,9 +198,17 @@ try{
  assert.equal(await gp.locator('[data-mode="classic"]').isDisabled(),true);assert.equal(await gp.locator('.quiz-game-options button').count(),3);assert.equal(await gp.locator('.word-hub-toggle').count(),0);
  if(process.env.MORTPLASH_KIDS_TEST==='1') {const kids=gp.getByRole('switch',{name:'Family Friendly'});await kids.waitFor();assert.equal(await kids.isChecked(),false);await kids.click();await gp.waitForFunction(()=>document.querySelector('input[aria-label="Family Friendly"]')?.checked===true);await kids.click();await gp.waitForFunction(()=>document.querySelector('input[aria-label="Family Friendly"]')?.checked===false);}
 
- const quiz=ok(await call({action:'create',gameMode:'quiz',questionLanguage:'en',botCount:4},guest)).code;
- ok(await call({action:'join',code:quiz,nickname:'QuizTVFixture',avatarId:1}));
+ const quiz=ok(await call({action:'create',gameMode:'quiz',questionLanguage:'en',botCount:0},guest)).code;
  const qs=ok(await call({action:'screen_link',code:quiz},guest));
+ await gp.goto(origin+'/tv?room='+quiz+'#'+qs.screenToken);await gp.getByRole('button',{name:'More Mortbots'}).waitFor();
+ assert.equal(await gp.locator('.lobby-room .tv-player-list>div').count(),0);
+ await gp.getByRole('button',{name:'More Mortbots'}).click();
+ await gp.waitForFunction(()=>document.querySelector('.compact-bot-picker output')?.textContent==='1');
+ await gp.getByRole('button',{name:'Fewer Mortbots'}).click();
+ await gp.waitForFunction(()=>document.querySelector('.compact-bot-picker output')?.textContent==='0');
+ assert.equal(await gp.getByRole('button',{name:'Fewer Mortbots'}).isDisabled(),true);
+ ok(await call({action:'join',code:quiz,nickname:'QuizTVLongNickname',avatarId:1}));
+ ok(await call({action:'bots',code:quiz,count:11},guest));
  const scanner=await context({width:390,height:844}),scan=await scanner.newPage();
  await scan.addInitScript(()=>{Object.defineProperty(Document.prototype,'fullscreenEnabled',{configurable:true,get:()=>false});Object.defineProperty(Document.prototype,'webkitFullscreenEnabled',{configurable:true,get:()=>false});});
  await scan.goto(origin+'/play?room='+quiz);await scan.locator('#room-code').waitFor();assert.equal(await scan.locator('#room-code').inputValue(),quiz);await scan.getByRole('button',{name:'Fullscreen help'}).click();await scan.getByText('Fullscreen is unavailable in this browser.',{exact:true}).waitFor();await scanner.close();
@@ -203,12 +220,20 @@ try{
    const b=await control.boundingBox();assert.ok(b&&b.x>=0&&b.x+b.width<=width+1&&b.height>=44,JSON.stringify({width,b}));
   }
   await verifyQR(sp,quiz);
+  assert.equal(await sp.locator('.lobby-room .lobby-room-code').count(),1);
+  assert.equal(await sp.locator('.lobby-room .tv-player-list>div').count(),12);
+  assert.equal(await sp.getByRole('button',{name:'More Mortbots'}).isDisabled(),true);
+  assert.equal(await sp.locator('.tv-status').count(),0);
+  for(const control of [sp.getByRole('button',{name:'More Mortbots'}),sp.getByRole('button',{name:'Fewer Mortbots'})]){
+   const b=await control.boundingBox();assert.ok(b&&b.x>=0&&b.x+b.width<=width+1&&b.width>=44&&b.height>=44,JSON.stringify({width,b}));
+  }
   const langBox=await sp.locator('.compact-language-picker').boundingBox(),familyBox=await sp.locator('.kids-option').boundingBox();assert.ok(langBox.x+langBox.width<=familyBox.x+2 && Math.abs(langBox.y-familyBox.y)<3,JSON.stringify({width,langBox,familyBox}));
   const row=await sp.locator('.lobby-option-row').boundingBox();assert.ok(row&&row.x>=0&&row.x+row.width<=width+1,JSON.stringify({width,row}));
   for(const input of [sp.getByRole('radio',{name:'English',exact:true}),sp.getByRole('switch',{name:'Family Friendly'})]) {const b=await input.boundingBox();assert.ok(b&&b.width>=44&&b.height>=44,JSON.stringify({width,b}));}
-  await sp.screenshot({path:'qa/lobby-762-'+width+'.png'});await sized.close();
+  await sp.screenshot({path:'qa/lobby-763-'+width+'.png',fullPage:true});await sized.close();
  }
 
+ ok(await call({action:'bots',code:quiz,count:4},guest));
  await gp.goto(origin+'/tv?room='+quiz+'#'+qs.screenToken);await gp.locator('.tv-join-ticket').waitFor();await healthy(gp,true);
  await gp.screenshot({path:'qa/smart-tv-quiz-lobby.png'});
  const tvEnglish=gp.getByRole('radio',{name:'English',exact:true});await tvEnglish.waitFor();assert.equal(await tvEnglish.isChecked(),true);
@@ -220,6 +245,7 @@ try{
  await gp.reload();await gp.locator('main[data-game-mode="quiz"]:not([data-phase="loading"])').waitFor();await healthy(gp,true);
  assert.equal(new URL(gp.url()).pathname,'/tv');await g.close();
 
+ }
  // Join from a fresh page, then exercise a real server-authoritative ready window.
  if(process.env.MORTPLASH_KIDS_TEST==='1'){
   const readyHost=await host('ReadyFixture'),readyCode=ok(await call({action:'create',gameMode:'quiz',presentationVersion:1,quizMods:[],botCount:2},readyHost)).code;
@@ -240,19 +266,23 @@ try{
   assert.equal(await pp.locator('.quiz-option').count(),0);assert.ok(await tp.locator('.quiz-prompt h2').isVisible());
   const early=await call({action:'quiz_answer',code:readyCode,ordinal:1,choice:0},{token:readyPlayer.token});assert.equal(early.status,409);
   await pp.screenshot({path:'qa/anticipation-762.png',animations:'disabled'});
-  unlock=Date.now()+4000;
+  // Foreground the phone before reconnecting; a hidden test tab may defer
+  // its initial state read. Leave time for a cold browser reload.
+  await tc.close();await pp.bringToFront();
+  unlock=Date.now()+8000;
   await db.query('update mortplash_private.rooms set action_open_at=$2,deadline=$2::bigint+20000 where code=$1',[readyCode,unlock]);
-  await pp.reload();await pp.locator('.quiz-option').first().waitFor({timeout:9000});
+  await pp.reload({waitUntil:'domcontentloaded'});
+  try{await pp.locator('.quiz-option').first().waitFor({timeout:16000});}catch(e){console.error('Reconnect fixture', {elapsedAfterUnlock:Date.now()-unlock,phase:await pp.locator('main').getAttribute('data-phase').catch(()=>null),ready:await pp.locator('.get-ready').count()});throw e;}
   assert.ok(Date.now()>=unlock-100);assert.ok(Date.now()-unlock<3000,'player countdown restarted on reload');
   assert.equal(await pp.locator('.get-ready').count(),0);assert.ok(await pp.locator('.quiz-option').first().isEnabled());
   assert.ok(Number(await pp.locator('.mobile-countdown b').textContent())>=18);
   await pp.locator('.quiz-option').first().click();await pp.getByText('Answer locked in',{exact:true}).waitFor();
-  await pc.close();await tc.close();
+  await pc.close();
  }
  // The bare HTML explains a failed script load without relying on React.
  const bad=await context({broken:true,smart:true}),b=await bad.newPage();
  await b.goto(origin+'/tv');await b.locator('#mortplash-startup-failure').waitFor({state:'visible',timeout:15000});
  assert.equal(await b.getByRole('link',{name:'Reload'}).isVisible(),true);await bad.close();
  assert.deepEqual(errors,[]);
- console.log('PASS: real Chromium '+browser.version()+': /tv, older APIs, scoped token/reload, owner and restricted host, both game modes/languages and start transitions, admin dialog, player reconnect, five phone/PC resolutions, remote focus, intro isolation and failed-bundle recovery.');
+ console.log(process.env.MORTPLASH_READY_ONLY==='1'?'PASS: focused anticipation reconnect and startup recovery in Chromium '+browser.version():'PASS: real Chromium '+browser.version()+': /tv, older APIs, scoped token/reload, owner and restricted host, both game modes/languages and start transitions, admin dialog, player reconnect, five phone/PC resolutions, remote focus, intro isolation and failed-bundle recovery.');
 }finally{await browser.close();await db.close();await new Promise(r=>server.close(r));}

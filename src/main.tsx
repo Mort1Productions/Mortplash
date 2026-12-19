@@ -78,3 +78,5 @@ import './smart-tv.css';
 import './anticipation.css';
 
 import './fullscreen.css';
+
+import './lobby-room.css';

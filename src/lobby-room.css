@@ -1,0 +1,71 @@
+/* One visually joined panel, with the scannable join ticket and roster instead
+   of repeating the code in a status bar. Keep mode cards unchanged. */
+.mort-app .lobby-room {
+  width:100%;max-width:790px;min-width:0;margin:8px auto 20px;
+  border:1px solid #fff0c73d;border-radius:16px;background:#28173fee;
+  box-shadow:0 5px 0 #150d2277;
+}
+.mort-app .lobby-room .lobby-join {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  gap:8px;text-align:center;background:#fff3dc;color:#29122f;
+  width:100%;min-width:0;margin:0;padding:9px 12px;
+  border:0;border-radius:15px 15px 0 0;box-shadow:none;
+}
+.lobby-room .lobby-join .tv-join-copy {min-width:0}
+.lobby-room .lobby-join .lobby-room-code {
+  display:block;font-size:clamp(34px,9vw,77px);line-height:1.08;
+  letter-spacing:.12em;font-weight:1000;white-space:nowrap;
+}
+.lobby-room .lobby-join p {margin-top:5px;font-size:clamp(11px,2.6vw,16px);font-weight:800;overflow-wrap:anywhere}
+.mort-app .lobby-room .lobby-join .room-qr {margin:0}
+.mort-app .lobby-room .room-qr canvas {width:clamp(100px,14vw,144px)}
+.lobby-share {
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ min-height:44px;padding:0 8px;border:0;background:none;color:#472858;
+ font-size:12px;font-weight:800;
+}
+.lobby-roster {min-width:0;padding:10px 12px 12px}
+.lobby-roster-bar {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lobby-player-count {display:flex;align-items:center;gap:5px;min-height:44px;font-size:13px;white-space:nowrap;color:#fff0c7}
+.lobby-player-count strong {font-size:16px;font-variant-numeric:tabular-nums}
+.lobby-language-status {font-size:13px;font-weight:700}
+.mort-app .lobby-room .compact-bot-picker {display:flex;align-items:center;gap:4px;margin:0;min-width:0}
+.mort-app .lobby-room .compact-bot-picker legend {float:left;align-self:center;display:flex;gap:5px;margin:0;padding:0 4px 0 0;font-size:12px}
+.mort-app .lobby-room .compact-bot-picker .bot-stepper {padding:0;border:0;background:none;gap:2px}
+.mort-app .lobby-room .compact-bot-picker .bot-stepper button {width:44px;height:44px;background:#4a3168;border-color:#fff0c744;border-radius:9px}
+.mort-app .lobby-room .compact-bot-picker .bot-stepper output {min-width:22px;font-size:17px}
+.mort-app .lobby-room .lobby-player-list {
+  display:flex;justify-content:center;align-items:flex-start;flex-wrap:wrap;
+  gap:8px 6px;margin:8px 0 0;min-width:0;width:100%;
+}
+.mort-app .lobby-room .lobby-player-list:empty {display:none}
+.mort-app .lobby-room .lobby-player-list>.lobby-player {
+  display:flex;flex-flow:column nowrap;align-items:center;gap:3px;
+  width:clamp(58px,21%,100px);min-width:0;text-align:center;font-size:12px;
+  overflow-wrap:anywhere;
+}
+.mort-app .lobby-room .lobby-player .player-avatar {width:min(100%,66px)!important;height:auto!important;aspect-ratio:1}
+.lobby-room .lobby-player .player-nickname {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
+.lobby-room .lobby-player .bot-label,.lobby-room .lobby-player .vip-label {font-size:8px!important;max-width:100%;padding-inline:2px}
+.lobby-fill-bots {display:block;margin:5px auto 0;padding:4px 12px;min-height:44px;border:0;background:transparent;color:var(--mint);font-size:12px;font-weight:800}
+.lobby-fill-bots:disabled {opacity:.5}
+.tv-display[data-phase=lobby] .tv-start {margin-top:12px}
+@media (min-width:900px) {
+ .tv-display .lobby-room {display:grid;grid-template-columns:minmax(280px, .85fr) minmax(0,1.35fr);max-width:1100px;align-items:stretch}
+ .mort-app.tv-display .lobby-room .lobby-join {border-radius:15px 0 0 15px;padding:14px}
+ .tv-display .lobby-room .lobby-room-code {font-size:clamp(46px,4.7vw,80px)}
+ .tv-display .lobby-room .lobby-roster {align-self:center;padding:10px 16px}
+ .mort-app.tv-display .lobby-room .lobby-player-list>.lobby-player {width:calc((100% - 36px)/6);max-width:96px}
+ .mort-app.tv-display .lobby-room .lobby-player .player-avatar {width:min(100%,72px)!important}
+ .tv-display .lobby-room .lobby-player-count {font-size:16px}
+ .tv-display .lobby-room .lobby-player-count strong {font-size:19px}
+}
+@media (max-width:360px) {
+ .mort-app .lobby-room .lobby-join {padding:8px;gap:5px}
+ .lobby-roster {padding:8px}
+ .lobby-roster-bar {gap:3px}
+ .mort-app .lobby-room .compact-bot-picker legend {font-size:11px;gap:2px}
+ .mort-app .lobby-room .compact-bot-picker legend svg {display:none}
+ .lobby-player-count {font-size:12px;gap:3px}
+ .lobby-player-count svg {width:16px}
+}

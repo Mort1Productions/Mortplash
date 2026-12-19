@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.6.3 – 2026-12-19
+
+- Consolidate the public code, scan-to-join QR, roster and player count into one adaptive room card. Keep large mode cards and existing settings.
+- Restore authenticated owner-only add/remove Mortbots in the TV lobby, using the existing server capacity and permissions.
+- Preserve the outgoing lobby track while playback buffers or is rejected, retain the old recording across its end if needed, and switch immediately on fixed-volume browsers after playback starts. Keep crossfades where supported and avoid the second track’s measured leading silence.
+- No backend, content, scoring or game-clock changes.
+
 ## 7.6.2 – 2026-12-19
 
 - Unified horizontal language / Family Friendly lobby settings, compact Admin, and a locally generated high-contrast room QR code.
