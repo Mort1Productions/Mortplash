@@ -200,3 +200,9 @@ html[data-smart-tv] :is(button,a,input,select,textarea,summary,[tabindex]):focus
 }
 .mort-app .quiz-game-options button[data-mode=learn]:not(.mode-locked){background:linear-gradient(135deg,#239b6c,#105d4c);border-color:#8ee4b1;color:#fff8e1}
 .mort-app .quiz-game-options button[data-mode=learn].mode-locked .mode-lock{position:absolute;top:7px;right:7px;width:18px;height:18px}
+
+.mort-app{--learn-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23fffadc' font-family='sans-serif' font-weight='bold' font-size='27' text-anchor='middle'%3E%3Ctext x='20 60 100' y='30'%3E1+A%3C/text%3E%3Ctext x='20 60 100' y='70'%3E%C3%972B%3C/text%3E%3Ctext x='20 60 100' y='110'%3EC%C3%B73%3C/text%3E%3C/g%3E%3C/svg%3E")}
+.mort-app .quiz-game-options>button[data-mode=learn]:not(.mode-locked){--texture:var(--learn-pattern);--texture-opacity:.44;--tile-size:clamp(90px,11vw,120px)}
+.mort-app .quiz-game-options>button[data-mode=learn]:not(.mode-locked):is(:hover,:focus-visible){box-shadow:0 0 15px #ffcb50;border-color:#ffde80}
+.mort-app .compact-language-picker .language-choice img.language-flag{display:block;width:clamp(34px,4vw,56px);max-width:100%;height:auto;object-fit:contain}
+.mort-app .compact-language-picker .language-choice-selected img{filter:drop-shadow(0 0 3px #ffc845)}

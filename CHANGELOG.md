@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.8.0 – Learn and language controls (2026-12-19)
+
+- Save age levels 5–9 and Maths or Norwegian-to-English practice per Learn profile. Apply backend/learn-780.sql after 770 before publishing.
+- Give 750 Mortcoins per correct answer including prior progress, shared across subjects. Keep permanent avatar milestones. Show mistakes, correct answers and practice missed words again.
+- Add illustrated language flags, simplify Family Friendly and animate the Learn card and background.
+
 ## 7.7.0 – Mortplash Learn (2026-12-19)
 
 - Third mode, reserved for Mort1, with separately enrolled private player profiles and independent Norwegian grade-two maths practice.
@@ -441,3 +447,4 @@ No unreleased changes.
 - Separated theme identity, game type and round progress during play.
 - Adjusted logo framing and centering using visible artwork bounds.
 - Checked the TV minigame layouts with 6 and 12 players at 720p and 1080p.
+

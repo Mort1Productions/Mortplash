@@ -69,3 +69,38 @@
 .learn-app[data-motion-paused] .learn-confetti i,.learn-app [data-motion-paused] .learn-confetti i{animation-play-state:paused}
 @media(max-width:480px){.learn-form-fields{grid-template-columns:1fr}.learn-app .learn-shell{gap:11px}.learn-player .player-avatar{width:56px!important;height:56px!important}.learn-card,.learn-progress{padding:12px}.learn-profile-row>.player-avatar{width:44px!important;height:44px!important}.learn-answers{gap:9px}.learn-game{gap:10px}.learn-tools{gap:3px}.learn-tools .learn-icon{width:44px}.learn-app .learn-header{grid-template-columns:48px minmax(0,1fr) 92px;min-height:66px}}
 @media(prefers-reduced-motion:reduce){.learn-app *,.learn-app *:before,.learn-app *:after{animation:none!important;transition:none!important}}
+
+.learn-app:before{content:"";position:fixed;inset:0;pointer-events:none;background:var(--learn-pattern) 0 0/180px 180px;opacity:.09;animation:learn-drift 22s linear infinite}
+@keyframes learn-drift{to{background-position:180px 180px}}
+.learn-settings{display:flex;justify-content:center;gap:8px}
+.learn-settings select{font:inherit;font-weight:800;color:#fff9df;background:#14483e;border:2px solid #80d8ad;border-radius:14px;padding:0 12px;min-height:44px;max-width:49%}
+.learn-answers button.mistake{background:#ba203c;border-color:#ffabac;opacity:1;animation:learn-error .46s ease-out}
+@keyframes learn-error{0%,45%{transform:translateX(-5px);background:#ff4051}22%,70%{transform:translateX(5px)}}
+.learn-answers.words button{font-size:clamp(16px,3.7vw,34px);overflow-wrap:anywhere;padding:3px;flex-wrap:wrap}
+.learn-question h1 small{display:block;font-size:clamp(15px,2vw,24px)}
+.learn-coins.mortcoin-counter{display:flex;position:relative;align-items:center;font-size:20px;color:#ffdb69;gap:5px}
+.learn-coins .mortcoin{width:26px;height:26px}
+.learn-hop{animation:learn-hop .55s .95s 6}
+@keyframes learn-hop{45%{transform:translateY(-8px) rotate(6deg)}75%{transform:rotate(-4deg)}}
+html[data-motion-paused] .learn-app:before,html[data-motion-paused] .learn-hop{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.learn-app:before{animation:none}}
+@media(max-height:800px){
+.learn-app .learn-player-shell{gap:8px;padding-block:5px}
+.learn-player-shell .learn-header{min-height:44px}
+.learn-player-shell .animated-mort-logo{max-width:100px}
+.learn-progress{padding:6px 10px}
+.learn-player{margin-bottom:2px}
+.learn-player h2{font-size:18px}
+.learn-player>div strong{font-size:13px}
+.learn-game,.learn-feedback{gap:7px}
+.learn-question{min-height:clamp(60px,12vh,88px);padding:4px}
+.learn-answers button{min-height:clamp(50px,10vh,74px)}
+.learn-feedback .learn-primary{min-height:44px;padding:5px}
+}
+@media(max-height:480px) and (min-width:540px){
+.learn-app .learn-player-shell{grid-template-columns:35% 1fr;align-content:start}
+.learn-player-shell .learn-game{grid-column:2;grid-row:1/5}
+.learn-player-shell .learn-card,.learn-player-shell .learn-error{grid-column:1/-1}
+.learn-player-shell .learn-tools{flex-wrap:wrap}
+.learn-settings select{padding:0 3px}
+}

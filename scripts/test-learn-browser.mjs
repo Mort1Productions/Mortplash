@@ -11,6 +11,7 @@ await db.exec(`create function extensions.gen_salt(text,integer) returns text la
 await db.exec(await kidsTestMigration());
 await db.exec(await readFile('backend/anticipation-762.sql','utf8'));
 await db.exec(await readFile('backend/learn-770.sql','utf8'));
+await db.exec(await readFile('backend/learn-780.sql','utf8'));
 const owner=await host('Mort1'),guest=await host('GuestFixture');
 const child=ok(await call({action:'learn_admin_create',name:'Practice A',password:'fixture1'},owner)).profiles[0];
 ok(await call({action:'learn_admin_create',name:'Practice B',password:'fixture2'},owner));
@@ -47,7 +48,7 @@ try{
  const screen=ok(await call({action:'screen_link',code:room},owner)).screenToken;
  // Two rooms prevent the existing single-room auto-open from skipping creation.
  ok(await call({action:'create',gameMode:'quiz',botCount:0},owner));
- for(const [width,height] of [[320,568],[390,844],[430,932],[768,768],[1280,720],[1920,1080]]){
+ for(const [width,height] of [[320,568],[390,844],[430,932],[844,390],[768,768],[1280,720],[1920,1080]]){
   const sized=await context(owner.hostToken,{width,height}),page=sized.p;
   for(const [route,pair] of [['/host',['.host-toolbar-actions .compact-admin','.host-toolbar-actions .device-menu summary']],['/host?room='+room+'#'+screen,['.tv-menu-group .compact-admin','.tv-menu-group .host-menu summary']],['/tv?room='+room+'#'+screen,['.tv-menu-group .compact-admin','.tv-menu-group .host-menu summary']]]){
    await page.goto(origin+route);await page.locator(pair[0]).waitFor();console.log('Checking toolbar',route.split('?')[0],width);await page.locator(pair[1]).waitFor({timeout:5000});
@@ -55,7 +56,12 @@ try{
    const a=await page.locator(pair[0]).boundingBox(),b=await page.locator(pair[1]).boundingBox();
    assert.ok(a&&b&&Math.abs(a.y-b.y)<3&&Math.abs(a.height-b.height)<3&&Math.max(a.x,b.x)-Math.min(a.x+a.width,b.x+b.width)<=12,JSON.stringify({route,width,a,b}));
    assert.ok([a,b].every(r=>r.x>=0&&r.x+r.width<=width+1&&r.width>=44&&r.height>=44),JSON.stringify({route,width,a,b}));
-   assert.equal(await page.locator('.language-flag').count(),0);
+   assert.equal(await page.locator('.language-flag').count(),2);
+   await page.waitForFunction(()=>[...document.querySelectorAll('.language-flag')].every(f=>f.naturalWidth&&f.width>=28&&f.height>=18));
+   if(route==='/host'){
+    await page.emulateMedia({reducedMotion:'no-preference'});const tile=await page.locator('[data-mode=learn]').evaluate(b=>{const s=getComputedStyle(b,'::before');return [s.backgroundImage,Number(s.opacity),s.animationName]});
+    assert.ok(tile[0].includes('svg')&&tile[1]>=.35&&tile[2]!=='none',JSON.stringify(tile));await page.emulateMedia({reducedMotion:'reduce'});
+   }
    for(const input of [page.getByRole('radio',{name:'English',exact:true}),page.getByRole('switch',{name:'Family Friendly'})]){const target=await input.boundingBox();assert.ok(target&&target.width>=44&&target.height>=44,JSON.stringify({route,width,target}));}
    assert.equal(await page.locator('.quiz-game-options button').count(),3);
    const lang=await page.locator('.compact-language-picker').boundingBox(),family=await page.locator('.kids-option').boundingBox();assert.ok(lang&&family&&lang.x+lang.width<=family.x+2&&Math.abs(lang.y-family.y)<3,JSON.stringify({route,width,lang,family}));
@@ -67,7 +73,7 @@ try{
   }
   await sized.c.close();
  }
- console.log('PASS paired Options/Admin, visible vector language/family icons, horizontal settings and dropdown bounds across 18 host/TV layouts');
+ console.log('PASS paired Options/Admin, visible vector language/family icons, horizontal settings and dropdown bounds across 21 host/TV layouts');
  const admin=await context(owner.hostToken,{width:1280,height:720});await admin.p.goto(origin+'/host');await admin.p.getByRole('button',{name:'Learn',exact:true}).click();await admin.p.waitForURL('**/learn');
  await admin.p.getByText('Practice A',{exact:true}).waitFor();await admin.p.getByText('Practice B',{exact:true}).waitFor();await fit(admin.p);await admin.p.screenshot({path:'qa/learn-parent.png',fullPage:true});await admin.c.close();
  const denied=await context(guest.hostToken);await denied.p.goto(origin+'/host');await denied.p.getByRole('button',{name:'Learn — locked'}).waitFor();assert.equal(await denied.p.getByRole('button',{name:'Learn — locked'}).isDisabled(),true);
@@ -88,6 +94,18 @@ try{
  await p.getByRole('button',{name:'Neste'}).click();
  await p.waitForFunction(()=>[...document.querySelectorAll('.learn-answers button')].every(b=>!b.disabled));
  for(const [width,height] of [[320,568],[390,844],[430,932],[1280,720],[1920,1080]]){await p.setViewportSize({width,height});await fit(p);await p.screenshot({path:'qa/learn-'+width+'.png',fullPage:true});}
+ await p.getByLabel('Nivå').selectOption('9');
+ await p.waitForFunction(()=>document.querySelector('[aria-label=Nivå]').value==='9'&&!document.querySelector('[aria-label=Nivå]').disabled);
+ await p.getByLabel('Fag').selectOption('english');
+ await p.locator('.learn-answers.words').waitFor();
+ const row=(await db.query('select answer,labels from mortplash_private.learn_profiles where id=$1',[child.id])).rows[0];
+ await p.locator('.learn-answers button').nth(row.answer%4).click();
+ await p.locator('.mistake svg').waitFor();
+ assert.equal(await p.locator('.correct').innerText(),row.labels[row.answer-1]);
+ assert.equal(await p.locator('.learn-coins b').innerText(),'3750');
+ for(const [width,height] of [[320,568],[390,844],[844,390],[1280,720]]){
+  await p.setViewportSize({width,height});await fit(p);await p.screenshot({path:'qa/wrong-'+width+'.png',fullPage:true});
+ }
  await p.reload();await p.getByText('5 riktige',{exact:true}).waitFor();assert.equal(await p.locator('.learn-player .player-avatar').getAttribute('data-avatar-id'),'1');
  await p.getByRole('button',{name:'Mine figurer',exact:true}).click();await p.locator('.learn-avatar-grid').waitFor();assert.equal(await p.locator('.learn-avatar-choice').count(),28);assert.equal(await p.locator('.learn-avatar-choice:disabled').count(),26);
  await p.setViewportSize({width:320,height:568});await fit(p);await p.screenshot({path:'qa/learn-collection.png',fullPage:true});
@@ -95,3 +113,4 @@ try{
  assert.deepEqual(pageErrors,[]);
  console.log('PASS Learn browser: Mort1-only entry, restricted host, child login, 5 answers, avatar reveal and selection, 5 viewports, reload, collection and logout ('+browser.version()+')');
 }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));await db.close();}
+

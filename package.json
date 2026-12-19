@@ -1,6 +1,6 @@
 {
   "name": "mortplash-direct-upload",
-  "version": "7.7.0",
+  "version": "7.8.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -64,3 +64,4 @@
     "vite": "8.0.13"
   }
 }
+

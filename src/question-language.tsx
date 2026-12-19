@@ -10,9 +10,10 @@ export function QuestionLanguagePicker({value,onChange,disabled=false,name='ques
       <div className="language-segments">
         {(['en','nb'] as const).map(language=><label key={language} title={questionLanguageName(language)} className={language===value?'language-choice language-choice-selected':'language-choice'}>
           <input type="radio" name={name} value={language} aria-label={questionLanguageName(language)} checked={value===language} onChange={()=>onChange(language)}/>
-          <strong aria-hidden="true">{language==='en'?'EN':'NO'}</strong>
+          <img className="language-flag" src={"/flags/"+language+".webp"} alt=""/>
         </label>)}
       </div>
     </div>
   </fieldset>;
 }
+

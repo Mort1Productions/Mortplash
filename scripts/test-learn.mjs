@@ -14,6 +14,7 @@ try{
  await db.exec(await readFile('backend/anticipation-762.sql','utf8'));
  const migration=await readFile('backend/learn-770.sql','utf8');
  await db.exec(migration);await db.exec(migration);
+ await db.exec(await readFile('backend/learn-780.sql','utf8'));
  const owner=await host('Mort1'),guest=await host('GuestFixture');
  const action=(action,data={},session={})=>call({action,...data},session);
  for(const s of [{},guest])for(const a of ['learn_admin_list','learn_admin_create','learn_admin_reset','learn_admin_enabled'])assert.equal((await action(a,{name:'Fake',password:'test00'},s)).status,403);
@@ -66,6 +67,25 @@ try{
    }
   }
  }
+ st=ok(await action('learn_state',{},as));
+ assert.equal(st.profile.coins,3750);
+ assert.equal((await action('learn_settings',{age:10,subject:'math',questionId:st.question.id},as)).status,400);
+ for(let age=5;age<=9;age++){
+  for(const subject of ['english','math']){
+   st=ok(await action('learn_settings',{age,subject,questionId:st.question.id},as));
+   assert.equal(st.profile.subject,subject);assert.equal(st.profile.age,age);
+   for(let i=0;i<20;i++){
+    if(subject==='english'){
+     assert.equal(new Set(st.question.labels).size,4);assert.ok(st.question.labels.every(Boolean));
+    }else assert.equal(st.question.labels,null);
+    const prompt=st.question.prompt;
+    st=await answer(st,false);
+    assert.equal(st.profile.coins,3750);
+    st=ok(await action('learn_next',{questionId:st.question.id},as));
+    if(subject==='english')assert.notEqual(st.question.prompt,prompt);
+   }
+  }
+ }
  // Reset / disable invalidate all sessions and keep earned progress.
  ok(await action('learn_admin_reset',{id:aId,password:'newpass1'},owner));
  assert.equal((await action('learn_state',{},as)).status,401);
@@ -82,3 +102,4 @@ try{
  assert.equal((await db.query("select has_table_privilege('anon','mortplash_private.learn_profiles','SELECT') as readable,has_function_privilege('authenticated','mortplash_private.learn_api(jsonb,text,text,text)','EXECUTE') as executable")).rows[0].readable,false);
  console.log('PASS Learn: private administration, scoped sessions, server-generated math, avatar unlocks, idempotence, reconnect, rate limit, and Classic/Quiz creation');
 }finally{await db.close();}
+
