@@ -146,6 +146,81 @@ try{
  }
  assert.equal(allNb.size,150);assert.equal(allEn.size,150);
  assert.equal((await db.query("select has_function_privilege('anon','mortplash_private.learn_vocabulary(integer)','EXECUTE') as allowed")).rows[0].allowed,false);
+ // 8.0: additive migration, no lost progress, separate exact review schedules.
+ const before=ok(await call({action:'learn_state',id:aId},owner)).profile;
+ const migration800=await readFile('backend/learn-800.sql','utf8');
+ await db.exec(migration800);await db.exec(migration800);
+ assert.equal((await call({action:'learn_state',id:aId},owner)).status,409);
+ const after=ok(await call({learnVersion:8,action:'learn_state',id:aId},owner)).profile;
+ for(const key of ['correct','attempts','avatar','coins','unlocked'])assert.equal(before[key],after[key]);
+ const wordBank=new Set();
+ for(let level=5;level<=9;level++){
+  const {rows}=await db.query('select * from mortplash_private.learn_words_800($1)',[level]);
+  assert.equal(rows.length,30);for(const w of rows){assert.ok(!wordBank.has(w.en));wordBank.add(w.en);}
+  for(const advanced of [false,true]){
+   const {rows:pool}=await db.query('select * from mortplash_private.learn_math_pool($1,$2)',[level,advanced]);
+   assert.ok(pool.length>=25);assert.equal(new Set(pool.map(q=>q.key)).size,pool.length);
+   assert.equal(pool.some(q=>[9,10].includes(q.skill)),advanced&&level>=8);
+   for(const q of pool){
+    assert.ok(q.answer>=0&&q.answer<=100);assert.ok(q.explanation);
+    if(q.visual?.type==='clock')assert.equal(q.answer,q.visual.hour*2+q.visual.minute/30);
+   }
+  }
+ }
+ assert.equal(wordBank.size,150);
+ const clips=JSON.parse(await readFile('src/learn-pronunciation.json','utf8'));
+ assert.deepEqual(new Set(Object.keys(clips)),wordBank);
+ for(const [word,[level,start,duration]] of Object.entries(clips)){assert.ok(level>=5&&level<=9&&start>=0&&duration>0,word);}
+ for(let level=5;level<=9;level++)assert.ok((await readFile('public/learn-audio/level-'+level+'.mp3')).length>20000);
+
+ const history=async()=> (await db.query('select * from mortplash_private.learn_practice_history where profile_id=$1 order by last_attempt',[aId])).rows;
+ const read=async()=> (await db.query('select exercise_key,answer,exercise_category,question_id,skill from mortplash_private.learn_profiles where id=$1',[aId])).rows[0];
+ let v=ok(await call({learnVersion:8,action:'learn_start',id:aId,age:7,categories:1,advanced:false,sessionLength:10},owner));
+ const first=await read(); assert.ok(v.question.kind&&!('answer' in v.question)&&!('explanation' in v.question));
+ let correctThisSession=0;
+ for(let i=0;i<10;i++){
+  const row=await read();if(i===3)assert.equal(row.exercise_key,first.exercise_key,'missed exact exercise should return after two other answers');
+  const choice=i===0?v.question.options.find(x=>x!==row.answer):row.answer;
+  if(i>0)correctThisSession++;
+  const req={learnVersion:8,action:'learn_answer',id:aId,questionId:v.question.id,choice};
+  const got=ok(await call(req,owner));
+  assert.equal(got.session.answered,i+1);assert.equal(got.session.correct,correctThisSession);
+  assert.equal(got.question.correct,i>0);assert.ok(got.question.explanation);
+  const h=await history();assert.ok(h.some(h=>h.exercise_key===row.exercise_key));
+  const duplicate=ok(await call(req,owner));assert.equal(duplicate.session.answered,i+1);assert.deepEqual(await history(),h);
+  v=ok(await call({learnVersion:8,action:'learn_next',id:aId,questionId:got.question.id},owner));
+  if(i<9)assert.notEqual(got.question.id,v.question.id);else assert.equal(got.question.id,v.question.id);
+ }
+ const done=v;v=ok(await call({learnVersion:8,action:'learn_continue',id:aId},owner));assert.equal(v.session.answered,0);assert.notEqual(v.question.id,done.question.id);
+ const bHistory=(await db.query('select count(*)::int n from mortplash_private.learn_practice_history where profile_id=$1',[bId])).rows[0];assert.equal(bHistory.n,0);
+ // Exercise retrieval on a later day and private authorization.
+ await db.query('update mortplash_private.learn_profiles set featured=true,enabled=true where id=$1',[bId]);
+ let bPractice=ok(await call({learnVersion:8,action:'learn_start',id:bId,age:7,categories:2},owner));
+ const bKey=(await db.query('select exercise_key,answer from mortplash_private.learn_profiles where id=$1',[bId])).rows[0];
+ bPractice=ok(await call({learnVersion:8,action:'learn_answer',id:bId,questionId:bPractice.question.id,choice:bPractice.question.options.find(x=>x!==bKey.answer)},owner));
+ await db.query("update mortplash_private.learn_practice_history set due_at=now()-interval '1 day',due_attempt=99999 where profile_id=$1",[bId]);
+ bPractice=ok(await call({learnVersion:8,action:'learn_next',id:bId,questionId:bPractice.question.id},owner));
+ const bSecond=(await db.query('select exercise_key,answer from mortplash_private.learn_profiles where id=$1',[bId])).rows[0];
+ assert.notEqual(bSecond.exercise_key,bKey.exercise_key);
+ bPractice=ok(await call({learnVersion:8,action:'learn_answer',id:bId,questionId:bPractice.question.id,choice:bSecond.answer},owner));
+ bPractice=ok(await call({learnVersion:8,action:'learn_next',id:bId,questionId:bPractice.question.id},owner));
+ assert.equal((await db.query('select exercise_key from mortplash_private.learn_profiles where id=$1',[bId])).rows[0].exercise_key,bKey.exercise_key);
+
+ assert.equal((await call({learnVersion:8,action:'learn_continue',id:aId},guest)).status,403);
+ assert.equal((await db.query("select has_table_privilege('anon','mortplash_private.learn_practice_history','SELECT') as allowed")).rows[0].allowed,false);
+ // Test all categories with exact keys and every generated answer has four unique choices.
+ for(let level=5;level<=9;level++)for(const category of [1,2,4]){
+  v=ok(await call({learnVersion:8,action:'learn_start',id:aId,age:level,categories:category,sessionLength:0},owner));
+  for(let i=0;i<18;i++){
+   const row=await read();assert.equal(row.exercise_category,category);assert.equal(v.question.options.length,4);assert.equal(new Set(v.question.options).size,4);assert.ok(v.question.options.includes(row.answer));
+   assert.ok(!('answer' in v.question)&&!('explanation' in v.question));
+   if(category===2)assert.ok(!('audio' in v.question));if(category===4)assert.ok(wordBank.has(v.question.audio));
+   const got=ok(await call({learnVersion:8,action:'learn_answer',id:aId,questionId:v.question.id,choice:row.answer},owner));
+   assert.ok(got.question.correct);assert.ok(got.question.explanation);if(category!==1)assert.ok(wordBank.has(got.question.audio));
+   v=ok(await call({learnVersion:8,action:'learn_next',id:aId,questionId:v.question.id},owner));
+  }
+ }
+ console.log('PASS 8.0 private exact review, grade-two pools, pronunciation privacy, preserved progress, optional sessions, duplicate answers and profile isolation');
  console.log('PASS five distinct 30-word levels, both directions, valid distractors, correct keys and protected helper');
  console.log('PASS owner-only profile cards, all seven category selections and duplicate submissions');
  console.log('PASS Learn: private administration, scoped sessions, server-generated math, avatar unlocks, idempotence, reconnect, rate limit, and Classic/Quiz creation');

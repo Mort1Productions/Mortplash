@@ -18,6 +18,7 @@ ok(await call({action:'learn_admin_create',name:'Practice B',password:'fixture2'
 await db.exec(await readFile('backend/learn-790.sql','utf8'));
 await db.exec(await readFile('backend/learn-791.sql','utf8'));
 await db.exec(await readFile('backend/learn-792.sql','utf8'));
+await db.exec(await readFile('backend/learn-800.sql','utf8'));
 await db.exec('update mortplash_private.learn_profiles set featured=true');
 const root=path.resolve('dist/client'),server=createServer(async(req,res)=>{
  try{let file=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(file!==root&&!file.startsWith(root+path.sep))throw Error('bad path');if((await stat(file)).isDirectory())file=path.join(file,'index.html');res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg'})[path.extname(file)]||'application/octet-stream');res.end(await readFile(file));}catch{res.writeHead(404);res.end();}
@@ -104,12 +105,12 @@ try{
  await p.screenshot({path:'qa/learn-lobby-motion.png'});
  await start();
  await p.locator('.learn-answers').waitFor();
- assert.equal(await p.locator('.learn-progress-info b').innerText(),'0/5');
+ assert.equal(await p.locator('.learn-progress-info b').innerText(),'5 riktige igjen!');
  const textures=await p.locator('.learn-answers button').evaluateAll(els=>els.map(el=>{const s=getComputedStyle(el,'::before');return {image:s.backgroundImage,animation:s.animationName,opacity:+s.opacity}}));
  assert.ok(textures.every(x=>x.image.includes('svg')&&x.animation==='mort-tile-drift'&&x.opacity>=.18),JSON.stringify(textures));
  for(let i=1;i<=5;i++){
-  const answer=(await db.query('select answer from mortplash_private.learn_profiles where id=$1',[child.id])).rows[0].answer;
-  await p.locator('.learn-answers').getByRole('button',{name:String(answer),exact:true}).click();
+  const answer=(await db.query('select answer,options from mortplash_private.learn_profiles where id=$1',[child.id])).rows[0];
+  await p.locator('.learn-answers button').nth(answer.options.indexOf(answer.answer)).click();
   await p.getByText(i+' riktige',{exact:true}).waitFor();
   if(i===1){
    const canvas=p.locator('dialog.practice-dialog>canvas.mortcoin-flight-layer');
@@ -178,6 +179,41 @@ try{
  await p.getByRole('button',{name:'Learn',exact:true}).click();
  const green=await p.locator('.studio-backdrop>i').evaluate(el=>getComputedStyle(el).backgroundImage);
  assert.ok(green.includes('12, 92, 75'),green);
+ // Practice a full short session with real server responses; visual items,
+ // pronunciation assets and completion must work in a narrow mobile viewport.
+ await p.getByText('Practice B',{exact:true}).click();
+ // Due clock exercise guarantees a real server-generated visual question.
+ await db.query("insert into mortplash_private.learn_practice_history(profile_id,level,category,exercise_key,streak,last_attempt,due_attempt,due_at) select id,7,1,'clock:3:1',0,0,0,now()-interval '1 day' from mortplash_private.learn_profiles where name=$1",['Practice B']);
+ await p.getByRole('button',{name:'10 oppgaver',exact:true}).click();
+ await p.setViewportSize({width:390,height:844});
+ await start();
+ assert.equal(await p.locator('.learn-session-progress span').innerText(),'0/10');
+ await p.locator('.learn-clock').waitFor();await p.screenshot({path:'qa/learn-clock.png'});
+ let visuals=0;
+ for(let i=0;i<10;i++){
+  const q=(await db.query('select answer,options,exercise_visual from mortplash_private.learn_profiles where name=$1',['Practice B'])).rows[0];
+  if(q.exercise_visual){visuals++;await p.locator('.learn-question.has-visual').waitFor();}
+  await p.locator('.learn-answers button').nth(q.options.indexOf(q.answer)).click();
+  if(i===4){await p.getByRole('dialog',{name:'Ny figur'}).waitFor();await p.getByRole('button',{name:'Fortsett',exact:true}).click();}
+  if(i<9)await p.waitForFunction(()=>[...document.querySelectorAll('.learn-answers button')].length===4&&[...document.querySelectorAll('.learn-answers button')].every(b=>!b.disabled));
+ }
+ await p.locator('.learn-session-done').waitFor();
+ assert.ok((await p.locator('.learn-session-done').innerText()).includes('10 riktige av 10'));
+ await p.screenshot({path:'qa/learn-session-done.png'});
+ await p.getByRole('button',{name:'Øv litt til'}).click();
+ await p.locator('.learn-answers button').first().waitFor();
+ assert.equal(await p.locator('.learn-session-progress span').innerText(),'0/10');
+ await p.getByRole('button',{name:'Tilbake',exact:true}).click();
+ await p.getByRole('button',{name:'English to Norwegian'}).click();await p.getByRole('button',{name:'Maths'}).click();
+ await start();await p.getByText('Hva heter dette på norsk?').waitFor();
+ const audioRequest=p.waitForResponse(r=>r.url().includes('/learn-audio/level-')&&r.ok());
+ await p.getByRole('button',{name:'Hør på engelsk'}).click();await audioRequest;
+ await p.getByText('Spiller…',{exact:true}).waitFor();
+ await p.getByRole('button',{name:'Hør på engelsk'}).waitFor();
+ await p.waitForFunction(()=>!document.querySelector('.learn-speak')?.disabled);
+ assert.equal(await p.getByText('Lyden er ikke tilgjengelig.').count(),0);
+ await p.screenshot({path:'qa/learn-pronunciation.png'});
+ console.log('PASS short session, continuation, visual questions ('+visuals+' in sampled session), static English pronunciation fetch/decode/playback');
  await player.c.close();assert.deepEqual(pageErrors,[]);
  console.log('PASS Learn browser: Mort1-only entry, restricted host, profile cards, 5 answers, avatar reveal and selection, 5 viewports, reload, collection and profile switch ('+browser.version()+')');
 }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));await db.close();}

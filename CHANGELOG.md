@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.0.0 – Second-grade Learn
+- Private per-exercise spaced review, independent for each profile and direction. Five age-appropriate word/phrase bands with optional locally generated English pronunciation.
+- Visual questions for quantities, clocks, shapes, number bonds and place value; grade-two mental arithmetic, patterns, parity, plus explicitly optional advanced multiplication/division.
+- Readable explanations after mistakes, next-avatar progress, optional 10-question sessions with a finish/continue celebration. Keep all existing progress and five-coin awards, and all multiplayer modes unchanged. Apply backend/learn-800.sql before publishing.
+
 ## 7.9.2
 - Remove the redundant create-game heading and keep the room quota alongside host identity. Add a warm gold Quiz lobby tint.
 - Learn advances automatically after its faster coin animation or a brief wrong-answer reveal; avatar selection remains explicit. Five distinct vocabulary bands with 150 word pairs total support either translation direction. Apply backend/learn-792.sql before release.

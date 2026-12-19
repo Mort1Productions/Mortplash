@@ -166,3 +166,44 @@ body:has(.practice-dialog[open]){overflow:hidden}
 @media(max-width:600px){.mort-app.learn-app .learn-answers button{--tile-size:56px}}
 html[data-motion-paused] .learn-app .learn-answers button::before,.learn-app[data-motion-paused] .learn-answers button::before,.learn-app[data-motion-paused] .learn-hop,.learn-app[data-motion-paused]::before{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.mort-app.learn-app .learn-answers button::before,.mort-app.learn-app .learn-answers button.correct{animation:none!important}}
+
+/* Grade-two visuals: simple bold shapes, readable hints and compact session goals. */
+.practice-extras{display:flex;gap:8px;align-items:stretch}
+.practice-session-choice{display:flex;gap:3px;flex:1;padding:3px;border-radius:12px;background:#160f28;border:1px solid #8771a55e}
+.practice-session-choice button,.practice-advanced{flex:1;min-height:44px;border-radius:9px;border:1px solid transparent;background:#291c3d;color:#fff3d3;font:inherit;font-size:clamp(12px,2.2vw,15px);font-weight:800;padding:4px 8px}
+.practice-extras .practice-advanced{flex:none;min-width:65px}
+.learn-question.has-visual{grid-template-columns:minmax(0,1fr) minmax(85px,.65fr);gap:8px;justify-items:center}
+.learn-question.has-visual h1{font-size:clamp(22px,4.4vw,49px)}
+.learn-question.has-visual .learn-speak{grid-column:1/-1}
+.learn-picture,.learn-shape,.learn-clock{width:clamp(76px,15vw,132px);height:clamp(76px,15vw,132px);display:grid;place-items:center}
+.learn-picture svg{width:80%;height:80%}
+.learn-swatch{width:74%;height:74%;border:3px solid #214638;border-radius:25%;box-shadow:0 4px #25413230}
+.learn-count-visual,.learn-number-visual{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:5px;max-width:175px}
+.learn-count-visual svg{width:clamp(19px,4vw,32px);height:clamp(19px,4vw,32px)}
+.learn-number-visual i{width:clamp(14px,3vw,26px);height:clamp(14px,3vw,26px);border-radius:50%;background:#d9a130;border:2px solid #9c651a}
+.learn-number-visual i.second{background:#5c9dd6;border-color:#2669a5}
+.learn-number-visual i.crossed{opacity:.45;position:relative}
+.learn-number-visual i.crossed:after{content:"";position:absolute;inset:40% -2px;background:#9a2a3e;height:3px;transform:rotate(-45deg)}
+.learn-place-visual{display:grid;gap:6px;justify-items:center}
+.learn-place-visual span{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
+.learn-place-visual i{width:clamp(7px,1.5vw,12px);height:37px;border-radius:2px;background:repeating-linear-gradient(#298869 0 2px,#a3e2b2 2px 3.7px)}
+.learn-place-visual b{width:clamp(8px,1.6vw,13px);aspect-ratio:1;background:#d7a130;border-radius:2px}
+.learn-speak{display:flex;align-items:center;justify-content:center;justify-self:center;gap:6px;min-height:44px;padding:5px 14px;border-radius:30px;background:#d4eada;color:#19543a;border:1px solid #60a77c;font-weight:800;font-size:15px;margin:4px auto}
+.learn-speak:disabled{opacity:.5}
+.learn-explanation{display:block;font-weight:800;color:#fff0c9;font-size:clamp(15px,3vw,22px);line-height:1.2;overflow-wrap:anywhere}
+.learn-feedback strong:not(.right){color:#e0f5df}
+.learn-answers button.mistake{background:#79575c;border-color:#efd0ac;animation:none}
+.learn-session-progress{display:flex;align-items:center;gap:9px;font-weight:900;color:#bdedc6;font-size:14px}
+.learn-session-progress>div{display:flex;gap:4px;flex:1}
+.learn-session-progress i{height:8px;flex:1;border-radius:9px;background:#153d37;border:1px solid #7cc7a172}
+.learn-session-progress i.done{background:#89e0ad;border-color:#b9f3ca}
+.learn-session-done{display:grid;gap:14px;justify-items:center;text-align:center}
+.learn-session-done>svg,.learn-session-reward{color:#ffda69}
+.learn-session-reward{display:flex;align-items:center;justify-content:center;gap:7px;font-size:29px;font-weight:900}
+.learn-session-reward .mortcoin{width:32px;height:32px}
+.learn-session-done .learn-secondary{width:100%}
+@media(max-height:800px){.learn-question.has-visual{padding:5px 8px;min-height:80px}.learn-picture,.learn-shape,.learn-clock{width:80px;height:80px}.learn-speak{margin:0}.learn-session-progress{font-size:12px}.learn-session-progress i{height:6px}}
+@media(max-height:480px) and (min-width:540px){.learn-player-shell .learn-session-progress{grid-column:1}.learn-game .learn-question.has-visual{min-height:80px}.learn-session-done{grid-column:1/-1}}
+.learn-session-trophy{position:relative;isolation:isolate;color:#ffda69;padding:6px}
+.learn-session-trophy i{position:absolute;z-index:-1;left:50%;top:50%;width:8px;height:11px;background:#ffe47a;border-radius:2px;animation:learn-confetti 1s ease-out both;animation-delay:calc(var(--n)*.035s)}
+.learn-session-trophy i:nth-of-type(2n){background:#7de3a3}
