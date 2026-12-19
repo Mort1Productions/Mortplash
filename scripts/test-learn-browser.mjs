@@ -188,7 +188,10 @@ try{
  await p.setViewportSize({width:390,height:844});
  await start();
  assert.equal(await p.locator('.learn-session-progress span').innerText(),'0/10');
- await p.locator('.learn-clock').waitFor();await p.screenshot({path:'qa/learn-clock.png'});
+ await p.locator('.learn-clock').waitFor();
+ assert.ok((await p.locator('.learn-clock').boundingBox()).width>=100);
+ assert.ok(await p.locator('.learn-answers.clock button').first().evaluate(b=>parseFloat(getComputedStyle(b).fontSize)>=25));
+ await p.screenshot({path:'qa/learn-clock.png'});
  let visuals=0;
  for(let i=0;i<10;i++){
   const q=(await db.query('select answer,options,exercise_visual from mortplash_private.learn_profiles where name=$1',['Practice B'])).rows[0];

@@ -207,3 +207,11 @@ html[data-motion-paused] .learn-app .learn-answers button::before,.learn-app[dat
 .learn-session-trophy{position:relative;isolation:isolate;color:#ffda69;padding:6px}
 .learn-session-trophy i{position:absolute;z-index:-1;left:50%;top:50%;width:8px;height:11px;background:#ffe47a;border-radius:2px;animation:learn-confetti 1s ease-out both;animation-delay:calc(var(--n)*.035s)}
 .learn-session-trophy i:nth-of-type(2n){background:#7de3a3}
+
+/* Clock numerals and time choices must be legible to a young reader. */
+.learn-clock{width:clamp(110px,31vw,164px);height:auto;max-width:100%;align-self:center}
+.learn-shape,.learn-picture{width:clamp(104px,28vw,150px);height:auto;aspect-ratio:1;max-width:100%}
+.learn-answers.clock button{font-size:clamp(25px,5vw,48px)}
+@media(max-height:480px) and (min-width:540px){.learn-clock,.learn-shape,.learn-picture{width:94px}}
+.learn-answers.words button{font-size:clamp(19px,4.8vw,34px);line-height:1.15;padding:6px}
+@media(max-width:360px){.learn-answers.words button{font-size:17px}}
