@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createLocalDb} from './local-db.mjs';
+import {kidsTestMigration} from './kids-test-fixture.mjs';
+const {db,call,host}=await createLocalDb({studio:true,current:true});
+const ok=r=>{assert.equal(r.status,200,JSON.stringify(r));return r.data;};
+try{
+ // The WASM fixture has no pgcrypto extension. Use a salted test-only
+ // substitute to exercise authorization; verify real bcrypt during live migration.
+ await db.exec(`create function extensions.gen_salt(text,integer) returns text language sql volatile as $$ select 'fixture:'||gen_random_uuid()::text $$;
+ create or replace function extensions.crypt(text,text) returns text language sql immutable as $$ select split_part($2,'|',1)||'|'||md5($1||split_part($2,'|',1)) $$;
+ grant execute on function extensions.gen_salt(text,integer) to service_role;`);
+ await db.exec(await kidsTestMigration());
+ await db.exec(await readFile('backend/anticipation-762.sql','utf8'));
+ const migration=await readFile('backend/learn-770.sql','utf8');
+ await db.exec(migration);await db.exec(migration);
+ const owner=await host('Mort1'),guest=await host('GuestFixture');
+ const action=(action,data={},session={})=>call({action,...data},session);
+ for(const s of [{},guest])for(const a of ['learn_admin_list','learn_admin_create','learn_admin_reset','learn_admin_enabled'])assert.equal((await action(a,{name:'Fake',password:'test00'},s)).status,403);
+ assert.equal((await action('learn_state',{},owner)).status,401);
+ assert.equal((await action('learn_login',{name:'Missing',password:'test00'})).status,401);
+ let list=ok(await action('learn_admin_create',{name:'Child A',password:'first1'},owner)).profiles;
+ const aId=list[0].id;
+ list=ok(await action('learn_admin_create',{name:'Child B',password:'second2'},owner)).profiles;
+ const bId=list.find(p=>p.name==='Child B').id;
+ assert.equal((await action('learn_admin_create',{name:'child a',password:'first1'},owner)).status,409);
+ assert.equal((await action('learn_login',{name:'Child A',password:'wrong1'})).status,401);
+ const a=ok(await action('learn_login',{name:'child a',password:'first1'}));
+ const b=ok(await action('learn_login',{name:'Child B',password:'second2'}));
+ const as={token:a.learnToken},bs={token:b.learnToken};
+ assert.equal(a.profile.id,aId);assert.equal(a.profile.unlocked,1);assert.equal(a.profile.avatar,0);assert.equal(b.profile.id,bId);
+ assert.ok(!('answer' in a.question));assert.ok(!('correct' in a.question));
+ assert.equal((await action('learn_avatar',{avatar:1},as)).status,403);
+ const result=async()=> (await db.query('select answer,skill,prompt,options from mortplash_private.learn_profiles where id=$1',[aId])).rows[0];
+ const answer=async (state,correct=true)=>{
+  const expected=await result();
+  assert.equal(state.question.options.length,4);assert.equal(new Set(state.question.options).size,4);assert.ok(state.question.options.includes(expected.answer));
+  const choice=correct?expected.answer:state.question.options.find(x=>x!==expected.answer);
+  return ok(await action('learn_answer',{questionId:state.question.id,choice,profileId:bId},as));
+ };
+ let st=a;
+ for(let i=0;i<5;i++){
+  const prev=st;st=await answer(st);assert.equal(st.profile.correct,i+1);assert.equal(st.question.correct,true);
+  const dupe=ok(await action('learn_answer',{questionId:prev.question.id,choice:st.question.answer},as));assert.equal(dupe.profile.correct,i+1);
+  if(i<4)st=ok(await action('learn_next',{questionId:st.question.id},as));
+ }
+ assert.equal(st.profile.unlocked,2);assert.equal(st.question.unlockedNow,1);assert.equal(st.profile.difficulty,2);
+ assert.equal(ok(await action('learn_avatar',{avatar:1},as)).profile.avatar,1);
+ assert.equal(ok(await action('learn_state',{},bs)).profile.correct,0);
+ const secondDevice=ok(await action('learn_login',{name:'Child A',password:'first1'}));
+ assert.equal(secondDevice.profile.correct,5);assert.equal(secondDevice.profile.avatar,1);assert.equal(secondDevice.question.id,st.question.id);
+ const old=st.question.id;st=ok(await action('learn_next',{questionId:old},as));assert.notEqual(st.question.id,old);
+ const dupeNext=ok(await action('learn_next',{questionId:old},as));assert.equal(st.question.id,dupeNext.question.id);
+ const skill=(await result()).skill;st=await answer(st,false);assert.equal(st.profile.correct,5);assert.equal(st.question.correct,false);
+ st=ok(await action('learn_next',{questionId:st.question.id},as));assert.equal((await result()).skill,skill);
+ // Generate every skill at every allowed tier, check arithmetic and choices.
+ for(let tier=1;tier<=3;tier++){
+  await db.query('update mortplash_private.learn_profiles set difficulty=$2 where id=$1',[aId,tier]);
+  for(let skill=1;skill<=(tier===1?5:tier===2?6:7);skill++){
+   for(let i=0;i<14;i++){
+    await db.query('select mortplash_private.learn_generate($1,$2)',[aId,skill]);const q=await result();
+    assert.equal(q.options.length,4);assert.equal(new Set(q.options).size,4);assert.ok(q.options.includes(q.answer));assert.ok(q.options.every(x=>x>=0&&x<=99));
+    const nums=(q.prompt.match(/\d+/g)||[]).map(Number);
+    const expect=skill===1||skill===4?nums[0]+nums[1]:skill===2?nums[0]-nums[1]:skill===3?nums[1]-nums[0]:skill===5?Math.max(...q.options):skill===6?2*nums[1]-nums[0]:10*nums[0]+nums[1];
+    assert.equal(q.answer,expect,JSON.stringify(q));
+   }
+  }
+ }
+ // Reset / disable invalidate all sessions and keep earned progress.
+ ok(await action('learn_admin_reset',{id:aId,password:'newpass1'},owner));
+ assert.equal((await action('learn_state',{},as)).status,401);
+ assert.equal((await action('learn_state',{},{token:secondDevice.learnToken})).status,401);
+ const re=ok(await action('learn_login',{name:'Child A',password:'newpass1'}));assert.equal(re.profile.correct,5);
+ ok(await action('learn_admin_enabled',{id:aId,enabled:false},owner));
+ assert.equal((await action('learn_state',{},{token:re.learnToken})).status,401);
+ assert.equal((await action('learn_login',{name:'Child A',password:'newpass1'})).status,401);
+ for(let i=0;i<8;i++)assert.equal((await action('learn_login',{name:'WrongName',password:'abcdef'},{clientIp:'limited'})).status,401);
+ assert.equal((await action('learn_login',{name:'WrongName',password:'abcdef'},{clientIp:'limited'})).status,429);
+ const quiz=ok(await call({action:'create',gameMode:'quiz',botCount:1},guest));assert.ok(quiz.code);
+ assert.equal((await call({action:'create',gameMode:'learn'},guest)).status,403);
+ const classic=ok(await call({action:'create',gameMode:'classic',botCount:3},owner));assert.ok(classic.code);
+ assert.equal((await db.query("select has_table_privilege('anon','mortplash_private.learn_profiles','SELECT') as readable,has_function_privilege('authenticated','mortplash_private.learn_api(jsonb,text,text,text)','EXECUTE') as executable")).rows[0].readable,false);
+ console.log('PASS Learn: private administration, scoped sessions, server-generated math, avatar unlocks, idempotence, reconnect, rate limit, and Classic/Quiz creation');
+}finally{await db.close();}

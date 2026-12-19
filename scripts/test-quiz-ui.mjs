@@ -10,16 +10,17 @@ async function load(entry){
  const mod={exports:{}};new Function('require','module','exports',code)(require,mod,mod.exports);return mod.exports;
 }
 const {GameModePicker,QuizStage,QuizIntro,QuizModifiers,QUIZ_MODIFIERS,quizThemeIds,QuizGameplayHeader,QuizRoomDetails,usesQuizGameplayHeader}=await load('src/quiz.tsx');
-const pick=renderToStaticMarkup(createElement(GameModePicker,{value:'quiz',onChange(){}}));
-assert.match(pick,/data-mode="classic"/);assert.match(pick,/data-mode="quiz"/);assert.match(pick,/data-mode="future"/);assert.match(pick,/CLASSIC/);assert.match(pick,/QUIZ/);assert.doesNotMatch(pick,/5 rounds/);
+const pick=renderToStaticMarkup(createElement(GameModePicker,{value:'quiz',learnAllowed:true,onChange(){}}));
+assert.match(pick,/data-mode="classic"/);assert.match(pick,/data-mode="quiz"/);assert.match(pick,/data-mode="learn"/);assert.match(pick,/CLASSIC/);assert.match(pick,/QUIZ/);assert.doesNotMatch(pick,/5 rounds/);
 const restrictedPick=renderToStaticMarkup(createElement(GameModePicker,{value:'quiz',quizOnly:true,onChange(){}}));
 assert.match(restrictedPick,/<button[^>]*disabled=""[^>]*class="mode-locked"[^>]*aria-label="Classic — locked"/);
 assert.match(restrictedPick,/class="[^"]*mode-lock/);assert.match(restrictedPick,/CLASSIC/);
 assert.match(restrictedPick,/<button[^>]*class="selected"[^>]*aria-pressed="true"/);
-assert.doesNotMatch(pick,/mode-locked|Classic — locked/);
+assert.doesNotMatch(pick,/mode-locked|Classic — locked|Learn — locked/);
+assert.match(pick,/<button[^>]*data-mode="learn"[^>]*aria-label="Learn"/);
+assert.match(restrictedPick,/<button[^>]*disabled=""[^>]*data-mode="learn"[^>]*aria-label="Learn — locked"/);
 for(const menu of [pick,restrictedPick]){
- assert.match(menu,/<button[^>]*disabled=""[^>]*class="mode-future"[^>]*aria-label="Future game mode — unavailable"/);
- assert.match(menu,/class="mode-question"[^>]*>\?<\/span>/);
+ assert.match(menu,/LEARN/);
  assert.equal((menu.match(/<button /g)||[]).length,3);
  assert.doesNotMatch(menu,/3 rounds|COMING SOON/);
 }

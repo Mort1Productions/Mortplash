@@ -1,5 +1,20 @@
 # Mortplash – Oppgavebank
 
+## Learn – 7.7.0 implementation
+
+- [x] Start with simple, Norwegian-language second-grade arithmetic practice, generated from reviewed rules, with accuracy-first repetition and individual difficulty. Keep Classic and Quiz unchanged.
+- [x] Start each Learn profile with a single basic existing poo avatar. Unlock more expressive existing avatars permanently by accumulating correct answers; show a small personal progress bar towards the next avatar, a short reveal celebration and a collection with clear locked/unlocked states. Proposed early thresholds: 0, 5, 15, 30, 50, 75 and 100 correct answers; tune later thresholds after real play. Incorrect answers never remove progress. No achievements, paid unlocks, public rankings or speed requirements in the initial version.
+- [x] Use a parent-created, persistent Learn player profile: a unique player name within the family (e.g. John) and a simple memorable password. Authenticate to the same stable profile ID from any device, restoring correct-answer totals, difficulty/mastery, unlocked avatars and selected avatar. Keep credentials separate from host/admin accounts; use server-side password hashing, rate-limited sign-in, and a parent-only password reset. Do not require email, date of birth or real name. Count each accepted correct answer only once, including after reconnect or refresh. Restrict unlock rules to Learn; existing Classic/Quiz avatar choices remain untouched. Prioritize a small family-first release.
+
+## Next release – replay and connection recovery (2026-12-19)
+
+- [ ] Play Again: add a host-only action on the finished-game screen to return the same room and participants to a fresh lobby without rejoining. Retain room code, player identities, avatars and lobby settings; reset scores, answers, votes, round state and timers. Preserve completed-game records, access restrictions and capacity rules; start the next game only when the host confirms. Test Classic and Quiz, bots, disconnected players and repeated rematches.
+- [ ] Connection recovery: transparently rejoin the same player/host session after a temporary network failure, page refresh or mobile background/resume. Restore authoritative room state, phase, scores and existing answer/vote status without duplicate players or submissions; show a compact reconnecting indicator and an actionable message if the room ended or the session expired. Reuse existing Realtime/watchdog/backoff and deadline behavior; test disconnects during lobby, questions, voting, rewards and transitions without increasing normal request load or replaying stale audio.
+
+## Next release – Mortbot lobby parity (2026-12-19)
+
+- [ ] Keep the lobby roster/count equal to actual human players plus manually selected Mortbots (including odd totals); do not create or show an automatic balancing bot during lobby changes. At Classic game start only, add the existing automatic balancing Mortbot server-side if the total is odd and the room has capacity. Quiz accepts odd and even totals without automatic balancing. Preserve existing start/minimum-player rules, current active games, bot permissions, Family Friendly behavior and max 12 participants; test odd/even totals, mode switches, joins/leaves, start, and reload. No implementation or deployment yet.
+
 ## Capacity – 7.5.9 (2026-12-15)
 
 - [x] Deploy global 10-game limit, one Mort1-reserved slot, preserve three games per host. Reject new games rather than interrupt existing rooms.

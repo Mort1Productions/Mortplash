@@ -1,4 +1,4 @@
-import {useEffect,useState} from "react";
+import {useEffect,useState,lazy,Suspense} from "react";
 import {getDisplayMode,resolveDisplayMode} from "./browser-compat";
 import {installTvRemote} from "./tv-remote";
 import { StrictMode } from "react";
@@ -9,6 +9,8 @@ import "./royal-intro.css";
 import MainMenu from './main-menu';
 import Game from "./mortplash";
 import HostPage from "./host-page";
+const LearnParent=lazy(()=>import('./learn').then(m=>({default:m.LearnParent})));
+const LearnPlayer=lazy(()=>import('./learn').then(m=>({default:m.LearnPlayer})));
 import "./styles.css";
 import "./avatar-styles.css";
 import "./matchup-styles.css";
@@ -31,7 +33,7 @@ function App(){
  const smartTv=resolveDisplayMode(display,path,navigator.userAgent),host=path==='/host'||path==='/tv';
  useEffect(()=>{document.documentElement.toggleAttribute('data-smart-tv',smartTv);return()=>document.documentElement.removeAttribute('data-smart-tv');},[smartTv]);
  useEffect(()=>{if(smartTv&&host)return installTvRemote();},[smartTv,host]);
- return host?<HostPage key={route}/>:path==='/play'?<Game key={route}/>:smartTv?<MainMenu/>:<IntroGate oncePerSession continueLobby={false}><MainMenu/></IntroGate>;
+ return path==='/learn'?<Suspense fallback={<main className="mort-app loading-block">Loading Learn…</main>}><LearnParent key={route}/></Suspense>:path==='/learn/play'?<Suspense fallback={<main className="mort-app loading-block">Henter Learn…</main>}><LearnPlayer key={route}/></Suspense>:host?<HostPage key={route}/>:path==='/play'?<Game key={route}/>:smartTv?<MainMenu/>:<IntroGate oncePerSession continueLobby={false}><MainMenu/></IntroGate>;
 }
 
 createRoot(document.getElementById("root")!,{onUncaughtError:()=>{const failure=document.getElementById("mortplash-startup-failure");if(failure)failure.hidden=false;}}).render(

@@ -6,9 +6,10 @@ import {ThemeSpin} from './theme-spin';
 import {ThemeBadge,themeName} from './theme-picker';
 import {MobileCountdown} from './mobile-countdown';
 import {Scoreboard,WinnerCelebration,Highscores,MobileCoinReward,TvCoinReward} from './round-ui';
-import {Brain,MessageCircle,Check,X,Flame,Zap,Target,Shield,Crown,Coins,Lock} from 'lucide-react';
+import {Brain,MessageCircle,Check,X,Flame,Zap,Target,Shield,Crown,Coins,Lock,GraduationCap} from 'lucide-react';
 import {rewardStart,isRewardScene} from './mortcoin-timing';
 import './quiz.css';
+import {navigate} from './navigation';
 
 export type GameMode='classic'|'quiz';
 export const QUIZ_MODIFIERS=['double','mystery','closest','streak','underdog','gamble'] as const;
@@ -17,11 +18,11 @@ export function QuizModifiers({value,onChange,disabled=false}:{value:string[];on
  return <details className="quiz-modifiers"><summary>QUIZ MODIFIERS · {value.length}/6</summary><div className="quiz-mod-grid">{MODS.map(([id,name,desc])=><label key={id} className="quiz-mod-option"><input type="checkbox" checked={value.includes(id)} disabled={disabled} onChange={e=>onChange(e.target.checked?[...value,id]:value.filter(v=>v!==id))}/><span><strong>{name}</strong><small>{desc}</small></span></label>)}</div></details>;
 }
 export const quizThemeIds=Array.from({length:21},(_,i)=>'t'+i).filter(id=>id!=='t19');
-export function GameModePicker({value,onChange,disabled=false,quizOnly=false}:{value:GameMode;onChange:(v:GameMode)=>void;disabled?:boolean;quizOnly?:boolean}){
+export function GameModePicker({value,onChange,disabled=false,quizOnly=false,learnAllowed=false}:{value:GameMode;onChange:(v:GameMode)=>void;disabled?:boolean;quizOnly?:boolean;learnAllowed?:boolean}){
  return <div className="quiz-game-picker" role="group" aria-label="Select game"><div className="quiz-game-options">{(['classic','quiz'] as const).map(mode=>{
   const locked=quizOnly&&mode==='classic',selected=!locked&&value===mode;
   return <button key={mode} type="button" disabled={disabled||locked} className={locked?'mode-locked':selected?'selected':''} data-mode={mode} aria-pressed={selected} aria-label={locked?'Classic — locked':undefined} title={locked?'Classic is locked':undefined} onClick={()=>{if(!disabled&&!locked)onChange(mode);}}>{locked?<Lock className="mode-lock" size={44} aria-hidden="true"/>:mode==='classic'?<MessageCircle size={44} aria-hidden="true"/>:<Brain size={44} aria-hidden="true"/>}<strong>{mode==='classic'?'CLASSIC':'QUIZ'}</strong></button>;
- })}<button type="button" disabled className="mode-future" data-mode="future" aria-label="Future game mode — unavailable" title="Coming soon"><span className="mode-question" aria-hidden="true">?</span></button></div></div>;
+ })}<button type="button" disabled={disabled||!learnAllowed} className={!learnAllowed?"mode-locked":""} data-mode="learn" aria-label={learnAllowed?"Learn":"Learn — locked"} onClick={()=>navigate("/learn")}><GraduationCap size={38}/><strong>LEARN</strong>{!learnAllowed&&<Lock className="mode-lock" size={20}/>}</button></div></div>;
 }
 export function QuizRoundName({state}:{state:State}){return <span>{state.room.round===1?'GENERAL KNOWLEDGE':state.room.round===2?(themeName(state.room.theme)||'THEME SPIN'):'TRUE OR FALSE'}</span>;}
 // One gameplay header on the public screen; player screens retain their own context.

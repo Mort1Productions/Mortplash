@@ -157,9 +157,46 @@ html[data-smart-tv] :is(button,a,input,select,textarea,summary,[tabindex]):focus
 
 .tv-display[data-phase=lobby] .tv-menu-group{grid-column:3;justify-self:end}
 @media(max-width:700px){
- .tv-display[data-phase=lobby] .tv-menu-group{display:contents}
- .tv-display[data-phase=lobby] .tv-menu-group .compact-admin{grid-column:1;grid-row:1;justify-self:start;min-width:44px;width:44px;padding:0}
- .tv-display[data-phase=lobby] .tv-menu-group .host-menu{grid-column:3;grid-row:1;justify-self:end}
+ .tv-display[data-phase=lobby] .tv-topbar{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .tv-display[data-phase=lobby] .tv-topbar>.image-logo{grid-column:1;grid-row:1;width:clamp(135px,43vw,230px);max-width:100%;justify-self:start}
+ .tv-display[data-phase=lobby] .tv-menu-group{display:flex;grid-column:2;grid-row:1;justify-self:end;gap:6px}
+ .tv-display[data-phase=lobby] .tv-menu-group .compact-admin{min-width:44px;width:44px;padding:0}
+ .tv-display[data-phase=lobby] .tv-menu-group .host-menu{margin:0}
  .tv-display[data-phase=lobby] .tv-menu-group .host-menu>summary{width:44px;padding:0}
  .tv-display[data-phase=lobby] .tv-menu-group .compact-admin span,.tv-display[data-phase=lobby] .tv-menu-group .host-menu>summary span{display:none}
 }
+
+
+/* Compact paired host controls. On phones, keep icon targets grouped instead of
+   separating them across the logo; desktop retains the centred brand. */
+.mort-app.host-create-view .topbar{display:grid;grid-template-columns:minmax(44px,1fr) minmax(0,clamp(140px,35vw,250px)) minmax(44px,1fr);gap:4px;align-items:center;height:auto;min-height:clamp(82px,12vh,124px);padding:8px 0}
+.mort-app.host-create-view .topbar>.image-logo{grid-column:2;grid-row:1;justify-self:center;width:100%;max-width:100%;margin:0}
+.mort-app.host-create-view .topbar>.icon-link{position:static;grid-column:1;grid-row:1;justify-self:start;min-width:44px;min-height:44px}
+.mort-app.host-create-view .topbar>.release-version{grid-column:3;grid-row:1;justify-self:end;margin:0;font-size:10px;white-space:nowrap}
+.mort-app.host-create-view .session-line{position:relative;z-index:15;display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:8px;margin:0 0 12px}
+.mort-app.host-create-view .session-line .status-pill{justify-self:start;min-width:0;max-width:100%}
+.mort-app.host-create-view .session-line .status-pill>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mort-app.host-create-view .session-line>.icon-link{width:44px;height:44px;justify-self:end}
+.host-toolbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+.host-toolbar-actions .device-menu{position:static}
+.host-toolbar-actions .device-menu>summary,.host-toolbar-actions .compact-admin{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 13px;white-space:nowrap}
+.host-toolbar-actions .device-menu-panel{top:calc(100% + 6px);left:auto;right:0;transform:none;width:min(300px,100%)}
+.mort-app .lobby-option-row .language-picker-row{flex-wrap:nowrap;gap:5px}
+.mort-app .lobby-option-row .language-symbol{flex:none;color:#d6c4e5}
+.mort-app .lobby-option-row .compact-language-picker .language-choice{min-width:46px}
+.mort-app .lobby-option-row .kids-option>.family-symbol{display:block;flex:none;color:#c9b7e5;width:20px;height:20px}
+.mort-app .lobby-option-row .kids-option input:checked~.kids-switch{color:#e2fff2}
+@media(max-width:430px){
+ .host-toolbar-actions .device-menu>summary,.host-toolbar-actions .compact-admin{width:44px;min-width:44px;min-height:44px;padding:0}
+ .host-toolbar-actions .device-menu>summary span,.host-toolbar-actions .compact-admin span{display:none}
+ .mort-app .lobby-option-row .language-symbol,.mort-app .lobby-option-row .kids-option>.family-symbol{width:16px;height:16px}
+ .mort-app .lobby-option-row .language-picker-row{padding-right:4px;gap:3px}
+ .mort-app .lobby-option-row .kids-option{padding-inline:5px;gap:4px}
+}
+@media(min-width:701px) and (max-width:920px){
+ .tv-display[data-phase=lobby] .tv-topbar{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .tv-display[data-phase=lobby] .tv-topbar>.image-logo{grid-column:1;grid-row:1;justify-self:start;max-width:100%}
+ .tv-display[data-phase=lobby] .tv-menu-group{grid-column:2;grid-row:1}
+}
+.mort-app .quiz-game-options button[data-mode=learn]:not(.mode-locked){background:linear-gradient(135deg,#239b6c,#105d4c);border-color:#8ee4b1;color:#fff8e1}
+.mort-app .quiz-game-options button[data-mode=learn].mode-locked .mode-lock{position:absolute;top:7px;right:7px;width:18px;height:18px}

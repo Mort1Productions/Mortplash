@@ -1,0 +1,9 @@
+# Learn 7.7.0
+
+Initial family-only, self-paced Norwegian Grade 2 practice. Mort1 can open the green Learn card or the Learn tab in Admin Controls; parents create/reset/disable named profiles. Children sign in at /learn/play with their assigned credentials, which are separate from normal host accounts. No public enrollment, public profile directory, leaderboards, timed competition, AI generation, or paid service.
+
+The server generates bounded questions, stores one pending question and last feedback on each profile, counts each accepted question ID once under a lock and returns reconciled state on repeats. Difficulty increases after five correct answers in a row and decreases after two mistakes. Incorrect answers repeat the skill while retaining all earned progress. All 28 existing public avatars are available as permanent milestone unlocks; avatar ID 0 is the starter. First unlock at five correct answers. Learn-only tokens expire after 30 days, and a password reset or disable revokes them. The learner UI is in Norwegian, parent controls are English.
+
+Release order: apply backend/learn-770.sql before publishing frontend. Migration adds only private tables/functions and a narrow learn_ dispatch in the existing authenticated gateway. RLS enabled and no policies by design; only server service_role can read or execute new objects. Existing room actions are unchanged. Roll back the frontend by republishing the prior stable commit if needed; do not drop Learn tables or reset earned progress. The isolated dispatch can remain installed.
+
+Tests: npm run test:learn, npm run test:learn:browser after npm run build, npm run test:quiz:reward-layout, npm run check. Local DB uses a fixture-only salted hash substitution; live rollback validation exercises real bcrypt. Neither profiles nor credentials belong in source or test fixtures. Browser tests are Chromium viewports and /tv alias, not physical-device certification.

@@ -20,3 +20,9 @@
 @media(min-width:701px){.quiz-tv[data-quiz-kind]:not([data-quiz-kind=normal]){gap:clamp(6px,1vh,14px)}.quiz-tv .quiz-special{padding:10px 16px}.quiz-tv .quiz-special svg{width:clamp(30px,4vw,60px);height:clamp(30px,4vw,60px)}}
 
 .quiz-game-options button.mode-locked{position:relative;cursor:not-allowed;opacity:.66;border-color:#ffffff28;background:#302349;box-shadow:none;transform:none;animation:none}.quiz-game-options button.mode-locked .mode-lock{position:absolute;top:9px;right:9px;color:#ffdc8b;opacity:1}.quiz-game-options button.mode-locked:hover{transform:none;box-shadow:none}
+
+/* Learn occupies the third mode tile; stays locked for other hosts. */
+.mort-app .quiz-game-options button[data-mode="learn"]{position:relative;background:linear-gradient(135deg,#239b6c,#105d4c);color:#fff8e1;border-color:#8ee4b1;box-shadow:0 4px 0 #092e29;overflow:hidden}
+.mort-app .quiz-game-options button[data-mode="learn"]:not(.mode-locked):before{content:"";position:absolute;inset:-20px;background-image:radial-gradient(circle,#f9ffdc36 1.5px,transparent 2px);background-size:24px 24px;transform:rotate(20deg);pointer-events:none}
+.mort-app .quiz-game-options button[data-mode="learn"]>*{position:relative;z-index:1}
+.mort-app .quiz-game-options button[data-mode="learn"].mode-locked{background:linear-gradient(135deg,#28443f,#223133);border-color:#738980;box-shadow:none}

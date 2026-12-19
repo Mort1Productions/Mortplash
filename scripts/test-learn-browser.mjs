@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile,stat,mkdir} from 'node:fs/promises';
+import path from 'node:path';
+import {createLocalDb} from './local-db.mjs';
+import {kidsTestMigration} from './kids-test-fixture.mjs';
+const {db,call,host}=await createLocalDb({studio:true,current:true});
+const ok=r=>{assert.equal(r.status,200,JSON.stringify(r));return r.data;};
+await db.exec(`create function extensions.gen_salt(text,integer) returns text language sql volatile as $$ select 'fixture:'||gen_random_uuid()::text $$;
+ create or replace function extensions.crypt(text,text) returns text language sql immutable as $$ select split_part($2,'|',1)||'|'||md5($1||split_part($2,'|',1)) $$;`);
+await db.exec(await kidsTestMigration());
+await db.exec(await readFile('backend/anticipation-762.sql','utf8'));
+await db.exec(await readFile('backend/learn-770.sql','utf8'));
+const owner=await host('Mort1'),guest=await host('GuestFixture');
+const child=ok(await call({action:'learn_admin_create',name:'Practice A',password:'fixture1'},owner)).profiles[0];
+ok(await call({action:'learn_admin_create',name:'Practice B',password:'fixture2'},owner));
+const root=path.resolve('dist/client'),server=createServer(async(req,res)=>{
+ try{let file=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(file!==root&&!file.startsWith(root+path.sep))throw Error('bad path');if((await stat(file)).isDirectory())file=path.join(file,'index.html');res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg'})[path.extname(file)]||'application/octet-stream');res.end(await readFile(file));}catch{res.writeHead(404);res.end();}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const origin='http://127.0.0.1:'+server.address().port;
+const {chromium}=await import(process.env.MORTPLASH_PLAYWRIGHT_MODULE||'playwright');
+const runtime=process.env.MORTPLASH_SERVERLESS_CHROMIUM_MODULE?(await import(process.env.MORTPLASH_SERVERLESS_CHROMIUM_MODULE)).default:null;
+const browser=await chromium.launch({executablePath:process.env.MORTPLASH_CHROMIUM||(runtime?await runtime.executablePath():undefined),headless:true,args:runtime?runtime.args.filter(a=>a!=='--single-process'):['--no-sandbox','--disable-dev-shm-usage']});
+const pageErrors=[];
+async function context(hostToken='',viewport={width:390,height:844}){
+ const c=await browser.newContext({viewport,reducedMotion:'reduce'});
+ await c.addInitScript(t=>{if(t)sessionStorage.setItem('mortplash-host-session',t);},hostToken);
+ await c.route('**/*',async route=>{
+  const req=route.request(),url=new URL(req.url());
+  if(url.pathname==='/functions/v1/mortplash-web'){
+   const result=await call(req.postDataJSON(),{hostToken:req.headers()['x-mortplash-host']||'',token:(req.headers()['authorization']||'').replace(/^Bearer /,''),clientIp:'browser-fixture'});
+   return route.fulfill({status:result.status,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(result.data)});
+  }
+  if(url.origin===origin)return route.continue();
+  return route.abort();
+ });
+ const p=await c.newPage();p.on('pageerror',e=>pageErrors.push(e.message));return {c,p};
+}
+async function fit(p){
+ const geometry=await p.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,buttons:[...document.querySelectorAll('.learn-answers button')].map(e=>({w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height}))}));
+ assert.ok(geometry.width<=geometry.viewport+2,JSON.stringify(geometry));assert.ok(geometry.buttons.every(b=>b.w>=44&&b.h>=44));
+}
+await mkdir('qa',{recursive:true});
+try{
+ const room=ok(await call({action:'create',gameMode:'quiz',botCount:1,kidsMode:true},owner)).code;
+ const screen=ok(await call({action:'screen_link',code:room},owner)).screenToken;
+ // Two rooms prevent the existing single-room auto-open from skipping creation.
+ ok(await call({action:'create',gameMode:'quiz',botCount:0},owner));
+ for(const [width,height] of [[320,568],[390,844],[430,932],[768,768],[1280,720],[1920,1080]]){
+  const sized=await context(owner.hostToken,{width,height}),page=sized.p;
+  for(const [route,pair] of [['/host',['.host-toolbar-actions .compact-admin','.host-toolbar-actions .device-menu summary']],['/host?room='+room+'#'+screen,['.tv-menu-group .compact-admin','.tv-menu-group .host-menu summary']],['/tv?room='+room+'#'+screen,['.tv-menu-group .compact-admin','.tv-menu-group .host-menu summary']]]){
+   await page.goto(origin+route);await page.locator(pair[0]).waitFor();console.log('Checking toolbar',route.split('?')[0],width);await page.locator(pair[1]).waitFor({timeout:5000});
+   await page.locator('.language-symbol').waitFor();await page.locator('.family-symbol').waitFor();
+   const a=await page.locator(pair[0]).boundingBox(),b=await page.locator(pair[1]).boundingBox();
+   assert.ok(a&&b&&Math.abs(a.y-b.y)<3&&Math.abs(a.height-b.height)<3&&Math.max(a.x,b.x)-Math.min(a.x+a.width,b.x+b.width)<=12,JSON.stringify({route,width,a,b}));
+   assert.ok([a,b].every(r=>r.x>=0&&r.x+r.width<=width+1&&r.width>=44&&r.height>=44),JSON.stringify({route,width,a,b}));
+   assert.equal(await page.locator('.language-flag').count(),0);
+   for(const input of [page.getByRole('radio',{name:'English',exact:true}),page.getByRole('switch',{name:'Family Friendly'})]){const target=await input.boundingBox();assert.ok(target&&target.width>=44&&target.height>=44,JSON.stringify({route,width,target}));}
+   assert.equal(await page.locator('.quiz-game-options button').count(),3);
+   const lang=await page.locator('.compact-language-picker').boundingBox(),family=await page.locator('.kids-option').boundingBox();assert.ok(lang&&family&&lang.x+lang.width<=family.x+2&&Math.abs(lang.y-family.y)<3,JSON.stringify({route,width,lang,family}));
+   await page.locator(pair[1]).click();
+   const menu=await page.locator(route==='/host'?'.device-menu-panel':'.tv-tools').boundingBox();assert.ok(menu&&menu.x>=-1&&menu.x+menu.width<=width+1,JSON.stringify({route,width,menu}));
+   await page.locator(pair[1]).click();
+   if(route==='/host'&&[320,390,1280,1920].includes(width))await page.screenshot({path:'qa/host-toolbar-'+width+'.png',fullPage:true});
+   if(route.startsWith('/tv')&&[320,390,1280,1920].includes(width))await page.screenshot({path:'qa/tv-toolbar-'+width+'.png',fullPage:true});
+  }
+  await sized.c.close();
+ }
+ console.log('PASS paired Options/Admin, visible vector language/family icons, horizontal settings and dropdown bounds across 18 host/TV layouts');
+ const admin=await context(owner.hostToken,{width:1280,height:720});await admin.p.goto(origin+'/host');await admin.p.getByRole('button',{name:'Learn',exact:true}).click();await admin.p.waitForURL('**/learn');
+ await admin.p.getByText('Practice A',{exact:true}).waitFor();await admin.p.getByText('Practice B',{exact:true}).waitFor();await fit(admin.p);await admin.p.screenshot({path:'qa/learn-parent.png',fullPage:true});await admin.c.close();
+ const denied=await context(guest.hostToken);await denied.p.goto(origin+'/host');await denied.p.getByRole('button',{name:'Learn — locked'}).waitFor();assert.equal(await denied.p.getByRole('button',{name:'Learn — locked'}).isDisabled(),true);
+ await denied.p.goto(origin+'/learn');await denied.p.getByText('Reserved for Mort1').waitFor();assert.equal(await denied.p.locator('.learn-profile-list').count(),0);await denied.c.close();
+ const player=await context();const p=player.p;await p.goto(origin+'/learn/play');
+ await p.getByLabel('Navn',{exact:true}).fill('Practice A');await p.getByLabel('Passord',{exact:true}).fill('fixture1');await p.getByRole('button',{name:'Spill',exact:true}).click();
+ await p.locator('.learn-answers').waitFor();
+ assert.equal(await p.locator('.learn-progress-info b').innerText(),'0/5');
+ for(let i=1;i<=5;i++){
+  const answer=(await db.query('select answer from mortplash_private.learn_profiles where id=$1',[child.id])).rows[0].answer;
+  await p.locator('.learn-answers').getByRole('button',{name:String(answer),exact:true}).click();
+  await p.getByText(i+' riktige',{exact:true}).waitFor();
+  if(i<5){await p.getByRole('button',{name:'Neste'}).click();await p.waitForFunction(()=>[...document.querySelectorAll('.learn-answers button')].every(b=>!b.disabled));}
+ }
+ await p.getByRole('dialog',{name:'Ny figur'}).waitFor();await p.screenshot({path:'qa/learn-unlock.png',fullPage:true});
+ await p.getByRole('button',{name:'Bruk figuren'}).click();
+ await p.waitForFunction(()=>document.querySelector('.learn-player .player-avatar')?.getAttribute('data-avatar-id')==='1');
+ await p.getByRole('button',{name:'Neste'}).click();
+ await p.waitForFunction(()=>[...document.querySelectorAll('.learn-answers button')].every(b=>!b.disabled));
+ for(const [width,height] of [[320,568],[390,844],[430,932],[1280,720],[1920,1080]]){await p.setViewportSize({width,height});await fit(p);await p.screenshot({path:'qa/learn-'+width+'.png',fullPage:true});}
+ await p.reload();await p.getByText('5 riktige',{exact:true}).waitFor();assert.equal(await p.locator('.learn-player .player-avatar').getAttribute('data-avatar-id'),'1');
+ await p.getByRole('button',{name:'Mine figurer',exact:true}).click();await p.locator('.learn-avatar-grid').waitFor();assert.equal(await p.locator('.learn-avatar-choice').count(),28);assert.equal(await p.locator('.learn-avatar-choice:disabled').count(),26);
+ await p.setViewportSize({width:320,height:568});await fit(p);await p.screenshot({path:'qa/learn-collection.png',fullPage:true});
+ await p.getByRole('button',{name:'Logg ut',exact:true}).click();await p.getByLabel('Navn',{exact:true}).waitFor();await player.c.close();
+ assert.deepEqual(pageErrors,[]);
+ console.log('PASS Learn browser: Mort1-only entry, restricted host, child login, 5 answers, avatar reveal and selection, 5 viewports, reload, collection and logout ('+browser.version()+')');
+}finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));await db.close();}

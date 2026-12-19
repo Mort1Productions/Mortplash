@@ -1,5 +1,19 @@
 # Changelog
 
+## 7.7.0 – Mortplash Learn (2026-12-19)
+
+- Third mode, reserved for Mort1, with separately enrolled private player profiles and independent Norwegian grade-two maths practice.
+- Correct answers build permanent progress and unlock existing avatars; adaptive difficulty, retry practice and a celebratory reveal.
+- Private server-side passwords, scoped sessions, parent-managed access, and idempotent answer submission.
+- Group Options and Admin in one toolbar on create-game and TV lobby screens; replace emoji flags with a language icon and EN/NO labels, and render a consistent vector Family Friendly icon.
+- Includes the 7.6.4 Quiz reward-card layout correction. No changes to Classic or Quiz scoring, rooms or content.
+
+## 7.6.4 – reward layout hotfix (included in 7.7.0)
+
+- Centre one- and two-player Quiz reward boards on browser/TV and centre the unpaired last card for odd groups.
+- Give player names their own flexible line, let cards grow to fit badges and long names, and keep scores inside compact phone cards.
+- Add Chromium geometry checks for 1–12 players at eight screen sizes. No changes to game rules, audio, scoring or timing.
+
 ## 7.6.3 – 2026-12-19
 
 - Consolidate the public code, scan-to-join QR, roster and player count into one adaptive room card. Keep large mode cards and existing settings.

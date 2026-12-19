@@ -1,6 +1,6 @@
 {
   "name": "mortplash-direct-upload",
-  "version": "7.6.3",
+  "version": "7.7.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -30,6 +30,9 @@
     "test:todo:db": "node scripts/test-todo-db.mjs",
     "test:todo:browser": "node scripts/test-todo-browser.mjs",
     "test:quiz": "node scripts/test-quiz-ui.mjs",
+    "test:learn": "node scripts/test-learn.mjs",
+    "test:learn:browser": "node scripts/test-learn-browser.mjs",
+    "test:quiz:reward-layout": "node scripts/test-quiz-reward-layout.mjs",
     "test:show": "node scripts/test-show-polish.mjs",
     "test:sync": "node scripts/test-room-sync.mjs",
     "test:motion": "node scripts/test-calm-motion.mjs",
