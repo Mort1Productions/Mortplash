@@ -47,3 +47,18 @@ const next=m.lobbyTrack();assert.notEqual(next,beforeEnd);assert.ok(next.current
 unblock();await flush();assert.equal(active.size,1);assert.equal(beforeEnd.paused,true);assert.equal(next.loop,false);
 m.setShowMusic(null);assert.equal(active.size,0);
 console.log('PASS: rapid cues, phase cancellation, fixed-volume delayed/rejected soundtrack handoff, and mute.');
+// Credits are a single intentional soundtrack scene. A skip while play()
+// is still unresolved must cancel the pending clip and consume the fanfare.
+m.setShowMusic('fanfare',.24,'CREDIT');await flush();const winner=m.lobbyTrack();
+m.completeFanfare('CREDIT');
+delayNext=true;m.setShowMusic('credits',.20,'credits:CREDIT:1');await flush();const delayed=m.lobbyTrack();
+assert.equal(winner.paused,false);m.fadeOutShowMusic(.35);unblock();await flush();
+assert.ok(delayed.paused);assert.equal(active.size,0);
+m.retryLobbyMusic(true);await flush();assert.equal(active.size,0);
+m.setShowMusic('fanfare',.24,'CREDIT');await flush();assert.equal(active.size,0,'consumed winner fanfare cannot replay');
+m.setShowMusic('credits',.20,'credits:CREDIT:2');await flush();const credits=m.lobbyTrack();assert.ok(credits.src.includes('mort1-credits.mp3')&&credits.loop);
+credits.currentTime=30;m.setShowMusic(null);m.setShowMusic('credits',.20,'credits:CREDIT:2');await flush();assert.equal(credits.currentTime,30,'hidden-tab resume preserves track position');
+m.fadeOutShowMusic();await flush();assert.equal(active.size,0);
+m.setShowMusic('credits',.20,'credits:CREDIT:3');await flush();assert.equal(credits.currentTime,0,'explicit fresh credit roll restarts the music');
+m.setShowMusic(null);assert.equal(active.size,0);
+console.log('PASS: credit handoff, skip during pending playback, hidden-tab resume and consumed fanfare');

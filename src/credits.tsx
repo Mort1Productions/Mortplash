@@ -1,0 +1,110 @@
+import {useEffect,useMemo,useRef,useState,type CSSProperties} from 'react';
+import {createPortal} from 'react-dom';
+import {Clapperboard,Film,SkipForward} from 'lucide-react';
+import type {State} from './game-types';
+import {watchMediaChange} from './browser-compat';
+import catalog from './credits-catalog.json';
+import './credits.css';
+
+export const CREDITS_DURATION_MS=156_000;
+export const CREDITS_SCORE_HOLD_MS=12_000;
+const PREFERENCE='mortplash-credits',DISMISS='mortplash-credits-dismiss';
+let fallback=true;
+export function getCreditsEnabled(){try{return localStorage.getItem(PREFERENCE)!=='off'}catch{return fallback}}
+export function setCreditsEnabled(value:boolean){fallback=value;try{localStorage.setItem(PREFERENCE,value?'on':'off')}catch{}window.dispatchEvent(new Event('mortplash-credits-preference'))}
+export function useCreditsEnabled(){
+ const [enabled,setEnabled]=useState(getCreditsEnabled);
+ useEffect(()=>{const update=()=>setEnabled(getCreditsEnabled());window.addEventListener('mortplash-credits-preference',update);window.addEventListener('storage',update);return()=>{window.removeEventListener('mortplash-credits-preference',update);window.removeEventListener('storage',update)}},[]);
+ return enabled;
+}
+export function CreditsOption(){
+ const value=useCreditsEnabled();
+ return <button type="button" className="credits-option sound-control" role="switch" aria-checked={value} aria-label="End credits" onClick={()=>setCreditsEnabled(!value)}><Film size={17}/><span>End credits</span><strong>{value?'ON':'OFF'}</strong></button>;
+}
+function hash(text:string){let h=2166136261;for(const c of text)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+function randomFor(seed:string){let n=hash(seed);return ()=>{n=(n+0x6d2b79f5)|0;let t=Math.imul(n^(n>>>15),1|n);t^=t+Math.imul(t^(t>>>7),61|t);return ((t^(t>>>14))>>>0)/4294967296}}
+export function selectCredits(seed:string){
+ const random=randomFor(seed),pick=(roles:string[],n:number)=>[...roles].map(role=>({role,sort:random()})).sort((a,b)=>a.sort-b.sort).slice(0,n).map(x=>x.role);
+ return catalog.map((group,i)=>({
+  title:group.title,
+  roles:i===0?['Executive Producer','Chief Mort Officer',...pick(group.roles.filter(x=>!['Executive Producer','Chief Mort Officer'].includes(x)),3)]:i===catalog.length-1?[...pick(group.roles.filter(x=>x!=='For Absolutely Everything'),4),'For Absolutely Everything']:
+  i===12?([...pick(group.roles.filter(x=>!['Invention of the Norwegian Language','Strategic Planning of the Big Bang','Construction of the Pyramids'].includes(x)),2),...(random()<.09?pick(group.roles.filter(x=>['Invention of the Norwegian Language','Strategic Planning of the Big Bang','Construction of the Pyramids'].includes(x)),1):[])]):pick(group.roles,5)
+ }));
+}
+export const creditsRoleCount=catalog.reduce((total,g)=>total+g.roles.length,0);
+export type CreditsStage='score'|'waiting'|'rolling'|'done';
+type Run={room:string;stage:CreditsStage;serial:number};
+const initial:Run={room:'',stage:'score',serial:0};
+function seen(room:string){try{return sessionStorage.getItem('mortplash-credits-seen:'+room)==='yes'}catch{return false}}
+function remember(room:string){try{sessionStorage.setItem('mortplash-credits-seen:'+room,'yes')}catch{}}
+function rememberDismiss(room:string){
+ remember(room);
+ // Same-device host displays can agree without a network call. Phones stay
+ // on their final score by default and never wait for a credit roll.
+ try{localStorage.setItem(DISMISS,JSON.stringify({room,time:Date.now()}))}catch{}
+}
+
+export function useCreditsPresentation(state:State|null,{automatic=false,suspended=false}:{automatic?:boolean;suspended?:boolean}={}){
+ const enabled=useCreditsEnabled(),room=state?.room.code??'',phase=state?.room.phase??'',eligible=!!room&&phase==='finished'&&!state?.room.aborted;
+ const [run,setRun]=useState<Run>(initial),previous=useRef({room:'',phase:''});
+ const [hidden,setHidden]=useState(()=>document.hidden);
+ const [visible,setVisible]=useState(false); // only set while credits really mount
+ useEffect(()=>{const change=()=>setHidden(document.hidden);document.addEventListener('visibilitychange',change);return()=>document.removeEventListener('visibilitychange',change)},[]);
+ useEffect(()=>{
+  const before=previous.current;previous.current={room,phase};
+  if(!eligible){setRun(r=>r.room||r.stage!=='score'?{...initial,serial:r.serial}:r);return;}
+  if(automatic&&before.room===room&&before.phase&&before.phase!=='finished'&&enabled&&!seen(room)){
+   remember(room);setRun(r=>({room,stage:'waiting',serial:r.serial+1}));
+  }else if(automatic&&before.room!==room&&seen(room)){
+   // A refreshed or reopened completed room must never replay old credits.
+   setRun(r=>({room,stage:'done',serial:r.serial}));
+  }
+ },[room,phase,eligible,automatic,enabled]);
+ const stage=eligible?(run.room===room?run.stage:automatic&&seen(room)?'done':'score'):'score';
+ function dismiss(broadcast=true){setRun(r=>({room,stage:'done',serial:r.serial}));if(automatic&&broadcast)rememberDismiss(room);}
+ function open(){if(!eligible||!enabled)return;remember(room);setRun(r=>({room,stage:'rolling',serial:r.serial+1}));}
+ useEffect(()=>{if((stage==='waiting'||stage==='rolling')&&!enabled){dismiss();}},[stage,enabled]);
+ useEffect(()=>{
+  if(!automatic||stage!=='waiting'||hidden||suspended)return;
+  const timer=setTimeout(()=>setRun(r=>r.room===room&&r.stage==='waiting'?{...r,stage:'rolling'}:r),CREDITS_SCORE_HOLD_MS);
+  return()=>clearTimeout(timer);
+ },[automatic,stage,room,hidden,suspended]);
+ useEffect(()=>{
+  if(!automatic)return;
+  const sync=(e:StorageEvent)=>{if(e.key!==DISMISS||!e.newValue)return;try{const value=JSON.parse(e.newValue);if(value.room===room&&eligible&&(stage==='waiting'||stage==='rolling'))dismiss(false);}catch{}};
+  window.addEventListener('storage',sync);return()=>window.removeEventListener('storage',sync);
+ },[automatic,room,eligible,stage]);
+ const rolling=stage==='rolling'&&!suspended&&enabled;
+ // Track actual mounted overlay to keep audio tied to its presentation.
+ useEffect(()=>{if(!rolling)setVisible(false)},[rolling]);
+ return {enabled,eligible,stage,rolling,paused:hidden,serial:run.serial,open,skip:()=>dismiss(),music:automatic?(rolling&&visible?'rolling':stage==='done'||stage==='rolling'&&!rolling?'done':'score'):'score',onVisible:setVisible} as const;
+}
+
+export function CreditsScreen({seed,onSkip,onVisible,paused=false}:{seed:string;onSkip:()=>void;onVisible?:(v:boolean)=>void;paused?:boolean}){
+ const groups=useMemo(()=>selectCredits(seed),[seed]),dialog=useRef<HTMLDialogElement>(null),skipButton=useRef<HTMLButtonElement>(null);
+ const callbacks=useRef({onSkip,onVisible});callbacks.current={onSkip,onVisible};
+ const [reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
+ useEffect(()=>{const mq=matchMedia('(prefers-reduced-motion: reduce)');return watchMediaChange(mq,()=>setReduced(mq.matches))},[]);
+ useEffect(()=>{
+  const el=dialog.current;if(!el)return;
+  try{if(!el.open&&typeof el.showModal==='function')el.showModal();else el.setAttribute('open','')}catch{el.setAttribute('open','')}
+  skipButton.current?.focus({preventScroll:true});callbacks.current.onVisible?.(true);
+  return()=>{callbacks.current.onVisible?.(false);try{if(el.open&&typeof el.close==='function')el.close()}catch{}};
+ },[]);
+ return createPortal(<dialog ref={dialog} className="mort-credits" aria-label="Mortplash end credits" data-paused={paused||undefined} data-reduced={reduced||undefined}
+  onCancel={e=>{e.preventDefault();callbacks.current.onSkip()}} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();callbacks.current.onSkip()}}}>
+  <div className="mort-credits-vignette" aria-hidden="true"/>
+  <div className="mort-credits-scroll">
+   <div className="mort-credits-roll" style={{'--credits-duration':CREDITS_DURATION_MS+'ms'} as CSSProperties} onAnimationEnd={e=>{if(e.target===e.currentTarget&&e.animationName==='mort-credits-roll'&&!reduced)callbacks.current.onSkip()}}>
+    <section className="mort-credits-opening"><img src="/intro/mort1-productions-d20.webp" alt="Mort1 Productions"/><p>A MORT1 PRODUCTIONS PRODUCTION</p><h1>MORTPLASH</h1><div>Directed by</div><strong>Mort1</strong><div>Written by</div><strong>Mort1</strong></section>
+    {groups.map((group,index)=><section className="mort-credits-department" key={group.title}><h2>{group.title}</h2>
+     {index===3||index===10?<img className="mort-credits-logo" src="/brand/mortplash-logo-v4.webp" alt="" loading="lazy"/>:null}
+     {group.roles.map(role=><div className="mort-credits-credit" key={role}><span>{role}</span><strong>Mort1</strong></div>)}
+    </section>)}
+    <section className="mort-credits-ending"><p>In loving memory</p><strong>The free time of Mort1.</strong><img src="/intro/mort1-productions-d20.webp" alt="Mort1 Productions"/><p>No Mortbots were harmed during the production of this game.</p><p>Several were emotionally disappointed.</p><h2>Created by</h2><h1>Mort1</h1><p>All rights reserved. Especially Mort1's.</p></section>
+   </div>
+  </div>
+  <button className="mort-credits-skip" ref={skipButton} type="button" onClick={()=>callbacks.current.onSkip()}><span>Skip credits</span><SkipForward size={20}/></button>
+ </dialog>,document.body);
+}
+export function CreditsLink({show,onClick}:{show:boolean;onClick:()=>void}){return show?<button type="button" className="credits-link sound-control" onClick={onClick}><Clapperboard size={17}/> View credits</button>:null}

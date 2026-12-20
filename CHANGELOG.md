@@ -1,5 +1,10 @@
 # Changelog
 
+## 8.2.0 – Acknowledging Mort1
+- Shared Classic/Quiz cinematic end credits: 363 humorous roles, a different selection each game, rare absurd credits, existing Mort1 artwork and an original locally generated music loop.
+- Keep the final scores visible for 12 seconds before the roll; always-available skip, Escape/remote activation, optional device preference, no forced roll on player phones or old/aborted rooms. Reduced motion uses scrollable static credits.
+- The final host display offers Play again (new-room setup) and optional View credits; players keep their final results. No backend changes, no new polling, no changes to Learn, scoring or room/player data.
+
 ## 8.1.0 – Illustrated reading and stable game menus
 - Norwegian reading with 179 local, MIT-licensed Microsoft Fluent Flat illustrations, picture/word matching, initial letters and short phrases.
 - Maths, Norwegian and English subject controls with detailed per-profile exercise filters and existing difficulty/session settings. Voice playback removed; coin feedback retained.

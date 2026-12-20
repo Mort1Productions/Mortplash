@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Music2, Music4, Volume2, VolumeX } from 'lucide-react';
 import { useLocale } from './locale';
 import type { State } from './game-types';
-import {setShowMusic,retryLobbyMusic,setLobbyDuck,preloadShowMusic,musicDiagnostics,duckMusicForReward} from './lobby-music';
+import {setShowMusic,retryLobbyMusic,setLobbyDuck,preloadShowMusic,musicDiagnostics,duckMusicForReward,completeFanfare,fadeOutShowMusic} from './lobby-music';
 import {claimBackgroundMusic,releaseBackgroundMusic} from './background-music-owner';
 import {playShowCue,playMiniCue,stopShowCue,showEvent,showMusicMode} from './show-audio';
 import {playScoreReward} from './score-reward';
@@ -13,7 +13,7 @@ import {COUNT_UP_MS} from './round-presentation';
 import {rewardStart,splitRewardPresentation} from './mortcoin-timing';
 
 
-export function useGameSound(state: State | null,{tv=false,compact=false,rewardVisible=true,preGame=false,silent=false,startedAt=0,endsAt=0}:{tv?:boolean;compact?:boolean;rewardVisible?:boolean;preGame?:boolean;silent?:boolean;startedAt?:number;endsAt?:number}={}) {
+export function useGameSound(state: State | null,{tv=false,compact=false,rewardVisible=true,preGame=false,silent=false,startedAt=0,endsAt=0,creditsMode='score',creditsSerial=0}:{tv?:boolean;compact?:boolean;rewardVisible?:boolean;preGame?:boolean;silent?:boolean;startedAt?:number;endsAt?:number;creditsMode?:'score'|'rolling'|'done';creditsSerial?:number}={}) {
   const [enabled, setEnabled] = useState(() => { try { return !silent&&localStorage.getItem('mortplash-sound') !== 'off'; } catch { return !silent; } });
   const [armed, setArmed] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
@@ -80,7 +80,11 @@ export function useGameSound(state: State | null,{tv=false,compact=false,rewardV
     if(tv&&!state)return;
     preloadShowMusic();
     if(phase==='theme_roll'&&startKey&&state?.room.gameMode!=='quiz'&&!(state?.room.classicThemeRound===2&&state.room.round===2))setShowMusic('start',.35,startKey,state?.room.deadline??0,state?.serverTime,state?.room.classicThemeRound===2?9000:undefined);
-    else if(phase==='finished')setShowMusic('fanfare',.24,musicKeyForRoom);
+    else if(phase==='finished'){
+      if(creditsMode==='rolling'){completeFanfare(musicKeyForRoom);setShowMusic('credits',.20,'credits:'+musicKeyForRoom+':'+creditsSerial);}
+      else if(creditsMode==='done'){completeFanfare(musicKeyForRoom);fadeOutShowMusic(.35);}
+      else setShowMusic('fanfare',.24,musicKeyForRoom);
+    }
     else if(musicMode==='results')setShowMusic('results',.105,'results:'+musicKeyForRoom+':'+state?.room.round);
     else if(state&&state.room.round>0&&!['lobby','mini','mini_results'].includes(phase??''))setShowMusic('round',.085,'round:'+state.room.code+':'+state.room.round);
     else if(musicMode)setShowMusic('lobby',musicMode==='writing'?.075:.12);
@@ -89,7 +93,7 @@ export function useGameSound(state: State | null,{tv=false,compact=false,rewardV
     if(silent)return;
     if(!enabled||!visible||!musicEnabled||state?.room.aborted){setShowMusic(null);return;}
     applyMusic();
-  },[silent,tv,enabled,visible,musicEnabled,phase,musicMode,startKey,musicKeyForRoom,state?.room.round,state?.room.aborted,retry]);
+  },[silent,tv,enabled,visible,musicEnabled,phase,musicMode,startKey,musicKeyForRoom,state?.room.round,state?.room.aborted,retry,creditsMode,creditsSerial]);
   useEffect(()=>{
     if(silent)return;
     const check=()=>{const d=musicDiagnostics();setMusicFailed(enabled&&musicEnabled&&visible&&d.desired!=='off'&&!!d.error&&d.paused);};
@@ -119,7 +123,7 @@ export function useGameSound(state: State | null,{tv=false,compact=false,rewardV
   }, [state?.room.code, state?.room.round, state?.room.phase, state?.matchup?.id, state?.room.resultKind,state?.room.questionNumber, enabled, armed]);
   useEffect(()=>{
     if(!tv||silent||!state||state.room.aborted||!enabled||!armed||!visible||context.current?.state!=='running')return;
-    const audio=context.current,r=state.room,event=showEvent(state),seen=showPlayed.current;
+    const audio=context.current,r=state.room,event=creditsMode==='score'?showEvent(state):null,seen=showPlayed.current;
     const eventKey=event?.key??'';
     if(currentVoiceEvent.current!==eventKey){stopShowCue(audio);if(voicePending.current){seen.add(voicePending.current);voicePending.current='';}announcer.current?.stop();currentVoiceEvent.current=eventKey;}
     if(event&&!seen.has(event.key)){
@@ -146,7 +150,7 @@ export function useGameSound(state: State | null,{tv=false,compact=false,rewardV
       }
       if(announcer.current?.active)return;const seconds=Math.ceil((r.deadline!-Date.now()-offset)/1000);if(seconds<0||seconds>5)return;const k=timerKey+':'+seconds;if(seen.has(k))return;seen.add(k);playShowCue(audio,seconds===0?'timeout':'tick');};
     tick();const timer=setInterval(tick,150);return()=>clearInterval(timer);
-  },[tv,silent,state,enabled,armed,visible,musicEnabled,voiceRetry]);
+  },[tv,silent,state,enabled,armed,visible,musicEnabled,voiceRetry,creditsMode]);
   useEffect(()=>{if(!enabled||!visible||!armed||silent||!state||state.room.aborted){stopShowCue(context.current);previous.current=null;if(voicePending.current){voiceAttempts.current.delete(voicePending.current);voicePending.current='';}announcer.current?.stop();}},[enabled,visible,armed,silent,state?.room.code,state?.room.aborted]);
   // A result snapshot may arrive before its gains; use actual gain and a stable
   // presentation identity. Retry while the screen is visible and audio can run.

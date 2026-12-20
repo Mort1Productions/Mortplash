@@ -1,6 +1,6 @@
 {
   "name": "mortplash-direct-upload",
-  "version": "8.1.0",
+  "version": "8.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -42,7 +42,8 @@
     "test:question-bank": "node scripts/test-question-bank-workbook.mjs && node scripts/test-question-bank-editor.mjs && node scripts/test-question-bank-import.mjs && node scripts/test-question-bank-publish.mjs && node scripts/test-word-submission-retirement.mjs",
     "test:content-expansion": "npm run check && npm run test:question-bank && node scripts/test-theme-spin.mjs && node scripts/test-gamble-760.mjs && npm run build",
     "test:kids": "node scripts/test-kids-mode.mjs",
-    "test:anticipation": "node scripts/test-anticipation.mjs"
+    "test:anticipation": "node scripts/test-anticipation.mjs",
+    "test:credits:browser": "node scripts/test-credits-browser.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.0",
@@ -65,4 +66,3 @@
     "vite": "8.0.13"
   }
 }
-

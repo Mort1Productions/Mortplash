@@ -3,14 +3,14 @@ import {LOBBY_TRACK,START_TRACK,GAME_START_MS} from './start-timing';
 
 // Persistent soundtrack: screen components submit intent, never stop each
 // other's tracks. A new track must actually start before the old one fades.
-type Scene='lobby'|'results'|'start'|'fanfare'|'round';
+type Scene='lobby'|'results'|'start'|'fanfare'|'round'|'credits';
 type Intent={scene:Scene;level:number;key:string;offset?:number;at?:number};
 type Voice={audio:HTMLAudioElement;url:string;key:string;scene:Scene|'intro';level:number};
 type Pending={voice:Voice;timer:ReturnType<typeof setTimeout>;fade?:ReturnType<typeof setInterval>};
 const playlist=[LOBBY_TRACK,'/music/mortplash-lobby-2.mp3'];
 const writingTrack='/music/question-mark-writing.mp3';
 export function roundMusicUrl(key:string){const [,room='',round='1']=key.split(':');const flip=[...room].reduce((n,c)=>n+c.charCodeAt(0),0)%2;return round==='3'?writingTrack:playlist[(flip+(round==='2'?1:0))%2];}
-const urls={results:'/music/question-mark-results.mp3',start:START_TRACK,fanfare:'/music/brass-winner.mp3'};
+const urls={results:'/music/question-mark-results.mp3',start:START_TRACK,fanfare:'/music/brass-winner.mp3',credits:'/music/mort1-credits.mp3'};
 const pool=new Map<string,HTMLAudioElement>();
 let index=0,duck=1,voiceDuck=false,rewardDuck=false,rewardTimer:ReturnType<typeof setTimeout>|null=null,intent:Intent|null=null,current:Voice|null=null,pending:Pending|null=null;
 let retryTimer:ReturnType<typeof setTimeout>|null=null,stopFade:ReturnType<typeof setInterval>|null=null;
@@ -58,6 +58,9 @@ function complete(v:Voice){v.level=intent?.level??v.level;current=v;lastTime=v.a
 function fail(p:Pending,message:string){
  if(pending!==p)return;
  cancelPending();record(message);later();
+ // The winner cue should never linger under the credits after a failed
+ // music fetch. Keep the ordinary gameplay handoff fallback unchanged.
+ if(p.voice.scene==='credits'&&current?.scene==='fanfare')current.audio.pause();
  // An old track is a useful fallback, even when the incoming play() is blocked.
  if(current&&current.audio!==p.voice.audio&&current.scene!=='fanfare'&&current.audio.paused&&!current.audio.ended)void playMedia(current.audio).catch(()=>{});
 }
@@ -66,10 +69,10 @@ function start(v:Voice,resume=false){
  cancelPending();
  const t=v.audio,old=current;
  if(t.error){try{t.load();}catch{}}
- t.loop=v.scene==='results'||v.scene==='start'||v.scene==='round';t.muted=false;
+ t.loop=v.scene==='results'||v.scene==='start'||v.scene==='round'||v.scene==='credits';t.muted=false;
  if(!resume){
   if(v.scene==='start'){try{t.currentTime=Math.max(0,(intent.offset??0)+(performance.now()-(intent.at??performance.now()))/1000);}catch{}}
-  else if(v.scene==='fanfare'||t.ended){try{t.currentTime=0;}catch{}}
+  else if(v.scene==='fanfare'||v.scene==='credits'||t.ended){try{t.currentTime=0;}catch{}}
   // The second retained lobby recording has 1.17s of leading silence.
   if(v.scene==='lobby'&&v.url===playlist[1]&&t.currentTime<1.2){try{t.currentTime=1.2;}catch{}}
  }
@@ -144,6 +147,10 @@ export function setLobbyMusic(active:boolean,level=.12,mode:'lobby'|'results'='l
  if(!active){stop(fade?.45:0);return;}
  request({scene:mode,key:mode,level});
 }
+// Leaving the winner display consumes its fanfare even if the long recording
+// hasn't reached its end. Credits and replay must not restart the old cue.
+export function completeFanfare(key:string){completed.add(key);try{sessionStorage.setItem('mortplash-fanfare:'+key,'played')}catch{}}
+export function fadeOutShowMusic(seconds=.35){stop(seconds);}
 export function setShowMusic(mode:Scene|null,level=.12,key:string=mode??'',deadline=0,serverTime=Date.now(),startDuration=GAME_START_MS){
  if(!mode){stop();return;}
  if(mode==='fanfare'&&(completed.has(key)||heard(key))){stop();status='complete';return;}

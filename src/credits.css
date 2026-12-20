@@ -1,0 +1,38 @@
+/* Cinematic, shared end credits: one inexpensive translated layer. */
+.credits-option{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:44px;width:100%;white-space:nowrap}
+.credits-option strong{margin-left:auto;color:#f6d98b;font-size:12px}
+.credits-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px}
+.tv-finish-actions{position:relative;z-index:2;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 14px max(20px,env(safe-area-inset-bottom))}
+.tv-finish-actions .button{width:auto;min-width:138px;min-height:48px}
+.player-finish-actions{display:grid;justify-items:stretch;gap:8px;margin-top:10px}
+.mort-credits[open]{display:block;position:fixed;inset:0;z-index:2147483000;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;box-sizing:border-box;background:#08080e;color:#f9f2dd;overflow:hidden;isolation:isolate}
+.mort-credits::backdrop{background:#08080e}
+.mort-credits-vignette{position:absolute;z-index:2;inset:0;pointer-events:none;background:linear-gradient(#08080e 0%,transparent 10%,transparent 87%,#08080e 100%)}
+.mort-credits-scroll{position:absolute;inset:0;overflow:hidden}
+.mort-credits-roll{position:absolute;top:12%;left:0;right:0;margin:auto;width:min(92%,940px);text-align:center;will-change:transform;animation:mort-credits-roll var(--credits-duration,156000ms) linear both;color:#f9f2dd;font-family:Georgia,'Times New Roman',serif}
+.mort-credits[data-paused] .mort-credits-roll{animation-play-state:paused}
+@keyframes mort-credits-roll{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,calc(-100% - 15vh),0)}}
+.mort-credits-opening,.mort-credits-ending{display:grid;justify-items:center;gap:clamp(8px,1.6vh,18px);padding:3vh 0 7vh}
+.mort-credits-opening img,.mort-credits-ending img{width:clamp(90px,15vw,218px);max-height:22vh;object-fit:contain}
+.mort-credits-opening h1,.mort-credits-ending h1{font-size:clamp(38px,8vw,100px);color:#f5d184;letter-spacing:.09em;margin:0;line-height:1.08;font-weight:700}
+.mort-credits-opening p,.mort-credits-ending p{font-size:clamp(12px,2.1vw,24px);letter-spacing:.12em;color:#d6c6a2;max-width:92%}
+.mort-credits-opening div,.mort-credits-ending h2{font-size:clamp(17px,2.6vw,32px);font-variant:small-caps;color:#d6c6a2}
+.mort-credits-department{display:grid;justify-items:stretch;gap:clamp(8px,1.5vh,18px);padding:2.4vh 0 5vh}
+.mort-credits-department h2{font-size:clamp(15px,2.3vw,25px);color:#e5be69;text-transform:uppercase;letter-spacing:.19em;margin:0 0 2vh}
+.mort-credits-credit{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.75fr);align-items:baseline;gap:clamp(10px,4vw,48px);min-height:clamp(40px,7vh,76px);padding:0 3%;line-height:1.25}
+.mort-credits-credit span{font-size:clamp(15px,2.5vw,32px);color:#d2c7b6;text-align:right;overflow-wrap:anywhere}
+.mort-credits-credit strong,.mort-credits-opening strong,.mort-credits-ending strong{font-size:clamp(24px,3.8vw,48px);font-weight:700;color:#fff1c8;text-align:left;letter-spacing:.035em}
+.mort-credits-logo{width:min(47vw,230px);height:auto;margin:0 auto 2vh;object-fit:contain}
+.mort-credits-ending{padding:8vh 0 4vh}
+.mort-credits-ending h2,.mort-credits-ending h1{margin:0}
+.mort-credits-skip{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:3;display:flex;align-items:center;gap:9px;min-height:48px;min-width:132px;border:1px solid #ba9c64;border-radius:12px;padding:9px 16px;color:#fff1d2;background:#15141f;font:700 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 14px #000b}
+.mort-credits-skip:focus-visible{outline:3px solid #ffe8a2;outline-offset:3px}
+@media(max-width:600px){.mort-credits-credit{grid-template-columns:minmax(0,1.25fr) minmax(0,.65fr);padding:0 1%;gap:12px}.mort-credits-department{gap:12px}.mort-credits-skip{right:12px;bottom:max(12px,env(safe-area-inset-bottom))}}
+@media(max-height:450px){.mort-credits-opening img,.mort-credits-ending img{max-height:23vh}.mort-credits-opening,.mort-credits-ending{padding-bottom:4vh}.mort-credits-department{gap:7px}.mort-credits-credit{min-height:37px}.mort-credits-skip{min-height:44px}}
+.mort-credits[data-reduced] .mort-credits-scroll{overflow:auto;overscroll-behavior:contain;padding-bottom:75px}
+.mort-credits[data-reduced] .mort-credits-roll{position:relative;top:0;animation:none;transform:none;margin:0 auto;will-change:auto}
+@media(prefers-reduced-motion:reduce){.mort-credits-scroll{overflow:auto;overscroll-behavior:contain;padding-bottom:75px}.mort-credits-roll{position:relative;top:0;animation:none;transform:none;will-change:auto;margin:0 auto}}
+html[data-smart-tv] .mort-credits-vignette{background:none}
+html[data-smart-tv] .mort-credits-skip{box-shadow:none}
+
+.tv-finish-actions .credits-hold-skip{z-index:10}
