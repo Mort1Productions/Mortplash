@@ -4,9 +4,10 @@ import {Clapperboard,Film,SkipForward} from 'lucide-react';
 import type {State} from './game-types';
 import {watchMediaChange} from './browser-compat';
 import catalog from './credits-catalog.json';
+import {Mortcoin} from './mortcoins';
 import './credits.css';
 
-export const CREDITS_DURATION_MS=156_000;
+export const CREDITS_DURATION_MS=78_000;
 export const CREDITS_SCORE_HOLD_MS=12_000;
 const PREFERENCE='mortplash-credits',DISMISS='mortplash-credits-dismiss';
 let fallback=true;
@@ -80,6 +81,19 @@ export function useCreditsPresentation(state:State|null,{automatic=false,suspend
  return {enabled,eligible,stage,rolling,paused:hidden,serial:run.serial,open,skip:()=>dismiss(),music:automatic?(rolling&&visible?'rolling':stage==='done'||stage==='rolling'&&!rolling?'done':'score'):'score',onVisible:setVisible} as const;
 }
 
+// Reuse the in-game Mortcoin artwork. Bounded compositor-only particles, no
+// new assets, canvas loops or timers; decorative layers never capture input.
+function CreditsCoins({finale=false}:{finale?:boolean}){
+ return <div className={finale?'credits-coin-finale':'credits-coin-rain'} aria-hidden="true">
+  {Array.from({length:finale?16:12},(_,i)=>{
+   const side=i%2,angle=i*2.399963,spread=43+(i%4)*8;
+   const style=finale?{'--coin-x':Math.cos(angle)*spread+'vw','--coin-y':Math.sin(angle)*spread*.8+'vh','--coin-turn':(i%2?1:-1)*(190+i*23)+'deg','--coin-size':30+i%4*12+'px'}:
+    {'--coin-left':(side?83+(i*7%15):2+(i*7%15))+'%','--coin-size':25+i%4*11+'px','--coin-duration':(5.6+i%5*.7)+'s','--coin-delay':-(i*.83)+'s','--coin-drift':(side?-1:1)*(16+i%4*15)+'px','--coin-turn':(side?-1:1)*(240+i*19)+'deg'};
+   return <span key={i} style={style as CSSProperties}><Mortcoin/></span>;
+  })}
+ </div>;
+}
+
 export function CreditsScreen({seed,onSkip,onVisible,paused=false}:{seed:string;onSkip:()=>void;onVisible?:(v:boolean)=>void;paused?:boolean}){
  const groups=useMemo(()=>selectCredits(seed),[seed]),dialog=useRef<HTMLDialogElement>(null),skipButton=useRef<HTMLButtonElement>(null);
  const callbacks=useRef({onSkip,onVisible});callbacks.current={onSkip,onVisible};
@@ -93,15 +107,30 @@ export function CreditsScreen({seed,onSkip,onVisible,paused=false}:{seed:string;
  },[]);
  return createPortal(<dialog ref={dialog} className="mort-credits" aria-label="Mortplash end credits" data-paused={paused||undefined} data-reduced={reduced||undefined}
   onCancel={e=>{e.preventDefault();callbacks.current.onSkip()}} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();callbacks.current.onSkip()}}}>
+  <div className="credits-stage" aria-hidden="true"/><div className="credits-pattern" aria-hidden="true"/>
+  <CreditsCoins/>
   <div className="mort-credits-vignette" aria-hidden="true"/>
   <div className="mort-credits-scroll">
-   <div className="mort-credits-roll" style={{'--credits-duration':CREDITS_DURATION_MS+'ms'} as CSSProperties} onAnimationEnd={e=>{if(e.target===e.currentTarget&&e.animationName==='mort-credits-roll'&&!reduced)callbacks.current.onSkip()}}>
-    <section className="mort-credits-opening"><img src="/intro/mort1-productions-d20.webp" alt="Mort1 Productions"/><p>A MORT1 PRODUCTIONS PRODUCTION</p><h1>MORTPLASH</h1><div>Directed by</div><strong>Mort1</strong><div>Written by</div><strong>Mort1</strong></section>
-    {groups.map((group,index)=><section className="mort-credits-department" key={group.title}><h2>{group.title}</h2>
-     {index===3||index===10?<img className="mort-credits-logo" src="/brand/mortplash-logo-v4.webp" alt="" loading="lazy"/>:null}
+   <div className="mort-credits-roll" style={{'--credits-duration':CREDITS_DURATION_MS+'ms','--credits-finale-delay':Math.round(CREDITS_DURATION_MS*.85)+'ms'} as CSSProperties} onAnimationEnd={e=>{if(e.target===e.currentTarget&&e.animationName==='mort-credits-roll'&&!reduced)callbacks.current.onSkip()}}>
+    <section className="mort-credits-opening">
+     <img className="credits-main-logo" src="/brand/mortplash-logo-v4.webp" alt="Mortplash"/>
+     <div className="credits-opening-credit"><Mortcoin/><span>Directed, written & produced by <strong>Mort1</strong></span><Mortcoin/></div>
+    </section>
+    <div className="mort-credits-departments">
+    {groups.map(group=><section className="mort-credits-department" key={group.title}><h2><Mortcoin/>{group.title}</h2>
      {group.roles.map(role=><div className="mort-credits-credit" key={role}><span>{role}</span><strong>Mort1</strong></div>)}
     </section>)}
-    <section className="mort-credits-ending"><p>In loving memory</p><strong>The free time of Mort1.</strong><img src="/intro/mort1-productions-d20.webp" alt="Mort1 Productions"/><p>No Mortbots were harmed during the production of this game.</p><p>Several were emotionally disappointed.</p><h2>Created by</h2><h1>Mort1</h1><p>All rights reserved. Especially Mort1's.</p></section>
+    </div>
+    <section className="mort-credits-ending">
+     <div className="credits-finale-sunburst" aria-hidden="true"/>
+     <CreditsCoins finale/>
+     <div className="credits-finale-confetti" aria-hidden="true">{Array.from({length:12},(_,i)=><i key={i} style={{'--confetti-x':Math.cos(i*2.39996)*45+'vw','--confetti-y':Math.sin(i*2.39996)*42+'vh','--confetti-turn':(180+i*63)+'deg','--confetti-color':['#ffda57','#e775ff','#54f0be','#ff9747'][i%4]} as CSSProperties}/>)}</div>
+     <div className="credits-finale-content">
+      <img className="credits-finale-logo" src="/intro/mort1-productions-d20.webp" alt="Mort1 Productions"/>
+      <h2>ONE MAN. ALL THE CREDIT.</h2><h1>Mort1</h1>
+      <p>No Mortbots were harmed.<br/>Several were emotionally disappointed.</p>
+     </div>
+    </section>
    </div>
   </div>
   <button className="mort-credits-skip" ref={skipButton} type="button" onClick={()=>callbacks.current.onSkip()}><span>Skip credits</span><SkipForward size={20}/></button>

@@ -78,11 +78,31 @@ try{
  assert.deepEqual(await activeAudio(p),['mort1-credits.mp3']);
  for(const [width,height] of [[320,568],[390,844],[430,932],[844,390],[768,768],[1280,720],[1920,1080]]){
   await p.setViewportSize({width,height});await checkSkip(p);assert.ok(await p.locator('.mort-credits-roll').evaluate(e=>getComputedStyle(e).animationName==='mort-credits-roll'));
-  if([320,390,1280,1920].includes(width))await p.screenshot({path:'qa/credits-'+width+'.png'});
+  const layout=await p.locator('.mort-credits-roll').evaluate(el=>{
+   const grid=el.querySelector('.mort-credits-departments'),cards=[...grid.children],rows=[...el.querySelectorAll('.mort-credits-credit')];
+   return {duration:getComputedStyle(el).animationDuration,cols:getComputedStyle(grid).gridTemplateColumns.split(' ').length,rows:rows.map(r=>({w:r.clientWidth,scroll:r.scrollWidth,h:r.getBoundingClientRect().height})),cardWidth:cards[0].clientWidth,rollWidth:el.clientWidth,endingHeight:el.querySelector('.mort-credits-ending').getBoundingClientRect().height,coins:[...document.querySelectorAll('.credits-coin-rain>span')].filter(x=>getComputedStyle(x).display!=='none').length};
+  });
+  assert.equal(layout.duration,'78s');assert.equal(layout.cols,width<=700?1:2);
+  assert.ok(layout.rows.every(r=>r.scroll<=r.w+1&&r.h>=30),JSON.stringify(layout));
+  assert.ok(layout.cardWidth<=layout.rollWidth&&layout.endingHeight>=height-2);
+  assert.equal(layout.coins,width<=700?6:12);
+  if([320,390,1280,1920].includes(width)){
+   await p.locator('.mort-credits-roll').evaluate(el=>el.getAnimations()[0].currentTime=2000);
+   await p.screenshot({path:'qa/credits-'+width+'.png'});
+   await p.locator('.mort-credits-roll').evaluate(el=>el.getAnimations()[0].currentTime=32_000);
+   await p.screenshot({path:'qa/credits-mid-'+width+'.png'});
+   // Freeze a frame near the end to verify the complete finale is centred.
+   await p.locator('.mort-credits-roll').evaluate(el=>{el.getAnimations()[0].currentTime=70_000;for(const x of el.querySelectorAll('.credits-finale-content,.credits-coin-finale>span,.credits-finale-confetti>i'))for(const a of x.getAnimations())a.currentTime=68_000});
+   const finale=await p.locator('.credits-finale-content').boundingBox();
+   assert.ok(finale&&finale.y>=-1&&finale.y+finale.height<=height+1,JSON.stringify({finale,width,height}));
+   await p.screenshot({path:'qa/credits-finale-'+width+'.png'});
+   await p.locator('.mort-credits-roll').evaluate(el=>el.getAnimations()[0].currentTime=1000);
+  }
  }
  // Pause while hidden then resume, without reselecting or restarting the roll.
  await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))});
  await p.waitForFunction(()=>getComputedStyle(document.querySelector('.mort-credits-roll')).animationPlayState==='paused');
+ assert.equal(await p.locator('.credits-coin-rain>span').first().evaluate(e=>getComputedStyle(e).animationPlayState),'paused');
  await p.waitForFunction(()=>window.__creditAudio.every(a=>a.paused));
  await p.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))});
  await p.waitForFunction(()=>getComputedStyle(document.querySelector('.mort-credits-roll')).animationPlayState==='running');
@@ -97,6 +117,7 @@ try{
  const quiz=await open({code:'QUIZ',mode:'quiz',smart:true,viewport:{width:1920,height:1080}});
  await quiz.finish();await quiz.p.getByRole('button',{name:'Skip credits'}).click();assert.equal(await dialog(quiz.p).count(),0);
  await quiz.p.getByRole('button',{name:'View credits'}).click();await dialog(quiz.p).waitFor();await checkSkip(quiz.p);
+ assert.equal(await quiz.p.locator('.credits-coin-rain>span').evaluateAll(es=>es.filter(e=>getComputedStyle(e).display!=='none').length),6);
  const second=await quiz.p.locator('.mort-credits-credit span').allTextContents();assert.notDeepEqual(second,selected);
  await quiz.p.locator('.mort-credits-roll').evaluate(el=>el.getAnimations()[0].finish());await dialog(quiz.p).waitFor({state:'detached'});
  await quiz.p.getByRole('link',{name:'Play again'}).click();await quiz.p.locator('.create-game-panel').waitFor();assert.equal(await quiz.p.locator('button[data-mode=quiz]').getAttribute('aria-pressed'),'true');
@@ -106,6 +127,7 @@ try{
  await reduce.p.getByRole('button',{name:'View credits'}).click();await dialog(reduce.p).waitFor();
  assert.equal(await reduce.p.locator('.mort-credits-roll').evaluate(el=>getComputedStyle(el).animationName),'none');
  assert.equal(await reduce.p.locator('.mort-credits-scroll').evaluate(el=>getComputedStyle(el).overflowY),'auto');
+ assert.equal(await reduce.p.locator('.credits-coin-rain').evaluate(el=>getComputedStyle(el).display),'none');
  await checkSkip(reduce.p);await reduce.p.keyboard.press('Escape');await dialog(reduce.p).waitFor({state:'detached'});await reduce.c.close();
  // Disabled / aborted / player phone: no forced overlay or music.
  const disabled=await open({code:'DISA',enabled:false});await disabled.finish();assert.equal(await dialog(disabled.p).count(),0);assert.equal(await disabled.p.getByRole('button',{name:'View credits'}).count(),0);await disabled.c.close();

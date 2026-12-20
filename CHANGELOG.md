@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.2.1 – More is Mort
+- Compact, purple-and-gold Mortplash credits with two-column departments on large displays, dense readable mobile cards, falling Mortcoins, and an extravagant gold logo, coin and confetti finale.
+- Shorten the roll to 78 seconds, preserve the final score hold, immediate skip, existing soundtrack and optional credits. Reduced-motion/static and low-cost Smart TV variants; no game-state or Learn changes.
+
 ## 8.2.0 – Acknowledging Mort1
 - Shared Classic/Quiz cinematic end credits: 363 humorous roles, a different selection each game, rare absurd credits, existing Mort1 artwork and an original locally generated music loop.
 - Keep the final scores visible for 12 seconds before the roll; always-available skip, Escape/remote activation, optional device preference, no forced roll on player phones or old/aborted rooms. Reduced motion uses scrollable static credits.
