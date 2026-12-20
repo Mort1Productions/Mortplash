@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.3.0 – Host & Play
+- Opt-in Quiz lobby button next to Start game; choose a name and avatar, join as an ordinary player and answer directly on the host screen, including guesses, doubles and wagers.
+- One existing room sync, no new API actions or schema changes. Keep separate participant credentials per host/room, prevent accidental use of ordinary player tokens, and restore the participant on reload. Public displays and Classic/Learn remain unchanged.
+
 ## 8.2.1 – More is Mort
 - Compact, purple-and-gold Mortplash credits with two-column departments on large displays, dense readable mobile cards, falling Mortcoins, and an extravagant gold logo, coin and confetti finale.
 - Shorten the roll to 78 seconds, preserve the final score hold, immediate skip, existing soundtrack and optional credits. Reduced-motion/static and low-cost Smart TV variants; no game-state or Learn changes.

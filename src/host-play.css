@@ -1,0 +1,34 @@
+/* The opt-in lives next to the lobby's main start action, not in a new menu. */
+.tv-display .host-play-launch{display:flex;align-items:stretch;justify-content:center;gap:8px;width:min(100%,790px);margin:12px auto 0;}
+.tv-display[data-phase=lobby] .host-play-launch .tv-start{flex:1 1 auto;width:auto;min-width:0;margin:0}
+.host-play-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;min-height:44px;padding:6px 11px;border:1px solid #b491c975;border-radius:12px;background:linear-gradient(145deg,#42265d,#28183f);color:#fff1cc;font-size:clamp(12px,1.25vw,16px);font-weight:800;white-space:nowrap;cursor:pointer}
+.host-play-button.is-playing{border-color:#dab66a;color:#ffde89;background:linear-gradient(145deg,#55364f,#31213f)}
+.host-play-button:disabled{opacity:.48;cursor:default}
+.host-play-button:focus-visible,.host-play-close:focus-visible{outline:3px solid #ffe09e;outline-offset:2px}
+.host-play-button .player-avatar{flex:none}
+.host-play-dialog[open]{position:fixed;z-index:20000;inset:0;margin:auto;width:min(calc(100% - 24px),440px);max-width:calc(100% - 24px);max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain;border:1px solid #c294e3;border-radius:20px;background:linear-gradient(145deg,#47255e,#281638 70%);color:#fff0cd;padding:clamp(12px,3vw,22px);box-shadow:0 16px 48px #12071fc9}
+.host-play-dialog::backdrop{background:#10091dcc}
+.host-play-dialog form{display:grid;gap:14px;min-width:0}
+.host-play-dialog header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.host-play-dialog h2{display:flex;align-items:center;gap:8px;margin:0;font-size:clamp(18px,4vw,23px);color:#ffe29b;line-height:1.1}
+.host-play-close{display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid #ffffff26;border-radius:12px;background:#ffffff0d;color:#fff1d1;cursor:pointer}
+.host-play-name{display:grid;gap:6px;font-size:13px;font-weight:800}
+.host-play-name input{min-height:44px;min-width:0;width:100%;padding:9px 12px;border:1px solid #bc91d468;border-radius:10px;background:#1d122f;color:#fff1d1;font-size:16px}
+.host-play-dialog .avatar-fieldset{padding:0;margin:0;border:0;min-width:0}
+.host-play-dialog .avatar-fieldset legend{font-size:13px;font-weight:800;margin-bottom:8px}
+.host-play-dialog .avatar-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.host-play-dialog .avatar-choice{display:flex;align-items:center;justify-content:center;min-width:0;min-height:52px;padding:3px;border-radius:12px;background:#29153d;border:1px solid #ffffff26}
+.host-play-dialog .avatar-choice .player-avatar{width:min(100%,60px)!important;height:auto!important;aspect-ratio:1;}
+.host-play-dialog .avatar-choice-selected{border:2px solid #ffd064;background:#65402f}
+.host-play-dialog .avatar-choice:focus-within{outline:2px solid #ffe09e;outline-offset:1px}
+.host-play-dialog .host-play-confirm{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;width:100%;padding:10px 12px;border:1px solid #ffd37b;border-radius:12px;background:linear-gradient(135deg,#ffdc7e,#ff9b38);color:#381b19;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #a85b25}
+.host-play-dialog button:disabled{opacity:.55;cursor:default}
+.host-play-error{margin:0;padding:8px 10px;border:1px solid #ff95966b;background:#6d283c;color:#fff0e5;border-radius:9px;font-size:13px}
+.quiz-host-player-tag{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;font-size:clamp(12px,1.2vw,16px);font-weight:800;color:#ffe09c}
+.quiz-host-player-tag strong{max-width:min(55vw,280px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quiz-host-player-tag .player-avatar{flex:none}
+.quiz-host-notice{text-align:center;margin:6px 0 0;color:#ffe4b0;font-size:13px}
+.quiz-stage[data-host-playing] .quiz-option:not(:disabled){cursor:pointer}
+.quiz-stage[data-host-playing] .quiz-option:focus-visible,.quiz-stage[data-host-playing] .quiz-double:focus-visible,.quiz-stage[data-host-playing] .quiz-wager-presets button:focus-visible{outline:3px solid #fff2b5;outline-offset:3px}
+.quiz-stage[data-host-playing] .quiz-double{min-height:44px}
+@media(max-width:360px){.host-play-button{gap:4px;padding:6px 8px}.host-play-button svg{width:16px}.tv-display .host-play-launch{gap:6px}}

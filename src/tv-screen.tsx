@@ -1,6 +1,7 @@
 import {FullscreenControl} from './fullscreen';
 import {CreditsScreen,CreditsOption,CreditsLink,useCreditsPresentation} from './credits';
 import {LobbyRoom} from './lobby-room';
+import {HostPlayButton,readHostPlayer,saveHostPlayer,forgetHostPlayer,checkHostPlayerStorage} from './host-play';
 import {GetReady,useAnticipation,openingTime} from './anticipation';
 import {KidsOption} from './kids-options';
 import {DisplayOptions} from './display-options';
@@ -66,6 +67,8 @@ export default function TvScreen() {
   const [compact,setCompact]=useState(()=>matchMedia('(max-width: 700px)').matches);
   useEffect(()=>{const mq=matchMedia('(max-width: 700px)'),update=()=>setCompact(mq.matches);return watchMediaChange(mq,update);},[]);
   const [lobbyError,setLobbyError]=useState('');
+  const [hostName,setHostName]=useState(''),[hostAnswerBusy,setHostAnswerBusy]=useState(false),[hostInputError,setHostInputError]=useState('');
+  const hostPlayer=useRef(''),hostAction=useRef(false),ownerName=useRef('');
   const [quizOnly,setQuizOnly]=useState(true);
   const [owner,setOwner]=useState(false),[admin,setAdmin]=useState(false),[sessionReady,setSessionReady]=useState(false),[controls,setControls]=useState(new URLSearchParams(location.search).get('controls')==='1');
   const splitReward=splitRewardPresentation(game?.room.phase,game?.room.gameMode,game?.room.flowMode,compact);
@@ -75,7 +78,7 @@ export default function TvScreen() {
   useScreenScrollReset(!!game&&!controls,tvScreenKey,'.tv-display');
   const adminDialog=useRef<HTMLDialogElement>(null);
   useEffect(()=>{if(controls)adminDialog.current?.showModal();},[controls,admin]);
-  useEffect(()=>{let disposed=false;void gameApi<{loggedIn:boolean;rooms?:{code:string}[];capabilities?:{wordBank?:boolean;quizOnly?:boolean}}>(undefined,{},'').then(s=>{if(!disposed){setAdmin(s.loggedIn);setOwner(s.loggedIn&&!!s.rooms?.some(r=>r.code===code));setQuizOnly(s.capabilities?.quizOnly!==false);}}).catch(()=>{}).finally(()=>{if(!disposed)setSessionReady(true);});return()=>{disposed=true;};},[]);
+  useEffect(()=>{let disposed=false;void gameApi<{loggedIn:boolean;username?:string;rooms?:{code:string}[];capabilities?:{wordBank?:boolean;quizOnly?:boolean}}>(undefined,{},'').then(s=>{if(!disposed){const owns=s.loggedIn&&!!s.rooms?.some(r=>r.code===code);setAdmin(s.loggedIn);setOwner(owns);setHostName(owns?s.username??'':'');ownerName.current=owns?s.username??'':'';hostPlayer.current=ownerName.current?readHostPlayer(code,ownerName.current):'';setQuizOnly(s.capabilities?.quizOnly!==false);}}).catch(()=>{}).finally(()=>{if(!disposed)setSessionReady(true);});return()=>{disposed=true;};},[]);
   useEffect(()=>{if(!admin||token||!/^[A-Z]{4}$/.test(code))return;let disposed=false;void gameApi<{screenToken:string}>('screen_link',{},code).then(data=>{if(disposed)return;if(!/^[a-f0-9]{64}$/.test(data.screenToken))throw new Error('Invalid host display token');sessionStorage.setItem('mortplash-tv-'+code,data.screenToken);setToken(data.screenToken);}).catch(e=>{if(!disposed)setError(translateError(e.message,language));});return()=>{disposed=true;};},[admin,token,code]);
   useEffect(()=>{if(sessionReady&&!admin&&!token)navigate(hostPath(),true);},[sessionReady,admin,token]);
   const [starting,setStarting]=useState(false),[stopping,setStopping]=useState(false);
@@ -88,8 +91,25 @@ export default function TvScreen() {
   async function refresh(afterMutation=false) {
     if(!token || !/^[A-Z]{4}$/.test(code))return;
     if(inflight.current){if(!afterMutation)return;await inflight.current;if(inflight.current)return inflight.current;}
-    const task=(async():Promise<false|void>=>{try {const state=await gameApi<State>('screen_state',{screenToken:token},code); if(mounted.current){offset.current=state.serverTime-Date.now();setGame(state);setError('');setOffline(false);}}
-    catch(e){if(mounted.current){const err=e as Error & {status?:number}; if([401,404,410].includes(err.status??0))setError(translateError(err.message,language)); else setOffline(true);}return false;}
+    const task=(async():Promise<false|void>=>{try {
+      let state:State|undefined;
+      const participant=hostPlayer.current,username=ownerName.current;
+      // One existing subscription and one state read per refresh. Only the
+      // signed-in owner who explicitly joined receives their player snapshot.
+      if(participant&&username){
+        try{
+          const personal=await gameApi<State>('state',{},code,{playerToken:participant});
+          if(personal.isHost&&personal.me&&personal.room.gameMode==='quiz')state=personal;
+          else if(!personal.isHost){ownerName.current='';hostPlayer.current='';setOwner(false);setAdmin(false);}
+          else{hostPlayer.current='';if(!personal.me)forgetHostPlayer(code,username,participant);}
+        }catch(e){
+          if((e as {status?:number}).status!==401)throw e;
+          ownerName.current='';hostPlayer.current='';setOwner(false);setAdmin(false);
+        }
+      }
+      if(!state)state=await gameApi<State>('screen_state',{screenToken:token},code);
+      if(mounted.current){offset.current=state.serverTime-Date.now();setGame(state);setError('');setOffline(false);}
+    }catch(e){if(mounted.current){const err=e as Error & {status?:number}; if([401,404,410].includes(err.status??0))setError(translateError(err.message,language)); else setOffline(true);}return false;}
     })();
     inflight.current=task;try{return await task;}finally{if(inflight.current===task)inflight.current=null;}
   }
@@ -98,7 +118,7 @@ export default function TvScreen() {
     if(location.hash)history.replaceState(null,'',location.pathname+location.search);
     return ()=>{mounted.current=false;};
   },[code,token]);
-  useRoomSync({code,enabled:!!token&&/^[A-Z]{4}$/.test(code),refresh,phase:latestGame?.room.phase,syncDriver:latestGame?.syncDriver,nextBotAt:latestGame?.nextBotAt,serverTime:latestGame?.serverTime});
+  useRoomSync({code,enabled:sessionReady&&!!token&&/^[A-Z]{4}$/.test(code),refresh,phase:latestGame?.room.phase,syncDriver:latestGame?.syncDriver,nextBotAt:latestGame?.nextBotAt,serverTime:latestGame?.serverTime});
   useEffect(()=>{const id=setInterval(()=>setNow(Date.now()),500);return ()=>clearInterval(id);},[]);
   useEffect(()=>{
     if(!latestGame)return;
@@ -110,6 +130,44 @@ export default function TvScreen() {
   },[latestGame?.room.phase,latestGame?.room.deadline,latestGame?.room.resultsRevealUntil]);
   async function startGame(){setStarting(true);try{await gameApi('screen_start',{screenToken:token,expectedRound:0},code);await refresh();}catch(e){setError(translateError(e instanceof Error?e.message:'Could not connect.',language));}finally{setStarting(false);}}
   async function changeBots(count:number){if(starting||!owner||latestGame?.room.phase!=='lobby')return;setStarting(true);setLobbyError('');try{await gameApi('bots',{count},code);await refresh(true);}catch(e){setLobbyError(translateError(e instanceof Error?e.message:'Could not change Mortbots.',language));}finally{setStarting(false);}}
+  const hostPlaying=!!(owner&&hostPlayer.current&&game?.isHost&&game.me&&game.room.gameMode==='quiz');
+  const hostPlayAvailable=owner&&!!hostName&&game?.room.gameMode==='quiz'&&game.room.phase==='lobby';
+  async function joinHostPlayer(nickname:string,avatarId:number){
+    if(!owner||!ownerName.current||latestGame?.room.gameMode!=='quiz'||latestGame.room.phase!=='lobby'||hostAction.current)throw new Error('Host & Play is available in the Quiz lobby.');
+    const username=ownerName.current;
+    hostAction.current=true;setStarting(true);setLobbyError('');
+    try{
+      let existing=hostPlayer.current||readHostPlayer(code,username);
+      if(existing){
+        // Recover a previously joined seat instead of creating duplicates.
+        const state=await gameApi<State>('state',{},code,{playerToken:existing});
+        if(!state.isHost)throw new Error('Please log in as host first.');
+        if(state.me){if(state.room.phase!=='lobby'||state.room.gameMode!=='quiz')throw new Error('The game has already started.');hostPlayer.current=existing;await gameApi('avatar',{avatarId},code,{playerToken:existing});}
+        else{forgetHostPlayer(code,username,existing);hostPlayer.current='';existing='';}
+      }
+      if(!existing){
+        checkHostPlayerStorage(code,username);
+        // A fresh join uses no /play token, so it cannot accidentally change
+        // the avatar or identity of an unrelated player using this browser.
+        const result=await gameApi<{token?:string}>('join',{nickname,avatarId},code,{playerToken:''});
+        if(!result.token||!/^[a-f0-9]{64}$/.test(result.token))throw new Error('Could not establish your player session.');
+        hostPlayer.current=result.token;
+        try{saveHostPlayer(code,username,result.token);}catch{setLobbyError('Joined, but this browser could not save your player session for reconnecting.');}
+      }
+      await refresh(true);
+    }catch(e){throw new Error(translateError(e instanceof Error?e.message:'Could not join the quiz.',language));}
+    finally{hostAction.current=false;setStarting(false);}
+  }
+  useEffect(()=>setHostInputError(''),[game?.room.phase,game?.room.questionOrdinal]);
+  async function submitHostQuiz(action:'quiz_answer'|'quiz_wager',ordinal:number,answer:Record<string,unknown>){
+    const state=latestGame,participant=hostPlayer.current,serverNow=Date.now()+offset.current;
+    if(!owner||!participant||!state?.isHost||!state.me||state.room.gameMode!=='quiz'||state.quiz?.ordinal!==ordinal||hostAction.current||offline||
+      state.room.phase!==(action==='quiz_answer'?'write':'setup')||serverNow<openingTime(state)||!state.room.deadline||serverNow>=state.room.deadline)return;
+    hostAction.current=true;setHostAnswerBusy(true);setHostInputError('');
+    try{await gameApi(action,{ordinal,...answer},code,{playerToken:participant});}
+    catch(e){setHostInputError(translateError(e instanceof Error?e.message:'Could not submit your answer.',language));}
+    finally{await refresh(true);hostAction.current=false;setHostAnswerBusy(false);}
+  }
   const anticipation=useAnticipation(game,offset.current);
   const seconds=game?.room.deadline ? Math.max(0,Math.ceil((game.room.deadline-Math.max(now+offset.current,openingTime(game)))/1000)):0;
   const quizHeader=usesQuizGameplayHeader(game);
@@ -121,8 +179,8 @@ export default function TvScreen() {
       {offline && <p className="notice tv-reconnecting" role="status">{t("Kobler til spillet på nytt …","Reconnecting to the game …")}</p>}
       {game.room.phase==='lobby'&&game.room.gameMode!=='quiz'&&<RoundBrand state={game}/>}{!quizHeader&&game.room.phase!=='lobby'&&<div className="tv-status"><strong><b>{code}</b></strong><span><Users size={20}/>{game.stats.players} {t("spillere","players")}</span>{!(owner&&game.room.phase==='lobby')&&<span className="tv-question-language">{t("Spørsmål","Questions")}: {questionLanguageName(game.room.questionLanguage)}</span>}{game.room.round>0 && <span className="tv-round-marker">{t("RUNDE","ROUND")} {game.room.round} / {game.room.maxRounds}</span>}{game.room.gameMode!=='quiz'&&['write','vote','setup','shortlist'].includes(game.room.phase)&&<span className="tv-format"><RoundLabel kind={game.room.roundKind??(game.room.finalRound?'finale':'duel')} nb={false}/></span>}{game.room.gameMode!=='quiz'&&['write','vote'].includes(game.room.phase) && (anticipation>0?<GetReady remaining={anticipation} compact/>:<TvTimer seconds={seconds} phase={game.room.phase} writeSeconds={game.room.writeSeconds}/>)}</div>}
       <div className={'tv-content host-focus '+(game.room.gameMode!=='quiz'&&['results','finished'].includes(game.room.phase) ? 'tv-results-layout' : '')}><section className="tv-main">
-        {game.room.gameMode==='quiz'&&game.room.phase!=='lobby'?<QuizStage key={tvScreenKey} state={game} anticipation={anticipation} tv compact={compact} headerContext={quizHeader} seconds={game.room.phase==='results'?presentation.seconds:seconds} startedAt={presentation.startedAt} endsAt={presentation.endsAt}/>:<>
-        {game.room.phase==='lobby' && <><LobbyRoom state={game} tv disabled={starting} onBots={owner?count=>void changeBots(count):undefined} showLanguage={!owner}/><div className="lobby-theme">{game.room.gameMode==='quiz'?<h1>MORTPLASH QUIZ</h1>:<ThemeBadge id={game.room.theme}/>}</div>{owner&&<GameModePicker value={game.room.gameMode??'classic'} disabled={starting} quizOnly={quizOnly} learnAllowed={owner&&!quizOnly} onChange={async mode=>{setStarting(true);try{await gameApi('set_game',{gameMode:mode,quizMods:[...QUIZ_MODIFIERS]},code);await refresh();}catch(e){setError(e instanceof Error?e.message:'Could not change game.');}finally{setStarting(false);}}}/>} {owner&&<div className="lobby-option-row"><QuestionLanguagePicker name="tv-question-language" value={game.room.questionLanguage??'en'} disabled={starting} onChange={async questionLanguage=>{setStarting(true);setLobbyError('');try{await gameApi('language',{questionLanguage},code);await refresh();}catch(e){setLobbyError(e instanceof Error?e.message:'Could not change question language.');}finally{setStarting(false);}}}/>{typeof game.room.kidsMode==='boolean'&&<KidsOption enabled={game.room.kidsMode} disabled={starting} onChange={async enabled=>{setStarting(true);setLobbyError('');try{await gameApi('set_kids',{enabled},code);await refresh();}catch(e){setLobbyError(e instanceof Error?e.message:'Could not change Family Friendly setting.');}finally{setStarting(false);}}}/>}</div>}{lobbyError&&<p role="alert">{lobbyError}</p>}{!owner&&game.room.kidsMode&&<span className="kids-status">Family Friendly</span>}{owner&&game.room.gameMode==='quiz'&&<QuizModifiers value={game.room.quizMods??[]} disabled={starting} onChange={async modifiers=>{setStarting(true);try{await gameApi('quiz_modifiers',{modifiers},code);await refresh();}catch(e){setError(e instanceof Error?e.message:'Could not change modifiers.');}finally{setStarting(false);}}}/>}{game.room.flowMode?<button className="button primary tv-start" disabled={starting||!game.canStart} onClick={()=>void startGame()}>{starting?t('Starter …','Starting …'):t('Start spillet','Start game')}</button>:<p className="intro">{game.stats.players<4 ? '' : t('Verten starter spillet på mobilen.','The host starts the game on their phone.')}</p>}</>}
+        {game.room.gameMode==='quiz'&&game.room.phase!=='lobby'?<><QuizStage key={tvScreenKey} state={game} anticipation={anticipation} tv compact={compact} headerContext={quizHeader} hostPlaying={hostPlaying} busy={hostPlaying&&(hostAnswerBusy||offline)} submit={hostPlaying?(ordinal,answer)=>submitHostQuiz('quiz_answer',ordinal,answer):undefined} wagerSubmit={hostPlaying?(ordinal,wager)=>submitHostQuiz('quiz_wager',ordinal,{wager}):undefined} seconds={game.room.phase==='results'?presentation.seconds:seconds} startedAt={presentation.startedAt} endsAt={presentation.endsAt}/>{hostInputError&&hostPlaying&&<p className="quiz-host-notice" role="alert">{hostInputError}</p>}</>:<>
+        {game.room.phase==='lobby' && <><LobbyRoom state={game} tv disabled={starting} onBots={owner?count=>void changeBots(count):undefined} showLanguage={!owner}/><div className="lobby-theme">{game.room.gameMode==='quiz'?<h1>MORTPLASH QUIZ</h1>:<ThemeBadge id={game.room.theme}/>}</div>{owner&&<GameModePicker value={game.room.gameMode??'classic'} disabled={starting||hostPlaying} quizOnly={quizOnly} learnAllowed={owner&&!quizOnly} onChange={async mode=>{setStarting(true);try{await gameApi('set_game',{gameMode:mode,quizMods:[...QUIZ_MODIFIERS]},code);await refresh();}catch(e){setError(e instanceof Error?e.message:'Could not change game.');}finally{setStarting(false);}}}/>} {owner&&<div className="lobby-option-row"><QuestionLanguagePicker name="tv-question-language" value={game.room.questionLanguage??'en'} disabled={starting} onChange={async questionLanguage=>{setStarting(true);setLobbyError('');try{await gameApi('language',{questionLanguage},code);await refresh();}catch(e){setLobbyError(e instanceof Error?e.message:'Could not change question language.');}finally{setStarting(false);}}}/>{typeof game.room.kidsMode==='boolean'&&<KidsOption enabled={game.room.kidsMode} disabled={starting} onChange={async enabled=>{setStarting(true);setLobbyError('');try{await gameApi('set_kids',{enabled},code);await refresh();}catch(e){setLobbyError(e instanceof Error?e.message:'Could not change Family Friendly setting.');}finally{setStarting(false);}}}/>}</div>}{lobbyError&&<p role="alert">{lobbyError}</p>}{!owner&&game.room.kidsMode&&<span className="kids-status">Family Friendly</span>}{owner&&game.room.gameMode==='quiz'&&<QuizModifiers value={game.room.quizMods??[]} disabled={starting} onChange={async modifiers=>{setStarting(true);try{await gameApi('quiz_modifiers',{modifiers},code);await refresh();}catch(e){setError(e instanceof Error?e.message:'Could not change modifiers.');}finally{setStarting(false);}}}/>}{game.room.flowMode?(hostPlayAvailable?<div className="host-play-launch"><button className="button primary tv-start" disabled={starting||!game.canStart||!!hostPlayer.current&&!hostPlaying} onClick={()=>void startGame()}>{starting?'Please wait…':'Start game'}</button><HostPlayButton username={hostName} me={hostPlaying?game.me:null} disabled={starting||offline||!hostPlaying&&game.stats.players>=12||!hostPlaying&&!!hostPlayer.current} onJoin={joinHostPlayer}/></div>:<button className="button primary tv-start" disabled={starting||!game.canStart} onClick={()=>void startGame()}>{starting?t('Starter …','Starting …'):t('Start spillet','Start game')}</button>):<p className="intro">{game.stats.players<4 ? '' : t('Verten starter spillet på mobilen.','The host starts the game on their phone.')}</p>}</>}
         {['mini','mini_results'].includes(game.room.phase)&&<SharedMini key={code+':mini'} state={game} tv startedAt={presentation.startedAt} endsAt={presentation.endsAt}/>}
         {['setup','shortlist'].includes(game.room.phase)&&<SpecialStage state={game} seconds={seconds} tv/>}
         {game.room.phase==='write' && (game.room.partyMode?<PartyTvWriting state={game}/>:<>{game.room.flowMode&&<MatchupBadge state={game}/>}<h1>{t("Skriv et svar","Write an answer")}</h1><p className="intro">{game.stats.answers}/{game.stats.writers??game.stats.players} {t("har svart","answered")}</p><div className={game.room.flowMode?"tv-current-question":"tv-writing-prompts"}>{game.matchups?.map(m=><div className="prompt-card" key={m.id}><span className="eyebrow">{t("OPPGJØR","MATCHUP")} {m.index} · {m.size} {t("SPILLERE","PLAYERS")}</span><h2>{m.prompt}</h2></div>)}</div></>)}

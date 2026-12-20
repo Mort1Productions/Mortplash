@@ -20,8 +20,8 @@ function highscoreKey() {
 const syncClient=createSyncClientId();
 const actionStates=new Map<string,any>();
 const roomStates=new Map<string,any>();
-export async function gameApi<T = { token?: string; code: string; nickname?: string }>(action?: string, data: Record<string, unknown> = {}, room = ""): Promise<T> {
-  const player = room && !["screen_state","screen_start"].includes(action??"") ? playerToken(room) : "", host = ["screen_state","screen_start"].includes(action??"") ? "" : (location.pathname.replace(/\/$/,'')==='/play'?'':hostToken());
+export async function gameApi<T = { token?: string; code: string; nickname?: string }>(action?: string, data: Record<string, unknown> = {}, room = "", auth?:{playerToken:string}): Promise<T> {
+  const player = room && !["screen_state","screen_start"].includes(action??"") ? (auth?.playerToken ?? playerToken(room)) : "", host = ["screen_state","screen_start"].includes(action??"") ? "" : (location.pathname.replace(/\/$/,'')==='/play'?'':hostToken());
   const stateRead=(!action&&!!room)||action==='state'||action==='screen_state';
   const stateKey=room+':'+(action==='screen_state'?'screen':'player')+':'+player+':'+host;
   const previous=roomStates.get(stateKey);
