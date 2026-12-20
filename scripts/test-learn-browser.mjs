@@ -19,6 +19,7 @@ await db.exec(await readFile('backend/learn-790.sql','utf8'));
 await db.exec(await readFile('backend/learn-791.sql','utf8'));
 await db.exec(await readFile('backend/learn-792.sql','utf8'));
 await db.exec(await readFile('backend/learn-800.sql','utf8'));
+await db.exec(await readFile('backend/learn-810.sql','utf8'));
 await db.exec('update mortplash_private.learn_profiles set featured=true');
 const root=path.resolve('dist/client'),server=createServer(async(req,res)=>{
  try{let file=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(file!==root&&!file.startsWith(root+path.sep))throw Error('bad path');if((await stat(file)).isDirectory())file=path.join(file,'index.html');res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg'})[path.extname(file)]||'application/octet-stream');res.end(await readFile(file));}catch{res.writeHead(404);res.end();}
@@ -91,7 +92,7 @@ try{
  assert.equal(new URL(p.url()).pathname,'/host');
  assert.equal(await p.locator('.practice-cards button').count(),2);
  assert.equal(await p.locator('.lobby-option-row').isVisible(),false);
- const start=()=>p.locator('.practice-menu .primary').click();
+ const start=()=>p.getByRole('button',{name:'PLAY',exact:true}).click();
  for(const [width,height] of [[320,568],[390,844],[430,932],[844,390],[1280,720],[1920,1080]]){
   await p.setViewportSize({width,height});await fit(p);await p.screenshot({path:'qa/menu-'+width+'.png',fullPage:true});
  }
@@ -99,7 +100,7 @@ try{
  await p.emulateMedia({reducedMotion:'no-preference'});
  const decor=p.locator('.lobby-decor[data-mode=learn]');
  assert.equal(await decor.isVisible(),true);
- assert.equal(await p.locator('.lobby-decor:not([data-mode=learn])').isVisible(),false);
+ assert.equal(await p.locator('.lobby-decor:not([data-mode=learn]):visible').count(),0);
  assert.equal(await decor.locator('>span:visible').count(),4);
  assert.equal(await decor.locator('>span').first().evaluate(el=>getComputedStyle(el).animationName),'lobby-decor-drift');
  await p.screenshot({path:'qa/learn-lobby-motion.png'});
@@ -137,7 +138,7 @@ try{
  await p.getByRole('button',{name:'Tilbake'}).click();
  assert.equal(await p.locator('.practice-cards .player-avatar').first().getAttribute('data-avatar-id'),'1');
  await p.getByRole('slider').press('End');
- await p.getByRole('button',{name:'English to Norwegian'}).click();
+ await p.getByRole('button',{name:'English',exact:true}).click();await p.getByRole('button',{name:'Exercise options'}).click();await p.getByRole('checkbox',{name:'Norwegian to English'}).uncheck();await p.getByRole('button',{name:'Close exercise options'}).click();
  await p.getByRole('button',{name:'Maths'}).click();
  await start();await p.getByText('Hva heter dette på norsk?').waitFor();
  await p.locator('.learn-answers.words').waitFor();
@@ -160,7 +161,7 @@ try{
  await p.getByRole('button',{name:'Tilbake'}).click();
  await p.reload();await learn();await p.getByText('Practice A',{exact:true}).click();
  assert.equal(await p.getByRole('slider').inputValue(),'9');
- assert.equal(await p.getByRole('button',{name:'English to Norwegian'}).getAttribute('aria-pressed'),'true');
+ assert.equal(await p.getByRole('button',{name:'English',exact:true}).getAttribute('aria-pressed'),'true');
  await start();await p.getByText('5 riktige',{exact:true}).waitFor();assert.equal(await p.locator('.learn-player .player-avatar').getAttribute('data-avatar-id'),'1');
  await p.getByRole('button',{name:'Mine figurer',exact:true}).click();await p.locator('.learn-avatar-grid').waitFor();assert.equal(await p.locator('.learn-avatar-choice').count(),28);assert.equal(await p.locator('.learn-avatar-choice:disabled').count(),26);
  await p.setViewportSize({width:320,height:568});await fit(p);await p.screenshot({path:'qa/learn-collection.png',fullPage:true});
@@ -169,7 +170,7 @@ try{
  await p.locator('button[data-mode="quiz"]').click();
  assert.equal(await p.locator('.lobby-decor[data-mode=learn]').isVisible(),false);
  assert.equal(await p.locator('.lobby-decor[data-mode=quiz]').isVisible(),true);
- const gold=await p.locator('.studio-backdrop>i').evaluate(el=>getComputedStyle(el).backgroundImage);
+ const gold=await p.locator('.lobby-wash[data-mode=quiz]').evaluate(el=>getComputedStyle(el).backgroundImage);
  assert.ok(gold.includes('149, 98, 12'),gold);
  await p.screenshot({path:'qa/quiz-gold-lobby.png'});
  await p.locator('button[data-mode="classic"]').click();
@@ -177,14 +178,14 @@ try{
  assert.notEqual(purple,gold);
  await p.locator('button[data-mode="quiz"]').click();
  await p.getByRole('button',{name:'Learn',exact:true}).click();
- const green=await p.locator('.studio-backdrop>i').evaluate(el=>getComputedStyle(el).backgroundImage);
+ const green=await p.locator('.lobby-wash[data-mode=learn]').evaluate(el=>getComputedStyle(el).backgroundImage);
  assert.ok(green.includes('12, 92, 75'),green);
  // Practice a full short session with real server responses; visual items,
  // pronunciation assets and completion must work in a narrow mobile viewport.
  await p.getByText('Practice B',{exact:true}).click();
  // Due clock exercise guarantees a real server-generated visual question.
  await db.query("insert into mortplash_private.learn_practice_history(profile_id,level,category,exercise_key,streak,last_attempt,due_attempt,due_at) select id,7,1,'clock:3:1',0,0,0,now()-interval '1 day' from mortplash_private.learn_profiles where name=$1",['Practice B']);
- await p.getByRole('button',{name:'10 oppgaver',exact:true}).click();
+ await p.getByRole('button',{name:'Exercise options'}).click();await p.getByRole('button',{name:'10 oppgaver',exact:true}).click();await p.getByRole('button',{name:'Close exercise options'}).click();
  await p.setViewportSize({width:390,height:844});
  await start();
  assert.equal(await p.locator('.learn-session-progress span').innerText(),'0/10');
@@ -207,16 +208,37 @@ try{
  await p.locator('.learn-answers button').first().waitFor();
  assert.equal(await p.locator('.learn-session-progress span').innerText(),'0/10');
  await p.getByRole('button',{name:'Tilbake',exact:true}).click();
- await p.getByRole('button',{name:'English to Norwegian'}).click();await p.getByRole('button',{name:'Maths'}).click();
+ await p.getByRole('button',{name:'English',exact:true}).click();await p.getByRole('button',{name:'Exercise options'}).click();await p.getByRole('checkbox',{name:'Norwegian to English'}).uncheck();await p.getByRole('button',{name:'Close exercise options'}).click();await p.getByRole('button',{name:'Maths'}).click();
  await start();await p.getByText('Hva heter dette på norsk?').waitFor();
- const audioRequest=p.waitForResponse(r=>r.url().includes('/learn-audio/level-')&&r.ok());
- await p.getByRole('button',{name:'Hør på engelsk'}).click();await audioRequest;
- await p.getByText('Spiller…',{exact:true}).waitFor();
- await p.getByRole('button',{name:'Hør på engelsk'}).waitFor();
- await p.waitForFunction(()=>!document.querySelector('.learn-speak')?.disabled);
- assert.equal(await p.getByText('Lyden er ikke tilgjengelig.').count(),0);
- await p.screenshot({path:'qa/learn-pronunciation.png'});
- console.log('PASS short session, continuation, visual questions ('+visuals+' in sampled session), static English pronunciation fetch/decode/playback');
+ assert.equal(await p.locator('.learn-speak').count(),0);
+ await p.getByRole('button',{name:'Tilbake',exact:true}).click();
+ await p.getByRole('button',{name:'Norwegian',exact:true}).click();await p.getByRole('button',{name:'English',exact:true}).click();
+ await p.getByRole('slider').press('Home');
+ await p.getByRole('button',{name:'Exercise options'}).click();
+ await p.getByRole('checkbox',{name:'Picture → word'}).uncheck();await p.getByRole('checkbox',{name:'Missing letter'}).uncheck();await p.getByRole('button',{name:'Close exercise options'}).click();
+ await start();await p.locator('.learn-answers.pictures').waitFor();
+ await p.waitForFunction(()=>[...document.querySelectorAll('.learn-answers.pictures img')].every(e=>e.complete&&e.naturalWidth>0));
+ assert.equal(await p.locator('.learn-answers.pictures img').count(),4);
+ for(const [width,height] of [[320,568],[390,844],[430,932],[844,390],[1280,720],[1920,1080]]){await p.setViewportSize({width,height});await fit(p);await p.screenshot({path:'qa/learn-reading-'+width+'.png',fullPage:true});}
+ console.log('PASS short session, continuation, visual questions ('+visuals+' in sampled session), no voice, reading picture choices on six viewport sizes');
+ await p.getByRole('button',{name:'Tilbake',exact:true}).click();
+ for(const [width,height] of [[320,568],[390,844],[430,932],[844,390],[1280,720],[1920,1080]]){
+   await p.setViewportSize({width,height});await p.emulateMedia({reducedMotion:'reduce'});
+   const rect=async()=>p.locator('.create-game-panel').boundingBox();
+   const before=await rect();
+   await p.locator('button[data-mode=classic]').click();const classic=await rect();
+   await p.locator('button[data-mode=quiz]').click();const quiz=await rect();
+   await p.getByRole('button',{name:'Learn',exact:true}).click();await p.getByText('Practice A',{exact:true}).waitFor();const learning=await rect();
+   console.log('Menu dimensions',width,classic.height,quiz.height,learning.height);
+   assert.ok(Math.abs(classic.height-quiz.height)<=2&&Math.abs(classic.height-learning.height)<=2,JSON.stringify({width,before,classic,quiz,learning}));
+ }
+ await p.setViewportSize({width:390,height:844});await p.emulateMedia({reducedMotion:'no-preference'});
+ await p.locator('button[data-mode=classic]').click();await p.waitForTimeout(850);
+ await p.locator('button[data-mode=quiz]').click();await p.waitForTimeout(270);
+ const mid=await p.locator('.lobby-wash[data-mode=quiz]').evaluate(e=>+getComputedStyle(e).opacity);
+ assert.ok(mid>0&&mid<1,'Gold opacity should interpolate: '+mid);
+ await p.waitForTimeout(700);assert.equal(await p.locator('.lobby-wash[data-mode=quiz]').evaluate(e=>+getComputedStyle(e).opacity),1);
+ console.log('PASS exact mode panel heights and gradual tint fade');
  await player.c.close();assert.deepEqual(pageErrors,[]);
  console.log('PASS Learn browser: Mort1-only entry, restricted host, profile cards, 5 answers, avatar reveal and selection, 5 viewports, reload, collection and profile switch ('+browser.version()+')');
 }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));await db.close();}

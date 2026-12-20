@@ -104,7 +104,7 @@ html[data-motion-paused] .learn-app:before,html[data-motion-paused] .learn-hop{a
 .learn-player-shell .learn-tools{flex-wrap:wrap}
 .learn-settings select{padding:0 3px}
 }
-.learn-selected~:is(.lobby-option-row,.quiz-modifiers,.button,.bot-stepper,.notice,.bot-count-picker,.bot-picker),.create-game-panel .learn-selected~:not(.practice-menu){display:none!important}
+.learn-selected~:is(.lobby-option-row,.quiz-modifiers,.button,.bot-stepper,.notice,.bot-count-picker,.bot-picker),.create-game-panel .learn-selected~.create-normal-options{display:none!important}
 .mort-app .quiz-game-options button[data-mode=learn].selected{border-color:#ffed98;box-shadow:0 0 0 2px #fff5ba,0 0 20px #ffc13ca8}
 .practice-menu{display:grid;gap:10px;max-width:680px;width:100%;margin:auto;color:#fff3d3;grid-column:1/-1}
 .practice-menu fieldset{border:0;padding:0;margin:0;min-width:0;display:grid;gap:10px}
@@ -136,21 +136,6 @@ html[data-motion-paused] .learn-app:before,html[data-motion-paused] .learn-hop{a
 dialog.practice-dialog[open]{inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:none;background:#142e34;overflow:auto}
 body:has(.practice-dialog[open]){overflow:hidden}
 @media(max-height:740px){.practice-cards .player-avatar{width:48px!important;height:48px!important}.practice-cards button{padding:5px}.practice-menu,.practice-menu fieldset{gap:6px}}
-@media(max-height:810px){
-.mort-app.host-create-view .create-game-panel:has(.learn-selected){margin-top:4px;padding:10px}
-.mort-app.host-create-view .create-game-panel .learn-selected{margin-bottom:8px}
-.mort-app.host-create-view .learn-selected .quiz-game-options button{min-height:80px;padding-block:6px}
-}
-@media(max-height:480px) and (min-width:560px){
-.mort-app.host-create-view:has(.learn-selected) .topbar{display:none}
-.mort-app.host-create-view .create-game-panel:has(.learn-selected){display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:12px}
-.mort-app.host-create-view .learn-selected .quiz-game-options{grid-template-columns:1fr}
-.mort-app.host-create-view .learn-selected .quiz-game-options button{display:flex;flex-direction:row;gap:10px;min-height:68px;height:clamp(68px,21vh,90px)}
-.mort-app.host-create-view .learn-selected .quiz-game-options button svg{width:28px;height:28px}
-.create-game-panel .practice-menu{grid-column:2;max-width:100%}
-.practice-menu .practice-types img{width:clamp(20px,3vw,30px)}
-}
-
 /* Learn answers use the same moving diamonds and correct checker as Quiz,
    without sharing Quiz-specific state selectors or layout. */
 .mort-app.learn-app .learn-answers button{isolation:isolate;overflow:hidden;--tile-size:64px;--texture:var(--texture-diamond)}
@@ -215,3 +200,34 @@ html[data-motion-paused] .learn-app .learn-answers button::before,.learn-app[dat
 @media(max-height:480px) and (min-width:540px){.learn-clock,.learn-shape,.learn-picture{width:94px}}
 .learn-answers.words button{font-size:clamp(19px,4.8vw,34px);line-height:1.15;padding:6px}
 @media(max-width:360px){.learn-answers.words button{font-size:17px}}
+
+
+.create-game-panel .practice-types{grid-template-columns:repeat(3,minmax(0,1fr))}
+.practice-types button{flex-direction:column;font-size:13px}
+.practice-types strong{font-size:clamp(11px,2.8vw,15px)}
+.practice-settings-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.practice-settings-content section{border:1px solid #b18bc54d;border-radius:12px;padding:8px}
+.practice-settings-content h3{margin:0 0 4px;font-size:16px;color:#ffdc85}
+.practice-settings-content label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;cursor:pointer}
+.practice-settings-content input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#52b888}
+
+@media(max-width:359px){.practice-settings-content{grid-template-columns:1fr}}
+.learn-picture img{width:94%;height:94%;object-fit:contain}
+.learn-count-visual img{width:clamp(19px,4vw,32px);height:clamp(19px,4vw,32px)}
+.learn-answers.pictures button{min-height:clamp(96px,17vh,166px);flex-wrap:wrap;gap:4px;font-size:clamp(14px,2.5vw,20px)}
+.learn-answers.pictures button img{width:clamp(65px,20vw,126px);height:clamp(65px,20vw,126px);object-fit:contain;filter:drop-shadow(0 2px 1px #0003)}
+@media(max-height:480px){.learn-answers.pictures button img{width:65px;height:65px}.learn-answers.pictures button{min-height:82px}}
+
+/* Compact horizontal profile cards retain progress without making the
+   Learn options taller than the other game modes. */
+.create-game-panel .practice-cards button{display:grid;grid-template-columns:clamp(35px,10vw,58px) minmax(0,1fr);align-items:center;justify-items:center;column-gap:5px;row-gap:2px;padding:7px}
+.create-game-panel .practice-cards button>.player-avatar{grid-column:1;grid-row:1/3;width:clamp(35px,10vw,58px)!important;height:clamp(35px,10vw,58px)!important}
+.create-game-panel .practice-cards button>strong{grid-column:2;grid-row:1;font-size:clamp(13px,3.4vw,21px);line-height:1.1}
+.create-game-panel .practice-cards button>span:not(.player-avatar){grid-column:2;grid-row:2;font-size:14px}
+.create-game-panel .practice-cards button>progress{grid-column:1/-1;grid-row:3;margin:2px auto}
+.create-game-panel .practice-cards button>small{grid-column:1/-1;grid-row:4;font-size:clamp(10px,2.7vw,12px);line-height:1.1}
+
+/* Make the target word prominent for emergent readers. */
+.learn-question:is([data-kind=reading_word],[data-kind=reading_missing]) h1{font-size:clamp(36px,9vw,66px);line-height:1.08;letter-spacing:.01em}
+.learn-question:is([data-kind=reading_word],[data-kind=reading_missing]) h1 small{font-size:clamp(14px,3.6vw,20px);letter-spacing:normal;margin-bottom:6px}
+@media(max-height:480px){.learn-question:is([data-kind=reading_word],[data-kind=reading_missing]) h1{font-size:36px}}

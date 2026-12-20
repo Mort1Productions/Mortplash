@@ -1,15 +1,13 @@
-import { Apple, Cat, Dog, Fish, Bird, Car, House, Sun, Moon, Book, Egg, Milk, Droplet, Footprints, Circle, TreeDeciduous, Rabbit, Flower, Star, Snowflake, CloudRain, School, Pencil, Backpack, Armchair, DoorOpen, Shirt, Hand, Eye, Carrot, Bike, Umbrella } from 'lucide-react';
 import type {LearnVisual} from './learn-api';
-const pictures={cat:Cat,dog:Dog,fish:Fish,bird:Bird,car:Car,house:House,sun:Sun,moon:Moon,apple:Apple,book:Book,egg:Egg,milk:Milk,water:Droplet,shoe:Footprints,ball:Circle,tree:TreeDeciduous,rabbit:Rabbit,flower:Flower,star:Star,snow:Snowflake,rain:CloudRain,school:School,pencil:Pencil,bag:Backpack,chair:Armchair,door:DoorOpen,jacket:Shirt,hand:Hand,eye:Eye,carrot:Carrot,bike:Bike,umbrella:Umbrella};
+const oldPictures:Record<string,string>={cat:'cat',dog:'dog',fish:'fish',bird:'bird',car:'automobile',house:'house',sun:'sun',moon:'crescent_moon',apple:'red_apple',book:'closed_book',egg:'egg',milk:'glass_of_milk',shoe:'running_shoe',ball:'soccer_ball',tree:'deciduous_tree',rabbit:'rabbit',flower:'blossom',star:'star',snow:'snowflake',rain:'cloud_with_rain',school:'school',pencil:'pencil',bag:'backpack',chair:'chair',door:'door',jacket:'coat',carrot:'carrot',bike:'bicycle',umbrella:'umbrella'};
+export function pictureUrl(picture:string){return '/learn-pictures/'+encodeURIComponent(oldPictures[picture]??picture)+'.svg';}
 const colors:Record<string,string>={red:'#e23f4a',blue:'#387cce',yellow:'#f0c12c',green:'#25945c',black:'#222632',white:'#fff',apple:'#e23f4a',sun:'#d29914',star:'#d29914',tree:'#288f56',carrot:'#f28a32',water:'#387cce'};
 export function ExerciseVisual({visual:v,word}:{visual:LearnVisual;word:string}){
  if(v.type==='picture'){
-  const Icon=pictures[v.picture as keyof typeof pictures];
-  if(Icon)return <div className="learn-picture" role="img" aria-label={word} style={{color:colors[v.picture]||'#26705a'}}><Icon strokeWidth={2.1}/></div>;
-  if(colors[v.picture])return <div className="learn-picture" role="img" aria-label={word}><span className="learn-swatch" style={{background:colors[v.picture]}}/></div>;
-  return null;
+  if(colors[v.picture]&&['red','blue','yellow','green','black','white','water'].includes(v.picture))return <div className="learn-picture" role="img" aria-label={word}><span className="learn-swatch" style={{background:colors[v.picture]}}/></div>;
+  return <div className="learn-picture"><img src={pictureUrl(v.picture)} alt={word}/></div>;
  }
- if(v.type==='count')return <div className="learn-count-visual" role="img" aria-label={Array(v.n).fill('eple').join(', ')}>{Array.from({length:v.n},(_,i)=><Apple key={i} fill="#f3a1a2" color="#ab303c" strokeWidth={2}/>)}</div>;
+ if(v.type==='count')return <div className="learn-count-visual" role="img" aria-label={Array(v.n).fill('eple').join(', ')}>{Array.from({length:v.n},(_,i)=><img key={i} src={pictureUrl("red_apple")} alt=""/>)}</div>;
  if(v.type==='add'||v.type==='subtract')return <div className="learn-number-visual" aria-hidden="true">{Array.from({length:v.type==='add'?v.a+v.b:v.a},(_,i)=><i key={i} className={i>=(v.type==='add'?v.a:v.a-v.b)?v.type==='add'?'second':'crossed':''}/>)}</div>;
  if(v.type==='place')return <div className="learn-place-visual" aria-hidden="true"><span>{Array.from({length:v.tens},(_,i)=><i key={i}/>)}</span><span>{Array.from({length:v.ones},(_,i)=><b key={i}/>)}</span></div>;
  if(v.type==='clock'){

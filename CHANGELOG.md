@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.1.0 – Illustrated reading and stable game menus
+- Norwegian reading with 179 local, MIT-licensed Microsoft Fluent Flat illustrations, picture/word matching, initial letters and short phrases.
+- Maths, Norwegian and English subject controls with detailed per-profile exercise filters and existing difficulty/session settings. Voice playback removed; coin feedback retained.
+- Consistent Classic, Quiz and Learn creation-panel geometry, secondary options dialogs, and 800 ms lavender/gold/green backdrop crossfade with reduced-motion support.
+- Apply backend/learn-810.sql before deployment. Existing scores, avatars, history and multiplayer gameplay remain unchanged.
+
 ## 8.0.0 – Second-grade Learn
 - Private per-exercise spaced review, independent for each profile and direction. Five age-appropriate word/phrase bands with optional locally generated English pronunciation.
 - Visual questions for quantities, clocks, shapes, number bonds and place value; grade-two mental arithmetic, patterns, parity, plus explicitly optional advanced multiplication/division.

@@ -168,11 +168,6 @@ try{
   }
  }
  assert.equal(wordBank.size,150);
- const clips=JSON.parse(await readFile('src/learn-pronunciation.json','utf8'));
- assert.deepEqual(new Set(Object.keys(clips)),wordBank);
- for(const [word,[level,start,duration]] of Object.entries(clips)){assert.ok(level>=5&&level<=9&&start>=0&&duration>0,word);}
- for(let level=5;level<=9;level++)assert.ok((await readFile('public/learn-audio/level-'+level+'.mp3')).length>20000);
-
  const history=async()=> (await db.query('select * from mortplash_private.learn_practice_history where profile_id=$1 order by last_attempt',[aId])).rows;
  const read=async()=> (await db.query('select exercise_key,answer,exercise_category,question_id,skill from mortplash_private.learn_profiles where id=$1',[aId])).rows[0];
  let v=ok(await call({learnVersion:8,action:'learn_start',id:aId,age:7,categories:1,advanced:false,sessionLength:10},owner));
@@ -220,6 +215,53 @@ try{
    v=ok(await call({learnVersion:8,action:'learn_next',id:aId,questionId:v.question.id},owner));
   }
  }
+ // Upgrade without modifying prior progress or historical schedules.
+ const prior=ok(await call({learnVersion:8,action:'learn_state',id:aId},owner)).profile;
+ const historyBefore=await history();
+ const migration810=await readFile('backend/learn-810.sql','utf8');
+ await db.exec(migration810);await db.exec(migration810);
+ assert.equal((await call({learnVersion:8,action:'learn_state',id:aId},owner)).status,409);
+ const current=ok(await call({learnVersion:9,action:'learn_state',id:aId},owner)).profile;
+ for(const key of ['correct','attempts','avatar','coins','unlocked'])assert.equal(prior[key],current[key]);
+ assert.deepEqual(await history(),historyBefore);
+ const manifest=JSON.parse(await readFile('scripts/learn-picture-manifest.json','utf8'));
+ assert.ok(manifest.pictures.length>=150&&manifest.pictures.length<=200);
+ const {createHash}=await import('node:crypto');let bytes=0;
+ for(const [level,nb,en,slug,path,sha] of manifest.pictures){
+  const data=await readFile('public/learn-pictures/'+slug+'.svg');bytes+=data.length;
+  assert.equal(createHash('sha1').update('blob '+data.length+'\0').update(data).digest('hex'),sha);
+ }
+ assert.ok(bytes<600000);
+ for(let level=5;level<=9;level++){
+  const {rows:bank}=await db.query('select * from mortplash_private.learn_picture_words($1)',[level]);
+  assert.ok(bank.length>=30);
+  for(const reading of (level<7?[1,2,3]:[1,2,3,4])){
+   v=ok(await call({learnVersion:9,action:'learn_start',id:aId,age:level,categories:8,readingSkills:[reading],sessionLength:0},owner));
+   for(let i=0;i<5;i++){
+    const row=await read(),q=v.question;
+    assert.equal(row.exercise_category,8);assert.equal(row.skill,reading);assert.equal(q.options.length,4);assert.equal(new Set(q.labels).size,4);
+    assert.ok(!('answer' in q)&&!('audio' in q)&&!('explanation' in q));
+    if(reading===2||reading===4){assert.equal(q.optionPictures.length,4);assert.equal(new Set(q.optionPictures).size,4);for(const pic of q.optionPictures)await readFile('public/learn-pictures/'+pic+'.svg');assert.ok(bank.some(w=>w.nb===q.labels[row.answer-1]&&w.picture===q.optionPictures[row.answer-1]));}
+    else{assert.ok(q.visual.picture);await readFile('public/learn-pictures/'+q.visual.picture+'.svg');}
+    const result=ok(await call({learnVersion:9,action:'learn_answer',id:aId,questionId:q.id,choice:row.answer},owner));assert.equal(result.question.correct,true);assert.ok(result.question.explanation);
+    v=ok(await call({learnVersion:9,action:'learn_next',id:aId,questionId:q.id},owner));
+   }
+  }
+ }
+ for(const skill of [1,2,3,5,6,7,9,10,11,12,13,14]){
+  v=ok(await call({learnVersion:9,action:'learn_start',id:aId,age:9,categories:1,advanced:true,mathSkills:[skill],sessionLength:0},owner));
+  assert.equal((await read()).skill,skill);
+ }
+ assert.equal((await call({learnVersion:9,action:'learn_start',id:aId,age:5,categories:8,readingSkills:[4]},owner)).status,400);
+ assert.equal((await call({learnVersion:9,action:'learn_start',id:aId,age:5,categories:1,mathSkills:[7]},owner)).status,400);
+ assert.equal((await call({learnVersion:9,action:'learn_start',id:aId,age:5,categories:1,mathSkills:['1']},owner)).status,400);
+ assert.equal((await call({learnVersion:9,action:'learn_cards'},guest)).status,403);
+ v=ok(await call({learnVersion:9,action:'learn_start',id:aId,age:7,categories:15,mathSkills:[1],readingSkills:[2],sessionLength:0},owner));
+ const seen=new Set();
+ for(let i=0;i<8;i++){const row=await read();seen.add(row.exercise_category);assert.ok(!('audio' in v.question));ok(await call({learnVersion:9,action:'learn_answer',id:aId,questionId:v.question.id,choice:row.answer},owner));v=ok(await call({learnVersion:9,action:'learn_next',id:aId,questionId:v.question.id},owner));}
+ assert.deepEqual(seen,new Set([1,2,4,8]));
+ assert.deepEqual(v.profile.mathSkills,[1]);assert.deepEqual(v.profile.readingSkills,[2]);
+ console.log('PASS 8.1: verified '+manifest.pictures.length+' official picture blobs, reading formats at five levels, exact review, individual skills, all subject rotation, no voice, and unchanged progress');
  console.log('PASS 8.0 private exact review, grade-two pools, pronunciation privacy, preserved progress, optional sessions, duplicate answers and profile isolation');
  console.log('PASS five distinct 30-word levels, both directions, valid distractors, correct keys and protected helper');
  console.log('PASS owner-only profile cards, all seven category selections and duplicate submissions');
