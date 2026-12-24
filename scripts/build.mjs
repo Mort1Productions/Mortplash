@@ -22,3 +22,12 @@ console.log("Built one Worker website with /, /play, /host, /screen and /tv.");
 
 const {version}=JSON.parse(await readFile('package.json','utf8'));
 await writeFile('dist/client/version.json',JSON.stringify({version,deploymentSource:'github'})+'\n');
+
+// Keep transfer-sized source parts outside public/. Ship one seekable static MP4.
+const film = Buffer.concat(await Promise.all(Array.from({length:32}, (_,i) =>
+  readFile('media/mortmas/p'+String(i).padStart(2,'0')))));
+const {createHash} = await import('node:crypto');
+if(createHash('sha256').update(film).digest('hex') !== '95b010e62a2e034b3ae70371f9036675157436efda0bcc30ee0613cd2363a286'){
+  throw new Error('Incomplete Mortmas film');
+}
+await writeFile('dist/client/mortmas/mortmas-2026.mp4', film);

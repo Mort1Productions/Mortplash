@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Mortmas! • Mortplash 2026</title>
+<meta name="theme-color" content="#170629">
+<meta name="description" content="Mort1 Productions presents its Christmas comedy special and deeply self-important 2026 Global Impact Report.">
+<link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#ffefc1;background:radial-gradient(ellipse at 50% 32%,#652399,#200738 70%,#120420);font:700 16px system-ui,sans-serif}
+main{width:min(1120px,94%);min-height:100vh;min-height:100dvh;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,28px);padding:24px 0}
+h1{font:1000 clamp(26px,5vw,56px)/1.1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.04em;margin:0;color:#ffdc54;text-shadow:0 3px #ac360b,0 6px #230324;transform:rotate(-2deg)}
+video{background:#0b0218;width:min(100%,123vh);aspect-ratio:16/9;border:2px solid #ffc654;border-radius:16px;box-shadow:0 15px 50px #10021cbb}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
+a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:1px solid #f6c46599;border-radius:50px;color:#ffedc5;text-decoration:none;background:#321447}
+a:first-child{background:linear-gradient(#ffeb80,#ffac28);color:#26072a;box-shadow:0 4px #9a4315}
+a:hover,a:focus-visible{outline:3px solid white;outline-offset:3px}
+@media(max-height:500px) and (orientation:landscape){main{padding:5px 0;gap:6px}h1{display:none}video{width:min(100%,calc((100dvh - 68px)*16/9))}}
+</style>
+</head>
+<body>
+<main>
+<h1>Merry Mortmas!</h1>
+<video controls playsinline preload="none" poster="/mortmas/poster.webp" aria-label="Merry Mortmas 2026" src="/mortmas/mortmas-2026.mp4">
+<track kind="subtitles" srclang="en" label="English" src="/mortmas/en.vtt">
+<track kind="subtitles" srclang="nb" label="Norsk" src="/mortmas/no.vtt">
+</video>
+<nav><a href="/">❮ &nbsp; Mortplash</a><a href="/mortmas/mortmas-2026.mp4" download="Merry-Mortmas-2026.mp4">↓ &nbsp; <span>Download</span></a></nav>
+</main>
+<script>
+if (/^(no|nb|nn)/i.test(navigator.language)) {
+ document.documentElement.lang='nb';
+ document.querySelector('nav span').textContent='Last ned';
+}
+</script>
+</body></html>

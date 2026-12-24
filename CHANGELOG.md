@@ -1,5 +1,8 @@
 # Changelog
 
+## 8.3.1 – Merry Mortmas
+- Optional Christmas film on the main menu and at /mortmas/ with English and Norwegian subtitles. No movie requests on game routes.
+
 ## 8.3.0 – Host & Play
 - Opt-in Quiz lobby button next to Start game; choose a name and avatar, join as an ordinary player and answer directly on the host screen, including guesses, doubles and wagers.
 - One existing room sync, no new API actions or schema changes. Keep separate participant credentials per host/room, prevent accidental use of ordinary player tokens, and restore the participant on reload. Public displays and Classic/Learn remain unchanged.
